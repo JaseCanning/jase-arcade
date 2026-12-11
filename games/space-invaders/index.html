@@ -196,6 +196,26 @@
       color: #ffffff;
     }
 
+    .arcade-btn.is-diff-easy {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-diff-easy:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-diff-hard {
+      background: #2e1d14;
+      border-color: #704024;
+      color: #ffab70;
+    }
+
+    .arcade-btn.is-diff-hard:hover {
+      background: #3d261a;
+    }
+
     .arcade-btn.is-danger {
       background: #2e1518;
       border-color: #6b2b32;
@@ -243,6 +263,10 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+    }
+
+    .dip-row.is-full {
+      grid-column: 1 / -1;
     }
 
     .dip-label {
@@ -563,6 +587,7 @@
         <button id="btn-2p" type="button" class="arcade-btn is-start">2P START</button>
       </div>
       <div class="btn-group">
+        <button id="btn-difficulty" type="button" class="arcade-btn" title="Cycle Difficulty (Easy / Normal / Hard)">DIFF: NORMAL</button>
         <button id="btn-pause" type="button" class="arcade-btn">PAUSE</button>
         <button id="btn-mute" type="button" class="arcade-btn">SOUND: ON</button>
         <button id="btn-dip" type="button" class="arcade-btn" aria-expanded="false" aria-controls="dip-panel">DIP</button>
@@ -576,6 +601,14 @@
         <button id="btn-dip-close" type="button" class="arcade-btn">CLOSE</button>
       </div>
       <div class="dip-grid">
+        <div class="dip-row is-full">
+          <label for="dip-difficulty" class="dip-label">Difficulty</label>
+          <select id="dip-difficulty" class="dip-select">
+            <option value="easy">Easy (Casual)</option>
+            <option value="normal" selected>Normal (1978 Arcade)</option>
+            <option value="hard">Hard (Arcade Pro)</option>
+          </select>
+        </div>
         <div class="dip-row">
           <label for="dip-overlay" class="dip-label">Monitor Overlay</label>
           <select id="dip-overlay" class="dip-select">
@@ -673,6 +706,46 @@
     const DEMO_COMMANDS = [1, 0, 1, 2, 1, 2, 1, 2, 1, 0, 2];
 
     const STORAGE_KEY = "space_invaders_1978_hi_score_v1";
+    const DIFFICULTY_STORAGE_KEY = "space_invaders_1978_difficulty_v1";
+    const DIFFICULTY_ORDER = ["easy", "normal", "hard"];
+    const DIFFICULTY_PRESETS = {
+      easy: {
+        id: "easy",
+        label: "EASY",
+        marchRate: 0.78,
+        reloadScale: 1.65,
+        maxAlienShots: 2,
+        shotSpeedDelta: -1,
+        waveOffsetY: -8,
+        playerSpeed: 1.35,
+        playerShotSpeed: 5,
+        spawnGraceFrames: 90
+      },
+      normal: {
+        id: "normal",
+        label: "NORMAL",
+        marchRate: 1,
+        reloadScale: 1,
+        maxAlienShots: 3,
+        shotSpeedDelta: 0,
+        waveOffsetY: 0,
+        playerSpeed: 1,
+        playerShotSpeed: 4,
+        spawnGraceFrames: 60
+      },
+      hard: {
+        id: "hard",
+        label: "HARD",
+        marchRate: 1.25,
+        reloadScale: 0.72,
+        maxAlienShots: 3,
+        shotSpeedDelta: 1,
+        waveOffsetY: 8,
+        playerSpeed: 1,
+        playerShotSpeed: 4,
+        spawnGraceFrames: 36
+      }
+    };
 
     // =========================================================================
     // 2. ROM SPRITE DECODER & AUTHENTIC 1978 BITMAPS
@@ -822,7 +895,8 @@
       "*": ["..#..", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "..#.."],
       "/": ["....#", "...#.", "..#..", "..#..", ".#...", "#....", "....."],
       ".": [".....", ".....", ".....", ".....", ".....", "..#..", "..#.."],
-      "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."]
+      "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
+      ":": [".....", "..#..", "..#..", ".....", "..#..", "..#..", "....."]
     };
 
     const FONT_GLYPHS = {};
@@ -1214,6 +1288,7 @@
         // Cabinet DIP & preferences
         this.overlayMode = "cellophane";
         this.scanlines = true;
+        this.difficulty = this.loadDifficulty();
         this.startingLives = 3;
         this.bonusLifeAt = 1500;
         this.credits = 0;
@@ -1225,7 +1300,9 @@
         this.twoPlayerMode = false;
         this.activePlayerIndex = 0; // 0 = P1, 1 = P2
         this.players = [this.createPlayerState(), this.createPlayerState()];
-        this.demoPlayer = this.createPlayerState();
+        this.demoPlayer = this.createPlayerState(1, 3, true);
+        this.marchAccum = 0;
+        this.playerMoveAccum = 0;
 
         // Active frame entities
         this.playerX = PLAYER_MIN_X;
@@ -1285,6 +1362,63 @@
         this.initAttractTitle();
       }
 
+      loadDifficulty() {
+        try {
+          const raw = String(window.localStorage.getItem(DIFFICULTY_STORAGE_KEY) || "").toLowerCase();
+          return DIFFICULTY_PRESETS[raw] ? raw : "normal";
+        } catch {
+          return "normal";
+        }
+      }
+
+      saveDifficulty() {
+        try {
+          window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, this.difficulty);
+        } catch {}
+      }
+
+      getDifficultyPreset() {
+        return DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.normal;
+      }
+
+      getActiveDifficultyPreset() {
+        return this.mode === "ATTRACT_DEMO" ? DIFFICULTY_PRESETS.normal : this.getDifficultyPreset();
+      }
+
+      setDifficulty(level) {
+        const key = String(level || "").toLowerCase();
+        if (!DIFFICULTY_PRESETS[key]) return this.difficulty;
+        this.difficulty = key;
+        this.saveDifficulty();
+        return this.difficulty;
+      }
+
+      cycleDifficulty() {
+        const idx = DIFFICULTY_ORDER.indexOf(this.difficulty);
+        const next = DIFFICULTY_ORDER[(idx + 1) % DIFFICULTY_ORDER.length];
+        return this.setDifficulty(next);
+      }
+
+      getWaveStartBottomY(wave, isDemo = false) {
+        const base = waveStartBottomY(wave);
+        if (isDemo) return base;
+        return Math.max(120, Math.min(184, base + this.getDifficultyPreset().waveOffsetY));
+      }
+
+      getSoundDelay(aliveCount, isDemo = false) {
+        const base = soundDelayForCount(aliveCount);
+        if (isDemo) return base;
+        const rate = this.getDifficultyPreset().marchRate;
+        return rate === 1 ? base : Math.max(3, Math.round(base / rate));
+      }
+
+      getReloadRate(score, isDemo = false) {
+        const base = reloadRateForScore(score);
+        if (isDemo) return base;
+        const scale = this.getDifficultyPreset().reloadScale;
+        return scale === 1 ? base : Math.max(4, Math.round(base * scale));
+      }
+
       loadHiScore() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -1306,8 +1440,8 @@
         this.saveHiScore();
       }
 
-      createPlayerState(wave = 1, lives = this.startingLives) {
-        const refY = waveStartBottomY(wave);
+      createPlayerState(wave = 1, lives = this.startingLives, isDemo = false) {
+        const refY = this.getWaveStartBottomY(wave, isDemo);
         const aliens = this.buildRack(24, refY);
         return {
           score: 0,
@@ -1395,11 +1529,15 @@
       }
 
       resetTransientObjects() {
+        const isDemo = this.mode === "ATTRACT_DEMO";
+        const preset = this.getActiveDifficultyPreset();
         this.audio.stopUFO();
         this.playerX = PLAYER_MIN_X;
         this.playerDieTimer = 0;
         this.playerDieFrame = 0;
-        this.spawnGraceTimer = 60;
+        this.spawnGraceTimer = preset.spawnGraceFrames;
+        this.marchAccum = 0;
+        this.playerMoveAccum = 0;
         this.playerShot = { state: "idle", x: 0, y: 0, timer: 0 };
         for (let i = 0; i < 3; i++) {
           this.alienShots[i].state = "idle";
@@ -1413,7 +1551,7 @@
         this.saucerTimer = 1536;
         this.alienCursor = 0;
         this.alienExplodeTimer = 0;
-        this.soundTimer = 52;
+        this.soundTimer = this.getSoundDelay(55, isDemo);
         this.soundStep = 0;
         this.fireBuffer = 0;
       }
@@ -1463,7 +1601,7 @@
       initAttractDemo() {
         this.audio.stopUFO();
         this.mode = "ATTRACT_DEMO";
-        this.demoPlayer = this.createPlayerState(1, 3);
+        this.demoPlayer = this.createPlayerState(1, 3, true);
         this.resetTransientObjects();
         this.spawnGraceTimer = 24;
         this.demoTimer = 960;
@@ -1826,8 +1964,9 @@
           return;
         }
 
-        // Move up 4px per frame (check 1px substeps for clean collision without tunneling)
-        for (let step = 0; step < 4; step++) {
+        // Move up per frame (check 1px substeps for clean collision without tunneling)
+        const shotSpeed = this.getActiveDifficultyPreset().playerShotSpeed;
+        for (let step = 0; step < shotSpeed; step++) {
           ps.y -= 1;
 
           // 1. Check collision with active alien shots
@@ -1975,7 +2114,14 @@
 
       canFireAlienShot(slotIdx, p) {
         if (this.playerDieTimer > 0 || this.spawnGraceTimer > 0) return false;
-        const rate = reloadRateForScore(p.score);
+        const isDemo = this.mode === "ATTRACT_DEMO";
+        const preset = this.getActiveDifficultyPreset();
+        const rate = this.getReloadRate(p.score, isDemo);
+        let activeFalling = 0;
+        for (let i = 0; i < 3; i++) {
+          if (this.alienShots[i].state === "falling") activeFalling++;
+        }
+        if (activeFalling >= preset.maxAlienShots) return false;
         for (let i = 0; i < 3; i++) {
           if (i === slotIdx) continue;
           const other = this.alienShots[i];
@@ -2029,8 +2175,10 @@
           return;
         }
 
-        // Falling shot: 4px normally, 5px when <= 8 aliens remain
-        const dy = aliveCount <= 8 ? 5 : 4;
+        // Falling shot: 4px normally, 5px when <= 8 aliens remain (offset by difficulty)
+        const preset = this.getActiveDifficultyPreset();
+        const baseDy = aliveCount <= 8 ? 5 : 4;
+        const dy = Math.max(2, baseDy + preset.shotSpeedDelta);
         shot.steps++;
         shot.anim = (shot.anim + 1) & 3;
         const spr = SPRITES[shot.kind][shot.anim];
@@ -2137,10 +2285,23 @@
           else if (cmd === 2) this.playerX = Math.max(PLAYER_MIN_X, this.playerX - 1);
           this.firePlayerShot();
         } else {
+          const moveSpeed = this.getDifficultyPreset().playerSpeed;
           if (this.inputs.left && !this.inputs.right) {
-            this.playerX = Math.max(PLAYER_MIN_X, this.playerX - 1);
+            this.playerMoveAccum += moveSpeed;
+            const movePx = Math.floor(this.playerMoveAccum);
+            if (movePx > 0) {
+              this.playerMoveAccum -= movePx;
+              this.playerX = Math.max(PLAYER_MIN_X, this.playerX - movePx);
+            }
           } else if (this.inputs.right && !this.inputs.left) {
-            this.playerX = Math.min(PLAYER_MAX_X, this.playerX + 1);
+            this.playerMoveAccum += moveSpeed;
+            const movePx = Math.floor(this.playerMoveAccum);
+            if (movePx > 0) {
+              this.playerMoveAccum -= movePx;
+              this.playerX = Math.min(PLAYER_MAX_X, this.playerX + movePx);
+            }
+          } else {
+            this.playerMoveAccum = 0;
           }
           if (this.fireBuffer > 0) {
             if (this.firePlayerShot()) {
@@ -2166,8 +2327,18 @@
             return;
           }
         } else {
-          // Ripple 1 alien per frame
-          this.stepAlienMarch(p, aliveCount);
+          // Ripple 1 alien per frame (scaled by difficulty preset)
+          const marchRate = isDemo ? 1 : this.getDifficultyPreset().marchRate;
+          if (marchRate === 1) {
+            this.stepAlienMarch(p, aliveCount);
+          } else {
+            this.marchAccum += marchRate;
+            while (this.marchAccum >= 1) {
+              this.marchAccum -= 1;
+              this.stepAlienMarch(p, aliveCount);
+              if (this.playerDieTimer > 0) break;
+            }
+          }
 
           // Fleet heartbeat sound (ROM table decoupled from march cursor)
           if (!isDemo && aliveCount > 0 && this.playerDieTimer === 0) {
@@ -2175,7 +2346,7 @@
             if (this.soundTimer <= 0) {
               this.audio.playMarchStep(this.soundStep);
               this.soundStep = (this.soundStep + 1) & 3;
-              this.soundTimer = soundDelayForCount(aliveCount);
+              this.soundTimer = this.getSoundDelay(aliveCount, isDemo);
             }
           }
         }
@@ -2219,7 +2390,7 @@
               const p = this.players[this.activePlayerIndex];
               p.wave++;
               p.refX = 24;
-              p.refY = waveStartBottomY(p.wave);
+              p.refY = this.getWaveStartBottomY(p.wave, false);
               p.dir = 1;
               p.rackFrame = 0;
               p.pendingDrop = false;
@@ -2291,6 +2462,11 @@
           this.blitSprite(glyph, x, y);
           x += 8;
         }
+      }
+
+      drawTextCentered(str, dy) {
+        const x = Math.floor((SCREEN_W - str.length * 8) / 2);
+        this.drawText(str, x, dy);
       }
 
       formatScore(n) {
@@ -2474,6 +2650,8 @@
           } else {
             this.drawText("ONLY 1PLAYER  BUTTON", 32, 120);
           }
+          const diffPreset = this.getDifficultyPreset();
+          this.drawTextCentered("DIFFICULTY: " + diffPreset.label, 156);
         } else if (this.mode === "PLAYER_INTRO") {
           this.drawText("PLAY PLAYER<" + this.introPlayerNum + ">", 56, 120);
           // Show shields and ground behind or blank center as in original arcade
@@ -2535,6 +2713,7 @@
     const btnCoin = document.getElementById("btn-coin");
     const btn1P = document.getElementById("btn-1p");
     const btn2P = document.getElementById("btn-2p");
+    const btnDifficulty = document.getElementById("btn-difficulty");
     const btnPause = document.getElementById("btn-pause");
     const btnMute = document.getElementById("btn-mute");
     const btnDip = document.getElementById("btn-dip");
@@ -2542,6 +2721,7 @@
     const btnFullscreen = document.getElementById("btn-fullscreen");
     const btnFsExit = document.getElementById("btn-fs-exit");
     const dipPanel = document.getElementById("dip-panel");
+    const dipDifficulty = document.getElementById("dip-difficulty");
     const dipOverlay = document.getElementById("dip-overlay");
     const dipScanlines = document.getElementById("dip-scanlines");
     const dipLives = document.getElementById("dip-lives");
@@ -2620,6 +2800,15 @@
     }
 
     function syncUI() {
+      if (btnDifficulty) {
+        const preset = engine.getDifficultyPreset();
+        btnDifficulty.textContent = "DIFF: " + preset.label;
+        btnDifficulty.classList.toggle("is-diff-easy", preset.id === "easy");
+        btnDifficulty.classList.toggle("is-diff-hard", preset.id === "hard");
+      }
+      if (dipDifficulty) {
+        dipDifficulty.value = engine.difficulty;
+      }
       if (btnPause) {
         btnPause.textContent = engine.paused ? "RESUME" : "PAUSE";
         btnPause.classList.toggle("is-active", engine.paused);
@@ -2661,6 +2850,7 @@
     bindClick(btnCoin, () => engine.insertCoin());
     bindClick(btn1P, () => engine.startGame(1));
     bindClick(btn2P, () => engine.startGame(2));
+    bindClick(btnDifficulty, () => engine.cycleDifficulty());
     bindClick(btnPause, () => engine.togglePause());
     bindClick(btnMute, () => audio.setMuted(!audio.muted));
     bindClick(btnDip, () => toggleDip());
@@ -2684,6 +2874,14 @@
       document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
     }
 
+    if (dipDifficulty) {
+      dipDifficulty.addEventListener("change", () => {
+        engine.setDifficulty(dipDifficulty.value);
+        dipDifficulty.blur();
+        syncUI();
+        engine.render();
+      });
+    }
     if (dipOverlay) {
       dipOverlay.addEventListener("change", () => {
         engine.overlayMode = dipOverlay.value;
@@ -2833,7 +3031,9 @@
         SAUCER_SCORES,
         PLUNGER_COLS,
         SQUIGGLY_COLS,
-        DEMO_COMMANDS
+        DEMO_COMMANDS,
+        DIFFICULTY_STORAGE_KEY,
+        DIFFICULTY_PRESETS
       },
       SPRITES,
       FONT_GLYPHS,

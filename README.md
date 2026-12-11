@@ -1,0 +1,49 @@
+# Jase's Arcade
+
+A friends-only retro arcade cabinet hub hosted on GitHub Pages.
+
+- **Live Arcade Hub:** `https://jasecanning.github.io/jase-arcade/`
+- **Current Cabinets:**
+  - **Space Invaders (1978)** — hardware-faithful 224×256 1-bit framebuffer, cellophane overlay, 55-alien ripple march, 15-shot UFO scoring table, destructible shields, and synthesized Web Audio.
+
+## Updating the Passphrase
+
+`gate.js` checks passphrases against the SHA-256 hex digest (`passHash`) stored in `arcade-config.js` so no plaintext passphrase is kept in the repository. (Because GitHub Pages serves static files, treat this as a casual friends-only door latch rather than strong server authentication.)
+
+To change the passphrase:
+1. Choose a new passphrase and generate its SHA-256 hex hash (trimmed, lowercase):
+   ```bash
+   node -e "console.log(require('crypto').createHash('sha256').update('your-new-passphrase').digest('hex'))"
+   ```
+2. Replace `passHash` in `arcade-config.js` (or set `passHash: ""` to disable the lock screen).
+3. Commit and push to `main`.
+
+## Sharing an Invite Link
+
+Friends can either enter the passphrase once on the lock screen or open a one-click unlock link using the URL fragment:
+
+```text
+https://jasecanning.github.io/jase-arcade/#key=<passphrase>
+```
+
+Once unlocked, the `#key=` parameter is immediately stripped from the address bar and the unlocked state is remembered in `localStorage`.
+
+## Adding More Games Later
+
+1. Put your new self-contained game under `games/<slug>/index.html` (and include `../../arcade-config.js` + `../../gate.js` if you want direct game URLs gated too).
+2. Add an entry to the `games` array in `arcade-config.js`:
+   ```js
+   {
+     id: "my-next-game",
+     title: "MY NEXT GAME",
+     year: "1981",
+     maker: "ARCADE STUDIO",
+     players: "1-2P",
+     path: "./games/my-next-game/index.html",
+     hiScoreKey: "my_next_game_hi_score_v1",
+     badge: "CABINET #02",
+     description: "Short description of the cabinet.",
+     controls: "Arrows Move · Space Fire"
+   }
+   ```
+3. Commit and push to `main` — the new cabinet card appears automatically on the home page.

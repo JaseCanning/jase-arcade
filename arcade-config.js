@@ -1,0 +1,32 @@
+// Jase's Arcade — Central Configuration & Game Catalog
+//
+// How to change the passphrase:
+//   1. Pick a new passphrase (trimmed, lowercase).
+//   2. Compute its SHA-256 hex digest, e.g. in a terminal:
+//        node -e "console.log(require('crypto').createHash('sha256').update('YOUR-PASSPHRASE').digest('hex'))"
+//      Or in your browser console:
+//        await ARCADE_GATE.sha256Hex('YOUR-PASSPHRASE')
+//   3. Paste the 64-char hex string into `passHash` below, or set `passHash: ""` to disable the gate.
+//   (Never store your plaintext passphrase in this file!)
+
+window.ARCADE_CONFIG = {
+  title: "JASE'S ARCADE",
+  subtitle: "PRIVATE RETRO CABINET COLLECTION",
+  passHash: "71d4307f7578552621137c4e5bb72c90bea48cec6c5c25f40c5ac210b054b760",
+  storageKey: "jase_arcade_unlocked_v1",
+  sessionKey: "jase_arcade_session_key_v1",
+  games: [
+    {
+      id: "space-invaders",
+      title: "SPACE INVADERS",
+      year: "1978",
+      maker: "TAITO / MIDWAY",
+      players: "1-2P",
+      path: "./games/space-invaders/index.html",
+      hiScoreKey: "space_invaders_1978_hi_score_v1",
+      badge: "CABINET #01",
+      description: "Hardware-faithful 1978 arcade replica with 224x256 cellophane CRT, 55-invader ripple march, 15-shot UFO scoring, destructible bunkers, and Web Audio analog synth.",
+      controls: "Arrows / A-D Move · Space Fire · F Fullscreen"
+    }
+  ]
+};

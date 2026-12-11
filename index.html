@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Jase's Arcade — Classic Cabinet Selector</title>
+  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978) and upcoming classic arcade replicas." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23050608'/%3E%3Cpath fill='%2338ff5b' d='M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./arcade-config.js"></script>
+  <script src="./gate.js"></script>
+</head>
+<body>
+  <main class="hub-shell">
+    <header class="hub-header">
+      <div class="brand-wrap">
+        <svg class="brand-mark" viewBox="0 0 8 8" aria-hidden="true">
+          <path fill="#38ff5b" d="M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z" />
+        </svg>
+        <div>
+          <h1 id="hub-title" class="hub-title">JASE'S ARCADE</h1>
+          <p id="hub-subtitle" class="hub-subtitle">PRIVATE RETRO CABINET COLLECTION</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-invite" type="button" class="hub-btn is-primary" aria-expanded="false" aria-controls="invite-box">INVITE LINK</button>
+        <button id="btn-lock" type="button" class="hub-btn">LOCK</button>
+      </div>
+    </header>
+
+    <section id="invite-box" class="invite-box" aria-label="Share Friend Invite Link">
+      <div class="invite-row">
+        <input id="invite-pass-input" type="password" class="invite-input" placeholder="Enter passphrase to build one-click friend link" aria-label="Passphrase for invite link" />
+        <button id="btn-build-invite" type="button" class="hub-btn is-primary">COPY INVITE LINK</button>
+        <button id="btn-close-invite" type="button" class="hub-btn">CLOSE</button>
+      </div>
+      <p id="invite-status" class="invite-status">Friends opening a #key= invite link unlock once automatically and stay signed in on their device.</p>
+    </section>
+
+    <section id="games-grid" class="games-grid" aria-label="Select a Game"></section>
+
+    <footer class="hub-footer">
+      <span>Progress &amp; high scores save locally in each player's browser.</span>
+      <span>Add new cabinets in arcade-config.js</span>
+    </footer>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const cfg = window.ARCADE_CONFIG || { games: [] };
+    const titleEl = document.getElementById("hub-title");
+    const subEl = document.getElementById("hub-subtitle");
+    const gridEl = document.getElementById("games-grid");
+    const btnInvite = document.getElementById("btn-invite");
+    const btnLock = document.getElementById("btn-lock");
+    const inviteBox = document.getElementById("invite-box");
+    const inviteInput = document.getElementById("invite-pass-input");
+    const btnBuildInvite = document.getElementById("btn-build-invite");
+    const btnCloseInvite = document.getElementById("btn-close-invite");
+    const inviteStatus = document.getElementById("invite-status");
+
+    if (titleEl && cfg.title) titleEl.textContent = cfg.title;
+    if (subEl && cfg.subtitle) subEl.textContent = cfg.subtitle;
+
+    function readHiScore(key) {
+      if (!key) return "0000";
+      try {
+        const v = parseInt(window.localStorage.getItem(key), 10);
+        if (Number.isFinite(v) && v >= 0) {
+          return String(v % 10000).padStart(4, "0");
+        }
+      } catch {}
+      return "0000";
+    }
+
+    function drawSpaceInvadersPreview(canvas, frame) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const W = 112;
+      const H = 128;
+      ctx.fillStyle = "#050608";
+      ctx.fillRect(0, 0, W, H);
+
+      const drawBitmap = (rows, ox, oy, color) => {
+        ctx.fillStyle = color;
+        for (let r = 0; r < rows.length; r++) {
+          for (let c = 0; c < rows[r].length; c++) {
+            if (rows[r][c] === "#") {
+              ctx.fillRect(ox + c, oy + r, 1, 1);
+            }
+          }
+        }
+      };
+
+      // Mini classic sprites (1px native scale inside 112x128 preview)
+      const ufo = [
+        "..######..",
+        ".########.",
+        "##.##.##.#",
+        "##########",
+        ".##.##.##."
+      ];
+      const squid = frame === 0
+        ? ["..##..", ".####.", "######", "#.##.#", "######", ".#..#.", "#.##.#"]
+        : ["..##..", ".####.", "######", "#.##.#", "######", "#....#", ".#..#."];
+      const crab = frame === 0
+        ? [".#...#.", "..#.#..", ".#####.", "##.#.##", "#######", "#.###.#", "#.....#"]
+        : [".#...#.", "#.#.#.#", "#.####.", "##.#.##", "#######", ".#####.", "..#.#.."];
+      const octo = frame === 0
+        ? ["..####..", ".######.", "########", "##.##.##", "########", "..#..#..", ".#.##.#."]
+        : ["..####..", ".######.", "########", "##.##.##", "########", ".#....#.", "#......#"];
+      const bunker = [
+        "..#######..",
+        ".#########.",
+        "###########",
+        "###########",
+        "####...####",
+        "###.....###"
+      ];
+      const cannon = [
+        "....#....",
+        "...###...",
+        ".#######.",
+        "#########"
+      ];
+
+      // Top red UFO
+      const ufoX = frame === 0 ? 74 : 68;
+      drawBitmap(ufo, ufoX, 14, "#ff2b3a");
+
+      // White invader formation
+      const dx = frame === 0 ? 0 : 3;
+      for (let col = 0; col < 7; col++) {
+        const x = 12 + col * 13 + dx;
+        drawBitmap(squid, x + 1, 30, "#f2f6f4");
+        drawBitmap(crab, x, 42, "#f2f6f4");
+        drawBitmap(crab, x, 54, "#f2f6f4");
+        drawBitmap(octo, x, 66, "#f2f6f4");
+      }
+
+      // Laser shot
+      ctx.fillStyle = "#f2f6f4";
+      ctx.fillRect(28, frame === 0 ? 80 : 74, 1, 4);
+
+      // Green shields, cannon & ground
+      for (let b = 0; b < 4; b++) {
+        drawBitmap(bunker, 12 + b * 24, 94, "#38ff5b");
+      }
+      drawBitmap(cannon, 24, 111, "#38ff5b");
+      ctx.fillStyle = "#38ff5b";
+      ctx.fillRect(4, 121, 104, 1);
+    }
+
+    const previewCanvases = [];
+
+    function renderCatalog() {
+      if (!gridEl) return;
+      gridEl.innerHTML = "";
+      previewCanvases.length = 0;
+
+      const games = Array.isArray(cfg.games) ? cfg.games : [];
+      games.forEach((game, idx) => {
+        const card = document.createElement("article");
+        card.className = "cabinet-card";
+        card.setAttribute("data-game-id", game.id);
+
+        const screenWrap = document.createElement("div");
+        screenWrap.className = "card-screen-wrap";
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "card-thumb";
+        canvas.width = 112;
+        canvas.height = 128;
+        canvas.setAttribute("aria-label", game.title + " preview");
+        drawSpaceInvadersPreview(canvas, 0);
+        previewCanvases.push({ id: game.id, canvas });
+
+        const badge = document.createElement("span");
+        badge.className = "card-badge";
+        badge.textContent = game.badge || ("CABINET #0" + (idx + 1));
+
+        screenWrap.appendChild(canvas);
+        screenWrap.appendChild(badge);
+        card.appendChild(screenWrap);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const info = document.createElement("div");
+        const h2 = document.createElement("h2");
+        h2.className = "card-title";
+        h2.textContent = game.title;
+        const meta = document.createElement("p");
+        meta.className = "card-meta";
+        meta.textContent = [game.maker, game.year, game.players].filter(Boolean).join(" · ");
+        info.appendChild(h2);
+        info.appendChild(meta);
+
+        const hi = document.createElement("div");
+        hi.className = "card-hiscore";
+        const hiLabel = document.createElement("span");
+        hiLabel.className = "hiscore-label";
+        hiLabel.textContent = "HI-SCORE";
+        const hiVal = document.createElement("span");
+        hiVal.className = "hiscore-val";
+        hiVal.textContent = readHiScore(game.hiScoreKey);
+        hi.appendChild(hiLabel);
+        hi.appendChild(hiVal);
+
+        top.appendChild(info);
+        top.appendChild(hi);
+        body.appendChild(top);
+
+        const desc = document.createElement("p");
+        desc.className = "card-desc";
+        desc.textContent = game.description || "";
+        body.appendChild(desc);
+
+        if (game.controls) {
+          const ctrl = document.createElement("p");
+          ctrl.className = "card-controls";
+          ctrl.textContent = game.controls;
+          body.appendChild(ctrl);
+        }
+
+        const link = document.createElement("a");
+        link.id = "play-" + game.id;
+        link.className = "play-link";
+        link.href = game.path;
+        link.textContent = "PLAY NOW";
+        body.appendChild(link);
+
+        card.appendChild(body);
+        gridEl.appendChild(card);
+      });
+
+      // Open bay placeholder for upcoming games
+      const nextNum = String(games.length + 1).padStart(2, "0");
+      const bay = document.createElement("article");
+      bay.className = "cabinet-card is-open-bay";
+      bay.innerHTML = [
+        '<div class="open-bay-screen">',
+        '  <span>BAY #' + nextNum + '</span>',
+        '  <span>AVAILABLE CABINET</span>',
+        '</div>',
+        '<div class="card-body">',
+        '  <div class="card-top">',
+        '    <div>',
+        '      <h2 class="card-title">MORE GAMES SOON</h2>',
+        '      <p class="card-meta">OPEN SLOT · READY FOR NEXT REPLICA</p>',
+        '    </div>',
+        '  </div>',
+        '  <p class="card-desc">Add future 80s arcade replicas under games/&lt;slug&gt;/index.html and register them in arcade-config.js to show them here automatically.</p>',
+        '</div>'
+      ].join("");
+      gridEl.appendChild(bay);
+    }
+
+    function copyText(text, onDone) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(() => onDone(true)).catch(() => onDone(false));
+      } else {
+        onDone(false);
+      }
+    }
+
+    if (btnInvite && inviteBox) {
+      btnInvite.addEventListener("click", () => {
+        const directUrl = window.ARCADE_GATE && window.ARCADE_GATE.getInviteUrl();
+        if (directUrl) {
+          inviteBox.classList.add("is-open");
+          btnInvite.setAttribute("aria-expanded", "true");
+          if (inviteInput) {
+            inviteInput.type = "text";
+            inviteInput.value = directUrl;
+          }
+          copyText(directUrl, (copied) => {
+            if (inviteStatus) {
+              inviteStatus.className = "invite-status is-ok";
+              inviteStatus.textContent = copied
+                ? "Invite link copied to clipboard — share this URL with friends!"
+                : "Invite link ready below — copy and share with friends!";
+            }
+          });
+          return;
+        }
+        const open = inviteBox.classList.toggle("is-open");
+        btnInvite.setAttribute("aria-expanded", String(open));
+        if (open && inviteInput) {
+          inviteInput.type = "password";
+          inviteInput.value = "";
+          if (typeof inviteInput.focus === "function") inviteInput.focus();
+        }
+      });
+    }
+
+    if (btnBuildInvite && inviteInput) {
+      btnBuildInvite.addEventListener("click", () => {
+        const val = inviteInput.value;
+        if (val.includes("#key=")) {
+          copyText(val, (copied) => {
+            if (inviteStatus) {
+              inviteStatus.className = "invite-status is-ok";
+              inviteStatus.textContent = copied ? "Invite link copied!" : "Copy the link above to share.";
+            }
+          });
+          return;
+        }
+        if (window.ARCADE_GATE && window.ARCADE_GATE.tryUnlock(val)) {
+          const url = window.ARCADE_GATE.getInviteUrl();
+          if (url) {
+            inviteInput.type = "text";
+            inviteInput.value = url;
+            copyText(url, (copied) => {
+              if (inviteStatus) {
+                inviteStatus.className = "invite-status is-ok";
+                inviteStatus.textContent = copied
+                  ? "Invite link copied to clipboard!"
+                  : "Invite link generated — copy it from the box above.";
+              }
+            });
+          }
+        } else if (inviteStatus) {
+          inviteStatus.className = "invite-status is-err";
+          inviteStatus.textContent = "Passphrase did not match — please enter the current arcade passphrase.";
+        }
+      });
+    }
+
+    if (btnCloseInvite && inviteBox) {
+      btnCloseInvite.addEventListener("click", () => {
+        inviteBox.classList.remove("is-open");
+        if (btnInvite) btnInvite.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    if (btnLock) {
+      btnLock.addEventListener("click", () => {
+        if (inviteBox) inviteBox.classList.remove("is-open");
+        if (window.ARCADE_GATE) window.ARCADE_GATE.lock();
+      });
+    }
+
+    renderCatalog();
+
+    if (window.ARCADE_GATE && typeof window.ARCADE_GATE.onUnlock === "function") {
+      window.ARCADE_GATE.onUnlock(renderCatalog);
+    }
+
+    if (!window.__ARCADE_HUB_NO_ANIM__ && typeof setInterval === "function") {
+      let animFrame = 0;
+      setInterval(() => {
+        animFrame ^= 1;
+        for (let i = 0; i < previewCanvases.length; i++) {
+          if (previewCanvases[i].id === "space-invaders") {
+            drawSpaceInvadersPreview(previewCanvases[i].canvas, animFrame);
+          }
+        }
+      }, 650);
+    }
+
+    window.__ARCADE_HUB__ = { renderCatalog, readHiScore };
+  })();
+  </script>
+</body>
+</html>

@@ -24,8 +24,22 @@ window.ARCADE_CONFIG = {
       players: "1-2P",
       path: "./games/space-invaders/index.html",
       hiScoreKey: "space_invaders_1978_hi_score_v1",
+      scoreWrap: 10000,
       badge: "CABINET #01",
       description: "Hardware-faithful 1978 arcade replica with 224x256 cellophane CRT, 55-invader ripple march, 15-shot UFO scoring, destructible bunkers, and Web Audio analog synth.",
+      controls: "Arrows / A-D Move · Space Fire · F Fullscreen"
+    },
+    {
+      id: "galaxian",
+      title: "GALAXIAN",
+      year: "1979",
+      maker: "NAMCO / MIDWAY",
+      players: "1-2P",
+      path: "./games/galaxian/index.html",
+      hiScoreKey: "galaxian_1979_hi_score_v1",
+      scoreWrap: 1000000,
+      badge: "CABINET #02",
+      description: "Hardware-faithful 1979 RGB arcade replica with 224x256 vertical CRT, scrolling twinkling starfield, 46-alien swooping convoy, flagship escort bonuses (150-800), and synthesized analog audio.",
       controls: "Arrows / A-D Move · Space Fire · F Fullscreen"
     }
   ]

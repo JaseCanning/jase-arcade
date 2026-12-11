@@ -1,0 +1,3310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Galaxian (1979 Arcade Replica)</title>
+  <meta name="description" content="Hardware-faithful 1979 Namco/Midway Galaxian arcade replica featuring 224x256 vertical RGB CRT, scrolling twinkling starfield, 46-alien swooping convoy, flagship escort scoring (150-800), and synthesized analog Web Audio." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 11'%3E%3Crect width='13' height='11' fill='%23050608'/%3E%3Cpath fill='%23ff242e' d='M5 0h1v1H5zM7 0h1v1H7zM4 1h5v1H4zM4 2h5v1H4z'/%3E%3Cpath fill='%23ffe82a' d='M3 2h1v1H3zM9 2h1v1H9zM2 3h9v1H2zM1 4h11v1H1zM0 5h2v1H0zM3 5h2v1H3zM6 5h1v1H6zM8 5h2v1H8zM11 5h2v1H11zM0 6h1v1H0zM4 6h1v1H4zM6 6h1v1H6zM8 6h1v1H8zM12 6h1v1H12z'/%3E%3Cpath fill='%233080ff' d='M3 6h1v2H3zM9 6h1v2H9zM3 8h2v1H3zM8 8h2v1H8zM4 9h1v1H4zM8 9h1v1H8z'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #0b0d10;
+      color: #e6ebe8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px 18px;
+      gap: 10px;
+    }
+
+    .cabinet-shell {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(180deg, #1b1e24 0%, #12151a 100%);
+      border: 1px solid #2b303a;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .marquee-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid #252932;
+      margin-bottom: 10px;
+    }
+
+    .marquee-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-arcade-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #dbe2df;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .back-arcade-link:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .marquee-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: #f3f6f4;
+      text-transform: uppercase;
+    }
+
+    .marquee-meta {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #8f99a6;
+      white-space: nowrap;
+    }
+
+    .crt-bezel {
+      position: relative;
+      background: #060709;
+      border-radius: 10px;
+      padding: 10px;
+      border: 2px solid #22262e;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .crt-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 486px;
+      aspect-ratio: 7 / 8;
+      max-height: min(72vh, 620px);
+      margin: 0 auto;
+      background: #000000;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #14171c;
+    }
+
+    #screen {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #000000;
+    }
+
+    .crt-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.30) 2px,
+          rgba(0, 0, 0, 0.30) 3px
+        );
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .crt-scanlines.is-off {
+      opacity: 0;
+    }
+
+    .crt-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 66%, rgba(0, 0, 0, 0.34) 100%);
+    }
+
+    .control-deck {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arcade-btn {
+      appearance: none;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #e6ebe8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+
+    .arcade-btn:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(1px);
+    }
+
+    .arcade-btn.is-coin {
+      background: #2b2214;
+      border-color: #6b4f21;
+      color: #ffd37a;
+    }
+
+    .arcade-btn.is-coin:hover {
+      background: #3a2d18;
+    }
+
+    .arcade-btn.is-start {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-start:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-active {
+      background: #2f3847;
+      border-color: #6f7c91;
+      color: #ffffff;
+    }
+
+    .arcade-btn.is-danger {
+      background: #2e1518;
+      border-color: #6b2b32;
+      color: #ff99a2;
+    }
+
+    .arcade-btn.is-danger:hover {
+      background: #3d1c20;
+    }
+
+    .dip-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: #14171d;
+      border: 1px solid #2c313b;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .dip-panel.is-open {
+      display: flex;
+    }
+
+    .dip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #242933;
+      padding-bottom: 6px;
+      color: #cdd5de;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .dip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dip-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dip-label {
+      color: #9aa3b0;
+      font-size: 12px;
+    }
+
+    .dip-select {
+      appearance: none;
+      background: #1d2129;
+      color: #e6ebe8;
+      border: 1px solid #353b47;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #242933;
+    }
+
+    .touch-deck {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      touch-action: none;
+    }
+
+    .touch-move {
+      display: flex;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      appearance: none;
+      background: #1e222a;
+      border: 1px solid #39414f;
+      color: #eef3f0;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 10px;
+      min-width: 66px;
+      min-height: 52px;
+      padding: 10px 16px;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .touch-btn:active,
+    .touch-btn.is-pressed {
+      background: #2f3847;
+      border-color: #7c899e;
+      transform: translateY(1px);
+    }
+
+    .touch-fire {
+      min-width: 112px;
+      background: #163020;
+      border-color: #2f7348;
+      color: #7effa6;
+      letter-spacing: 0.1em;
+    }
+
+    .touch-fire:active,
+    .touch-fire.is-pressed {
+      background: #204930;
+    }
+
+    .key-legend {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #22262e;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: #8c96a4;
+    }
+
+    .key-cap {
+      display: inline-block;
+      padding: 1px 5px;
+      background: #1c2028;
+      border: 1px solid #323844;
+      border-radius: 4px;
+      color: #d6dde5;
+      font-size: 12px;
+    }
+
+    .fs-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+      appearance: none;
+      border: 1px solid #3c4352;
+      background: rgba(16, 19, 24, 0.85);
+      color: #d6dde5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .fs-exit-btn:hover {
+      opacity: 1;
+      background: rgba(32, 37, 46, 0.96);
+    }
+
+    body.is-theater {
+      overflow: hidden;
+      padding: 0;
+      background: #000000;
+    }
+
+    #cabinet:fullscreen,
+    #cabinet:-webkit-full-screen,
+    body.is-theater #cabinet {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #cabinet:fullscreen .marquee-bar,
+    #cabinet:-webkit-full-screen .marquee-bar,
+    body.is-theater #cabinet .marquee-bar,
+    #cabinet:fullscreen .control-deck,
+    #cabinet:-webkit-full-screen .control-deck,
+    body.is-theater #cabinet .control-deck,
+    #cabinet:fullscreen .dip-panel,
+    #cabinet:-webkit-full-screen .dip-panel,
+    body.is-theater #cabinet .dip-panel,
+    #cabinet:fullscreen .key-legend,
+    #cabinet:-webkit-full-screen .key-legend,
+    body.is-theater #cabinet .key-legend {
+      display: none;
+    }
+
+    #cabinet:fullscreen .fs-exit-btn,
+    #cabinet:-webkit-full-screen .fs-exit-btn,
+    body.is-theater #cabinet .fs-exit-btn {
+      display: inline-flex;
+    }
+
+    #cabinet:fullscreen .crt-bezel,
+    #cabinet:-webkit-full-screen .crt-bezel,
+    body.is-theater #cabinet .crt-bezel {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+    }
+
+    #cabinet:fullscreen .crt-viewport,
+    #cabinet:-webkit-full-screen .crt-viewport,
+    body.is-theater #cabinet .crt-viewport {
+      width: min(calc(100vw - 16px), calc((100dvh - 16px) * 7 / 8));
+      height: min(calc(100dvh - 16px), calc((100vw - 16px) * 8 / 7));
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+      .touch-deck {
+        display: flex;
+      }
+      .key-legend {
+        display: none;
+      }
+      #cabinet:fullscreen .touch-deck,
+      #cabinet:-webkit-full-screen .touch-deck,
+      body.is-theater #cabinet .touch-deck {
+        display: flex;
+        width: 100%;
+        max-width: 480px;
+        padding: 8px 12px 12px;
+        margin-top: 0;
+      }
+      #cabinet:fullscreen .crt-viewport,
+      #cabinet:-webkit-full-screen .crt-viewport,
+      body.is-theater #cabinet .crt-viewport {
+        width: min(calc(100vw - 16px), calc((100dvh - 88px) * 7 / 8));
+        height: min(calc(100dvh - 88px), calc((100vw - 16px) * 8 / 7));
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 6px;
+      }
+      .cabinet-shell {
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .crt-bezel {
+        padding: 6px;
+      }
+      .dip-grid {
+        grid-template-columns: 1fr;
+      }
+      .arcade-btn {
+        padding: 6px 8px;
+      }
+      .marquee-title {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+      }
+      .marquee-meta {
+        font-size: 10px;
+      }
+      .back-arcade-link {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="cabinet" class="cabinet-shell" aria-label="Galaxian Arcade Cabinet">
+    <header class="marquee-bar">
+      <div class="marquee-left">
+        <a id="btn-back-arcade" href="../../index.html" class="back-arcade-link">&larr; ARCADE</a>
+        <h1 class="marquee-title">Galaxian</h1>
+      </div>
+      <span class="marquee-meta">NAMCO / MIDWAY 1979</span>
+    </header>
+
+    <section class="crt-bezel" aria-label="CRT Arcade Screen">
+      <div class="crt-viewport">
+        <canvas id="screen" width="672" height="768" aria-label="Galaxian game screen"></canvas>
+        <div id="crt-scanlines" class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-vignette" aria-hidden="true"></div>
+      </div>
+      <button id="btn-fs-exit" type="button" class="fs-exit-btn" aria-label="Exit Fullscreen">EXIT [ESC]</button>
+    </section>
+
+    <nav class="control-deck" aria-label="Cabinet Controls">
+      <div class="btn-group">
+        <button id="btn-coin" type="button" class="arcade-btn is-coin">COIN</button>
+        <button id="btn-1p" type="button" class="arcade-btn is-start">1P START</button>
+        <button id="btn-2p" type="button" class="arcade-btn is-start">2P START</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-pause" type="button" class="arcade-btn">PAUSE</button>
+        <button id="btn-mute" type="button" class="arcade-btn">SOUND: ON</button>
+        <button id="btn-dip" type="button" class="arcade-btn" aria-expanded="false" aria-controls="dip-panel">DIP</button>
+        <button id="btn-fullscreen" type="button" class="arcade-btn" aria-pressed="false" title="Toggle Fullscreen (F)">FULL</button>
+      </div>
+    </nav>
+
+    <section id="dip-panel" class="dip-panel" aria-label="DIP Switch Settings">
+      <div class="dip-header">
+        <span>CABINET DIP SWITCHES</span>
+        <button id="btn-dip-close" type="button" class="arcade-btn">CLOSE</button>
+      </div>
+      <div class="dip-grid">
+        <div class="dip-row">
+          <label for="dip-lives" class="dip-label">Starting Ships</label>
+          <select id="dip-lives" class="dip-select">
+            <option value="2">2 Ships</option>
+            <option value="3" selected>3 Ships</option>
+            <option value="4">4 Ships</option>
+            <option value="5">5 Ships</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-bonus" class="dip-label">Bonus Galaxip</label>
+          <select id="dip-bonus" class="dip-select">
+            <option value="7000" selected>7000 Points</option>
+            <option value="10000">10000 Points</option>
+            <option value="12000">12000 Points</option>
+            <option value="20000">20000 Points</option>
+            <option value="0">None</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-revision" class="dip-label">Enemy Fire Limit</label>
+          <select id="dip-revision" class="dip-select">
+            <option value="revB" selected>3 Shots (Rev B)</option>
+            <option value="revA">2 Shots (Rev A)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-scanlines" class="dip-label">CRT Scanlines</label>
+          <select id="dip-scanlines" class="dip-select">
+            <option value="on" selected>Scanlines ON</option>
+            <option value="off">Scanlines OFF</option>
+          </select>
+        </div>
+      </div>
+      <div class="dip-actions">
+        <button id="btn-reset-cabinet" type="button" class="arcade-btn is-danger">RESET CABINET</button>
+        <button id="btn-reset-hi" type="button" class="arcade-btn">RESET HI-SCORE</button>
+      </div>
+    </section>
+
+    <div class="touch-deck" aria-label="Touch Controls">
+      <div class="touch-move">
+        <button id="touch-left" type="button" class="touch-btn" aria-label="Move Left">&#9664;</button>
+        <button id="touch-right" type="button" class="touch-btn" aria-label="Move Right">&#9654;</button>
+      </div>
+      <button id="touch-fire" type="button" class="touch-btn touch-fire" aria-label="Fire Missile">FIRE</button>
+    </div>
+
+    <footer class="key-legend" aria-label="Keyboard Controls">
+      <span><span class="key-cap">&larr;</span> / <span class="key-cap">&rarr;</span> or <span class="key-cap">A</span>/<span class="key-cap">D</span> Move</span>
+      <span><span class="key-cap">Space</span> Fire</span>
+      <span><span class="key-cap">5</span> Coin &middot; <span class="key-cap">1</span>/<span class="key-cap">2</span> Start</span>
+      <span><span class="key-cap">P</span> Pause &middot; <span class="key-cap">M</span> Mute &middot; <span class="key-cap">F</span> Full</span>
+    </footer>
+  </main>
+
+  <script src="../../arcade-config.js"></script>
+  <script src="../../gate.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. 1979 GALAXIAN HARDWARE CONSTANTS & RGB PALETTE
+    // =========================================================================
+    const SCREEN_W = 224;
+    const SCREEN_H = 256;
+    const SCALE = 3;
+
+    const PLAYER_Y = 216;
+    const PLAYER_W = 13;
+    const PLAYER_H = 15;
+    const PLAYER_MIN_X = 12;
+    const PLAYER_MAX_X = 199;
+    const PLAYER_SPEED = 1.8;
+    const PLAYER_SHOT_SPEED = 4.5;
+
+    const FORMATION_COLS = 10;
+    const FORMATION_COL_STEP = 16;
+    const FORMATION_ROW_STEP = 12;
+    const FORMATION_TOP_Y = 44;
+
+    const STORAGE_KEY = "galaxian_1979_hi_score_v1";
+
+    const PALETTE = {
+      BG: [0, 0, 0],
+      WHITE: [244, 246, 250],
+      RED: [255, 36, 46],
+      YELLOW: [255, 232, 42],
+      CYAN: [56, 236, 255],
+      BLUE: [48, 128, 255],
+      DEEP_BLUE: [28, 72, 235],
+      PURPLE: [228, 74, 255],
+      GREEN: [46, 232, 92],
+      ORANGE: [255, 148, 36]
+    };
+
+    const CHAR_COLOR_MAP = {
+      W: PALETTE.WHITE,
+      R: PALETTE.RED,
+      Y: PALETTE.YELLOW,
+      C: PALETTE.CYAN,
+      B: PALETTE.BLUE,
+      D: PALETTE.DEEP_BLUE,
+      P: PALETTE.PURPLE,
+      G: PALETTE.GREEN,
+      O: PALETTE.ORANGE
+    };
+
+    // =========================================================================
+    // 2. MULTI-COLOR PIXEL SPRITES, 16-ANGLE ROTATION CACHE & BITMAP FONT
+    // =========================================================================
+    function decodeColorSprite(rows, colorMap = CHAR_COLOR_MAP) {
+      const h = rows.length;
+      const w = h > 0 ? rows[0].length : 0;
+      const pixels = new Array(w * h);
+      for (let y = 0; y < h; y++) {
+        const row = rows[y];
+        for (let x = 0; x < w; x++) {
+          const ch = row[x];
+          pixels[y * w + x] = (ch && ch !== ".") ? (colorMap[ch] || PALETTE.WHITE) : null;
+        }
+      }
+      return { w, h, pixels };
+    }
+
+    function rotateSprite15(src, angleIdx) {
+      const size = 15;
+      const out = new Array(size * size).fill(null);
+      const theta = (angleIdx * Math.PI * 2) / 16;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      const cx = (size - 1) / 2;
+      const cy = (size - 1) / 2;
+      const srcCx = (src.w - 1) / 2;
+      const srcCy = (src.h - 1) / 2;
+
+      for (let y = 0; y < size; y++) {
+        const dy = y - cy;
+        for (let x = 0; x < size; x++) {
+          const dx = x - cx;
+          const sx = Math.round(srcCx + dx * cosT + dy * sinT);
+          const sy = Math.round(srcCy - dx * sinT + dy * cosT);
+          if (sx >= 0 && sx < src.w && sy >= 0 && sy < src.h) {
+            out[y * size + x] = src.pixels[sy * src.w + sx];
+          }
+        }
+      }
+      return { w: size, h: size, pixels: out };
+    }
+
+    const SPRITES = {
+      galaxip: decodeColorSprite([
+        "......W......",
+        "......W......",
+        ".....WWW.....",
+        ".....WRW.....",
+        "..R..WWW..R..",
+        "..R..WYW..R..",
+        ".B.W.WYW.W.B.",
+        ".B.WWWWWWW.B.",
+        "BBWRWWWWWRWBB",
+        "BBWRRWWWRRWBB",
+        "BBWRRWWWRRWBB",
+        "BB.WW.W.WW.BB",
+        "B..WW.W.WW..B",
+        "....W...W....",
+        "............."
+      ]),
+      lifeIcon: decodeColorSprite([
+        ".....W.....",
+        ".....W.....",
+        "....WWW....",
+        ".R..WRW..R.",
+        ".R..WYW..R.",
+        "BBWWWWWWWBB",
+        "BBWRWWWRWBB",
+        "B.WRWWWRW.B",
+        "B..WW.WW..B",
+        "...W...W...",
+        "..........."
+      ]),
+      flagship: [
+        decodeColorSprite([
+          ".....R.R.....",
+          "....RRRRR...." ,
+          "...YRRRRRY...",
+          "..YYYYYYYYY..",
+          ".YYYYYYYYYYY.",
+          "YY.YY.Y.YY.YY",
+          "Y..BY.Y.YB..Y",
+          "...BB.Y.BB...",
+          "...BB...BB...",
+          "....B...B....",
+          "............."
+        ]),
+        decodeColorSprite([
+          ".....R.R.....",
+          "....RRRRR....",
+          "...YRRRRRY...",
+          "..YYYYYYYYY..",
+          ".YYYYYYYYYYY.",
+          "YY.YY.Y.YY.YY",
+          "...BY.Y.YB...",
+          "...BB.Y.BB...",
+          "...BB.Y.BB...",
+          "....B...B....",
+          "............."
+        ])
+      ],
+      red: [
+        decodeColorSprite([
+          "..R.......R..",
+          ".RR..Y.Y..RR.",
+          "RRR.YYYYY.RRR",
+          ".RRRYCWCYRRR.",
+          "..RRYYYYYRR..",
+          "...B.Y.Y.B...",
+          "..B.......B..",
+          "............."
+        ].map((r) => r.slice(1, 12))),
+        decodeColorSprite([
+          "....Y.Y....",
+          "..RYYYYYR..",
+          "RRRYCWCYRRR",
+          "RRRYYYYYRRR",
+          ".R.B.Y.B.R.",
+          "..B.....B..",
+          "...........",
+          "..........."
+        ]),
+        decodeColorSprite([
+          "....Y.Y....",
+          "...YYYYY...",
+          "..RYCWCYR..",
+          ".RRYYYYYRR.",
+          "RR.B.Y.B.RR",
+          "R.B.....B.R",
+          "...........",
+          "..........."
+        ])
+      ],
+      purple: [
+        decodeColorSprite([
+          ".P.......P.",
+          "PP..C.C..PP",
+          "PPPYYYYYPPP",
+          ".PPYRYRYPP.",
+          "..PYYYYYP..",
+          "...R.C.R...",
+          "..R.....R..",
+          "..........."
+        ]),
+        decodeColorSprite([
+          "....C.C....",
+          "..PYYYYYP..",
+          "PPPYRYRYPPP",
+          "PPPYYYYYPPP",
+          ".P.R.C.R.P.",
+          "..R.....R..",
+          "...........",
+          "..........."
+        ]),
+        decodeColorSprite([
+          "....C.C....",
+          "...YYYYY...",
+          "..PYRYRYP..",
+          ".PPYYYYYPP.",
+          "PP.R.C.R.PP",
+          "P.R.....R.P",
+          "...........",
+          "..........."
+        ])
+      ],
+      blue: [
+        decodeColorSprite([
+          ".B.......B.",
+          "BD..R.R..DB",
+          "BBDCCCCCDDB",
+          ".BDRYRYRDB.",
+          "..BCCCCCB..",
+          "...Y.C.Y...",
+          "..Y.....Y..",
+          "..........."
+        ]),
+        decodeColorSprite([
+          "....R.R....",
+          "..BCCCCCB..",
+          "BBDRYRYRDBB",
+          "BBDCCCCCDDB",
+          ".B.Y.C.Y.B.",
+          "..Y.....Y..",
+          "...........",
+          "..........."
+        ]),
+        decodeColorSprite([
+          "....R.R....",
+          "...CCCCC...",
+          "..BRYRYRB..",
+          ".BBCCCCCBB.",
+          "BB.Y.C.Y.BB",
+          "B.Y.....Y.B",
+          "...........",
+          "..........."
+        ])
+      ],
+      alienExplode: [
+        decodeColorSprite([
+          "...............",
+          "...............",
+          ".......W.......",
+          "....W..W..W....",
+          ".....W.Y.W.....",
+          "...W.YYYYY.W...",
+          "....YYWWWYY....",
+          "..WWYWWRWWYWW..",
+          "....YYWWWYY....",
+          "...W.YYYYY.W...",
+          ".....W.Y.W.....",
+          "....W..W..W....",
+          ".......W.......",
+          "...............",
+          "..............."
+        ]),
+        decodeColorSprite([
+          ".......Y.......",
+          "..Y.........Y..",
+          "...R...W...R...",
+          "....Y.WRW.Y....",
+          "..Y..RYWYR..Y..",
+          "....RYYWYYR....",
+          ".Y.WYYOROYWW.Y.",
+          "Y..WRROOORRW..Y",
+          ".Y.WYYOROYWW.Y.",
+          "....RYYWYYR....",
+          "..Y..RYWYR..Y..",
+          "....Y.WRW.Y....",
+          "...R...W...R...",
+          "..Y.........Y..",
+          ".......Y......."
+        ]),
+        decodeColorSprite([
+          "..R....O....R..",
+          "....Y.....Y....",
+          ".O...R...R...O.",
+          "...O...Y...O...",
+          "Y....R.W.R....Y",
+          "..R...YOY...R..",
+          "...Y.RO.OR.Y...",
+          "O...WO...OW...O",
+          "...Y.RO.OR.Y...",
+          "..R...YOY...R..",
+          "Y....R.W.R....Y",
+          "...O...Y...O...",
+          ".O...R...R...O.",
+          "....Y.....Y....",
+          "..R....O....R.."
+        ]),
+        decodeColorSprite([
+          "O.............O",
+          "...R.......R...",
+          "......O.O......",
+          ".R...........R.",
+          "....O.....O....",
+          "..R.........R..",
+          "O.............O",
+          "...............",
+          "O.............O",
+          "..R.........R..",
+          "....O.....O....",
+          ".R...........R.",
+          "......O.O......",
+          "...R.......R...",
+          "O.............O"
+        ])
+      ],
+      playerExplode: [
+        decodeColorSprite([
+          ".......................",
+          ".......................",
+          "...........W...........",
+          ".......Y...W...Y.......",
+          "........W.YYY.W........",
+          ".....R..YYWWWYY..R.....",
+          "......YYWWWWWWWYY......",
+          "...Y..WWWRWWWRWWW..Y...",
+          "....W.WWRRRRRRRWW.W....",
+          ".....YWRROOOOORRRY.....",
+          "..W..WWROOOWWWOORWW..W.",
+          "..WW.WWRROWWWWORRWW.WW.",
+          "..W..WWROOOWWWOORWW..W.",
+          ".....YWRROOOOORRRY.....",
+          "....W.WWRRRRRRRWW.W....",
+          "...Y..WWWRWWWRWWW..Y...",
+          "......YYWWWWWWWYY......",
+          ".....R..YYWWWYY..R.....",
+          "........W.YYY.W........",
+          ".......Y...W...Y.......",
+          "...........W...........",
+          ".......................",
+          "......................."
+        ]),
+        decodeColorSprite([
+          "...........Y...........",
+          "...Y...............Y...",
+          "......R....W....R......",
+          "..R.....Y..W..Y.....R..",
+          "....W..R.YYYYY.R..W....",
+          ".Y....YYWWOOOWWYY....Y.",
+          "...R.YWWOOOOOOOWWY.R...",
+          "....YWRROOOWWWOORWY....",
+          "..R.WRROWYYYYYOWRRW.R..",
+          ".W..WRROWY...YWORRW..W.",
+          "Y..YWRROY..C..YORRWY..Y",
+          "...OWWWOY.CWC.YOWWWO...",
+          "Y..YWRROY..C..YORRWY..Y",
+          ".W..WRROWY...YWORRW..W.",
+          "..R.WRROWYYYYYOWRRW.R..",
+          "....YWRROOOWWWOORWY....",
+          "...R.YWWOOOOOOOWWY.R...",
+          ".Y....YYWWOOOWWYY....Y.",
+          "....W..R.YYYYY.R..W....",
+          "..R.....Y..W..Y.....R..",
+          "......R....W....R......",
+          "...Y...............Y...",
+          "...........Y..........."
+        ]),
+        decodeColorSprite([
+          "...R.......O.......R...",
+          ".......Y.......Y.......",
+          ".O...R...........R...O.",
+          ".......W...Y...W.......",
+          "..Y..O...R...R...O..Y..",
+          "....R..Y.......Y..R....",
+          ".R...O...R...R...O...R.",
+          "...Y...R..O.O..R...Y...",
+          "O....O...Y...Y...O....O",
+          "..R....R.......R....R..",
+          "....Y.....O.O.....Y....",
+          "R..O...Y.......Y...O..R",
+          "....Y.....O.O.....Y....",
+          "..R....R.......R....R..",
+          "O....O...Y...Y...O....O",
+          "...Y...R..O.O..R...Y...",
+          ".R...O...R...R...O...R.",
+          "....R..Y.......Y..R....",
+          "..Y..O...R...R...O..Y..",
+          ".......W...Y...W.......",
+          ".O...R...........R...O.",
+          ".......Y.......Y.......",
+          "...R.......O.......R..."
+        ]),
+        decodeColorSprite([
+          "R.....................R",
+          "....O.............O....",
+          ".........R...R.........",
+          "..O.................O..",
+          "......R.........R......",
+          ".R...................R.",
+          "....O.............O....",
+          ".........Y...Y.........",
+          "O.....................O",
+          "...R...............R...",
+          ".......................",
+          ".......................",
+          ".......................",
+          "...R...............R...",
+          "O.....................O",
+          ".........Y...Y.........",
+          "....O.............O....",
+          ".R...................R.",
+          "......R.........R......",
+          "..O.................O..",
+          ".........R...R.........",
+          "....O.............O....",
+          "R.....................R"
+        ])
+      ],
+      flag1: decodeColorSprite([
+        "Y.......",
+        "YRR.....",
+        "YRRRR...",
+        "YRRYYRR.",
+        "YRRRR...",
+        "YRR.....",
+        "Y.......",
+        "Y.......",
+        "Y.......",
+        "Y.......",
+        "Y.......",
+        "........"
+      ]),
+      flag10: decodeColorSprite([
+        "Y.............",
+        "YRRRRRRRRRRR..",
+        "YRRYYRRYYYRR..",
+        "YRYYYRYRYYRR..",
+        "YRRYYRYRYYRR..",
+        "YRRYYRRYYYRR..",
+        "YRRRRRRRRRRR..",
+        "Y.............",
+        "Y.............",
+        "Y.............",
+        "Y.............",
+        ".............."
+      ])
+    };
+
+    // Precompute 16-angle rotated sprites for every alien type & 2 flight wing frames
+    const ROTATED_SPRITES = {};
+    for (const type of ["flagship", "red", "purple", "blue"]) {
+      const variants = type === "flagship"
+        ? [SPRITES.flagship[0], SPRITES.flagship[1]]
+        : [SPRITES[type][0], SPRITES[type][2]];
+      ROTATED_SPRITES[type] = variants.map((base) => {
+        const angles = new Array(16);
+        for (let a = 0; a < 16; a++) {
+          angles[a] = rotateSprite15(base, a);
+        }
+        return angles;
+      });
+    }
+
+    // 8x8 Arcade Bitmap Font (5x7 glyphs centered in 8x8 cells)
+    const FONT_PATTERNS = {
+      " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
+      "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
+      "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+      "2": [".###.", "#...#", "....#", "..##.", ".#...", "#....", "#####"],
+      "3": ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
+      "4": ["#...#", "#...#", "#...#", "#####", "....#", "....#", "....#"],
+      "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+      "6": [".###.", "#....", "####.", "#...#", "#...#", "#...#", ".###."],
+      "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
+      "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
+      "9": [".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."],
+      "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+      "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+      "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+      "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+      "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+      "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+      "G": [".###.", "#...#", "#....", "#..##", "#...#", "#...#", ".###."],
+      "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+      "I": [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+      "J": ["..###", "...#.", "...#.", "...#.", "#..#.", "#..#.", ".##.."],
+      "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+      "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+      "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+      "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+      "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+      "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+      "Q": [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
+      "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+      "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+      "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+      "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+      "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+      "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
+      "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
+      "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+      "Z": ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
+      "-": [".....", ".....", ".....", "#####", ".....", ".....", "....."],
+      ":": [".....", "..#..", "..#..", ".....", "..#..", "..#..", "....."],
+      "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
+      "?": [".###.", "#...#", "...#.", "..#..", "..#..", ".....", "..#.."],
+      "*": ["..#..", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "..#.."],
+      "/": ["....#", "...#.", "..#..", "..#..", ".#...", "#....", "....."],
+      ".": [".....", ".....", ".....", ".....", ".....", "..#..", "..#.."],
+      "<": ["...#.", "..#..", ".#...", "#....", ".#...", "..#..", "...#."],
+      ">": [".#...", "..#..", "...#.", "....#", "...#.", "..#..", ".#..."],
+      "(": ["...#.", "..#..", ".#...", ".#...", ".#...", "..#..", "...#."],
+      ")": [".#...", "..#..", "...#.", "...#.", "...#.", "..#..", ".#..."]
+    };
+
+    const FONT_GLYPHS = {};
+    for (const [ch, rows] of Object.entries(FONT_PATTERNS)) {
+      const buf = new Uint8Array(64);
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (rows[r][c] === "#") {
+            buf[r * 8 + (c + 1)] = 1;
+          }
+        }
+      }
+      FONT_GLYPHS[ch] = { w: 8, h: 8, data: buf };
+    }
+
+    // =========================================================================
+    // 3. SYNTHESIZED 1979 GALAXIAN WEB AUDIO ENGINE
+    // =========================================================================
+    class GalaxianAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.noiseBuffer = null;
+        this.humActive = false;
+        this.humTimer = null;
+        this.humStep = 0;
+        this.humIntervalMs = 220;
+        this.lastDiveSoundMs = 0;
+      }
+
+      ensure() {
+        if (this.muted) return null;
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+            const len = Math.floor(this.ctx.sampleRate * 1.5);
+            this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const ch = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              ch[i] = Math.random() * 2 - 1;
+            }
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch {
+          return null;
+        }
+      }
+
+      setMuted(m) {
+        this.muted = !!m;
+        if (this.muted) {
+          this.stopHum();
+        }
+      }
+
+      startHum() {
+        if (this.muted || this.humActive) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        this.humActive = true;
+        this.scheduleNextHumPulse();
+      }
+
+      setHumIntensity(aliveRatio) {
+        const clamped = Math.max(0, Math.min(1, aliveRatio));
+        this.humIntervalMs = Math.round(115 + clamped * 125);
+      }
+
+      scheduleNextHumPulse() {
+        if (!this.humActive || this.muted) return;
+        this.playHumPulse();
+        this.humTimer = setTimeout(() => {
+          this.scheduleNextHumPulse();
+        }, this.humIntervalMs);
+      }
+
+      playHumPulse() {
+        if (!this.humActive || this.muted) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          // Classic 3-step pulsing analog background bass throb
+          const freqs = [96, 82, 72];
+          const f = freqs[this.humStep % 3];
+          this.humStep = (this.humStep + 1) % 3;
+
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(f, now);
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(210, now);
+          filter.Q.setValueAtTime(2.6, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.085, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.105);
+        } catch {}
+      }
+
+      stopHum() {
+        this.humActive = false;
+        if (this.humTimer !== null) {
+          clearTimeout(this.humTimer);
+          this.humTimer = null;
+        }
+      }
+
+      playShoot() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(1650, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.11);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } catch {}
+      }
+
+      playDiveSound() {
+        const nowMs = Date.now();
+        if (nowMs - this.lastDiveSoundMs < 240) return;
+        this.lastDiveSoundMs = nowMs;
+
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const carrier = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const bp = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          carrier.type = "triangle";
+          carrier.frequency.setValueAtTime(980, now);
+          carrier.frequency.exponentialRampToValueAtTime(340, now + 0.44);
+
+          lfo.type = "sine";
+          lfo.frequency.setValueAtTime(18, now);
+          lfoGain.gain.setValueAtTime(125, now);
+
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(720, now);
+          bp.Q.setValueAtTime(1.6, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+
+          lfo.connect(lfoGain);
+          lfoGain.connect(carrier.frequency);
+          carrier.connect(bp);
+          bp.connect(gain);
+          gain.connect(ctx.destination);
+
+          carrier.start(now);
+          lfo.start(now);
+          carrier.stop(now + 0.48);
+          lfo.stop(now + 0.48);
+        } catch {}
+      }
+
+      playAlienHit() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const mod = ctx.createOscillator();
+          const modGain = ctx.createGain();
+          const gain = ctx.createGain();
+
+          osc.type = "square";
+          osc.frequency.setValueAtTime(760, now);
+          osc.frequency.exponentialRampToValueAtTime(135, now + 0.21);
+
+          mod.type = "square";
+          mod.frequency.setValueAtTime(38, now);
+          modGain.gain.setValueAtTime(120, now);
+
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          mod.connect(modGain);
+          modGain.connect(osc.frequency);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          mod.start(now);
+          osc.stop(now + 0.24);
+          mod.stop(now + 0.24);
+
+          if (this.noiseBuffer) {
+            const ns = ctx.createBufferSource();
+            ns.buffer = this.noiseBuffer;
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(920, now);
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.11, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            ns.connect(bp);
+            bp.connect(ng);
+            ng.connect(ctx.destination);
+            ns.start(now);
+            ns.stop(now + 0.18);
+          }
+        } catch {}
+      }
+
+      playFlagshipHit(pts) {
+        this.playAlienHit();
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = pts >= 800
+            ? [587.33, 783.99, 987.77, 1174.66, 1567.98]
+            : [523.25, 659.25, 783.99, 1046.5];
+          for (let i = 0; i < notes.length; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(notes[i], now + i * 0.055);
+            gain.gain.setValueAtTime(0.11, now + i * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.12);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.13);
+          }
+        } catch {}
+      }
+
+      playPlayerDie() {
+        this.stopHum();
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          if (this.noiseBuffer) {
+            const ns = ctx.createBufferSource();
+            ns.buffer = this.noiseBuffer;
+            const lp = ctx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.frequency.setValueAtTime(1100, now);
+            lp.frequency.exponentialRampToValueAtTime(75, now + 0.88);
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.32, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+            ns.connect(lp);
+            lp.connect(ng);
+            ng.connect(ctx.destination);
+            ns.start(now);
+            ns.stop(now + 0.92);
+          }
+
+          const sub = ctx.createOscillator();
+          const sg = ctx.createGain();
+          sub.type = "sawtooth";
+          sub.frequency.setValueAtTime(145, now);
+          sub.frequency.exponentialRampToValueAtTime(32, now + 0.65);
+          sg.gain.setValueAtTime(0.16, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+          sub.connect(sg);
+          sg.connect(ctx.destination);
+          sub.start(now);
+          sub.stop(now + 0.7);
+        } catch {}
+      }
+
+      playStartJingle() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          // Classic ascending/fanfare arcade start melody
+          const seq = [
+            { f: 392.0, t: 0.00, d: 0.09 },
+            { f: 523.25, t: 0.10, d: 0.09 },
+            { f: 659.25, t: 0.20, d: 0.09 },
+            { f: 783.99, t: 0.30, d: 0.14 },
+            { f: 659.25, t: 0.46, d: 0.09 },
+            { f: 783.99, t: 0.56, d: 0.24 },
+            { f: 1046.5, t: 0.82, d: 0.34 }
+          ];
+          for (let i = 0; i < seq.length; i++) {
+            const n = seq[i];
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(n.f, now + n.t);
+            gain.gain.setValueAtTime(0.10, now + n.t);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + n.t);
+            osc.stop(now + n.t + n.d + 0.02);
+          }
+        } catch {}
+      }
+
+      playExtraLife() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = [659.25, 783.99, 1046.5, 1318.5, 1567.98, 1046.5];
+          for (let i = 0; i < notes.length; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(notes[i], now + i * 0.075);
+            gain.gain.setValueAtTime(0.12, now + i * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.08);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.075);
+            osc.stop(now + i * 0.075 + 0.09);
+          }
+        } catch {}
+      }
+
+      playCoin() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(988, now);
+          osc.frequency.setValueAtTime(1319, now + 0.065);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } catch {}
+      }
+    }
+
+    // =========================================================================
+    // 4. GALAXIAN ENGINE (1979 ARCADE LOGIC, CONVOY AI & RGB RENDERER)
+    // =========================================================================
+    function createStarfield() {
+      const starColors = [
+        PALETTE.RED,
+        PALETTE.CYAN,
+        PALETTE.YELLOW,
+        PALETTE.BLUE,
+        PALETTE.GREEN,
+        PALETTE.PURPLE,
+        PALETTE.WHITE,
+        PALETTE.ORANGE
+      ];
+      const stars = [];
+      // Deterministic 17-bit LFSR-style PRNG
+      let lfsr = 0x1a5f3;
+      const nextRand = () => {
+        const bit = ((lfsr >> 0) ^ (lfsr >> 3) ^ (lfsr >> 5) ^ (lfsr >> 12)) & 1;
+        lfsr = ((lfsr >> 1) | (bit << 16)) >>> 0;
+        return lfsr;
+      };
+      for (let i = 0; i < 84; i++) {
+        const x = (nextRand() % (SCREEN_W - 4)) + 2;
+        const y = nextRand() % SCREEN_H;
+        const color = starColors[nextRand() % starColors.length];
+        const blinkPeriod = 24 + (nextRand() % 49);
+        const phase = nextRand() % blinkPeriod;
+        stars.push({ x, y, color, blinkPeriod, phase });
+      }
+      return stars;
+    }
+
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : (v > hi ? hi : v);
+    }
+
+    function directionToAngleIdx(vx, vy) {
+      // 0 = up, 4 = right, 8 = down, 12 = left
+      const angle = Math.atan2(vx, -vy);
+      const norm = (angle + Math.PI * 2) % (Math.PI * 2);
+      return Math.round((norm / (Math.PI * 2)) * 16) & 15;
+    }
+
+    class GalaxianEngine {
+      constructor(canvas, audio) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.audio = audio;
+
+        this.offCanvas = document.createElement("canvas");
+        this.offCanvas.width = SCREEN_W;
+        this.offCanvas.height = SCREEN_H;
+        this.offCtx = this.offCanvas.getContext("2d");
+        this.imgData = this.offCtx.createImageData(SCREEN_W, SCREEN_H);
+        this.rgbaBuf = this.imgData.data;
+
+        this.stars = createStarfield();
+
+        // Cabinet DIP switches & settings
+        this.startingLives = 3;
+        this.bonusLifeAt = 7000;
+        this.dipRevision = "revB"; // "revB" (3 shots Stage 1) or "revA" (2 shots Stage 1)
+        this.scanlines = true;
+        this.credits = 0;
+        this.hiScore = this.loadHiScore();
+        this.paused = false;
+
+        // Global state machine
+        // ATTRACT_TITLE, ATTRACT_DEMO, PUSH_START, PLAYER_READY, PLAYING, RESPAWN_WAIT, STAGE_CLEAR, GAME_OVER_SWITCH, GAME_OVER
+        this.mode = "ATTRACT_TITLE";
+        this.twoPlayerMode = false;
+        this.activePlayerIndex = 0;
+        this.players = [this.createPlayerState(), this.createPlayerState()];
+        this.demoPlayer = this.createPlayerState();
+
+        // Active transient state
+        this.playerX = Math.floor((SCREEN_W - PLAYER_W) / 2);
+        this.playerDieTimer = 0;
+        this.playerDieX = 0;
+        this.playerShot = { state: "idle", x: 0, y: 0 };
+        this.enemyBullets = [];
+        this.explosions = [];
+        this.popups = [];
+
+        this.stateTimer = 0;
+        this.respawnWaitTimer = 0;
+        this.flagshipCalmTimer = 0;
+        this.attackTimer = 45;
+        this.diveWaveCounter = 0;
+        this.sideToggle = 1;
+        this.convoySeq = 0;
+
+        this.attractTimer = 0;
+        this.attractChars = 0;
+        this.demoTimer = 0;
+        this.demoDir = 1;
+
+        this.inputs = {
+          left: false,
+          right: false,
+          fire: false
+        };
+        this.fireBuffer = 0;
+        this.frameCount = 0;
+
+        this.initAttractTitle();
+      }
+
+      loadHiScore() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          const v = parseInt(raw, 10);
+          return Number.isFinite(v) && v >= 0 && v < 1000000 ? v : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      saveHiScore() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+        } catch {}
+      }
+
+      resetHiScore() {
+        this.hiScore = 0;
+        this.saveHiScore();
+      }
+
+      createPlayerState(stage = 1, lives = this.startingLives) {
+        return {
+          score: 0,
+          lives,
+          stage,
+          escapedFlagships: 0,
+          extraLifeAwarded: false,
+          formationOffsetX: 32,
+          formationDir: 1,
+          aliens: this.buildFormation(0)
+        };
+      }
+
+      buildFormation(escapedFlagships = 0) {
+        const aliens = [];
+        let id = 0;
+        const extraCols = [4, 5, 2, 7];
+        const flagCols = [3, 6].concat(extraCols.slice(0, clamp(escapedFlagships, 0, 4)));
+        flagCols.sort((a, b) => a - b);
+
+        const pushAlien = (type, row, col) => {
+          const x = 32 + col * FORMATION_COL_STEP;
+          const y = FORMATION_TOP_Y + row * FORMATION_ROW_STEP;
+          aliens.push({
+            id: id++,
+            type,
+            row,
+            col,
+            alive: true,
+            state: "formation",
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            angleIdx: 0,
+            diveTimer: 0,
+            diveSide: col < 5 ? -1 : 1,
+            diveOriginX: x,
+            diveTargetX: x,
+            divePhaseOffset: (col * 0.55) % (Math.PI * 2),
+            meleeCount: 0,
+            convoy: null,
+            flagshipRef: null,
+            firedInDive: 0
+          });
+        };
+
+        // Row 0: Flagships (2 base + up to 4 carried-over escaped flagships)
+        for (const col of flagCols) pushAlien("flagship", 0, col);
+        // Row 1: 6 Red Escorts
+        for (const col of [2, 3, 4, 5, 6, 7]) pushAlien("red", 1, col);
+        // Row 2: 8 Purple Emissaries
+        for (const col of [1, 2, 3, 4, 5, 6, 7, 8]) pushAlien("purple", 2, col);
+        // Rows 3..5: 30 Blue Drones (3 rows x 10)
+        for (let r = 3; r <= 5; r++) {
+          for (let col = 0; col < FORMATION_COLS; col++) {
+            pushAlien("blue", r, col);
+          }
+        }
+
+        return aliens;
+      }
+
+      getActivePlayer() {
+        if (this.mode === "ATTRACT_DEMO") return this.demoPlayer;
+        return this.players[this.activePlayerIndex];
+      }
+
+      countAlive(player = this.getActivePlayer()) {
+        let count = 0;
+        for (let i = 0; i < player.aliens.length; i++) {
+          if (player.aliens[i].alive) count++;
+        }
+        return count;
+      }
+
+      maxEnemyBullets(stage) {
+        if (this.dipRevision === "revA") {
+          return stage >= 4 ? 3 : 2;
+        }
+        if (stage >= 4) return 5;
+        if (stage >= 2) return 4;
+        return 3;
+      }
+
+      // -----------------------------------------------------------------------
+      // COIN, START & CABINET CONTROLS
+      // -----------------------------------------------------------------------
+      insertCoin() {
+        if (this.credits < 99) {
+          this.credits++;
+          this.audio.playCoin();
+        }
+        if (this.mode === "ATTRACT_TITLE" || this.mode === "ATTRACT_DEMO") {
+          this.audio.stopHum();
+          this.mode = "PUSH_START";
+          this.stateTimer = 0;
+        }
+      }
+
+      startGame(numPlayers) {
+        if (numPlayers !== 1 && numPlayers !== 2) return false;
+        if (this.credits < numPlayers) {
+          // Auto-insert needed credits so players can start cleanly from browser buttons
+          this.credits = numPlayers;
+          this.audio.playCoin();
+        }
+        this.credits = Math.max(0, this.credits - numPlayers);
+        this.twoPlayerMode = numPlayers === 2;
+        this.activePlayerIndex = 0;
+        this.players = [
+          this.createPlayerState(1, this.startingLives),
+          this.createPlayerState(1, this.startingLives)
+        ];
+        this.paused = false;
+        this.resetTransientState();
+        this.mode = "PLAYER_READY";
+        this.stateTimer = 84;
+        this.audio.stopHum();
+        this.audio.playStartJingle();
+        return true;
+      }
+
+      resetCabinet() {
+        this.paused = false;
+        this.audio.stopHum();
+        this.resetTransientState();
+        this.initAttractTitle();
+      }
+
+      resetTransientState() {
+        this.audio.stopHum();
+        this.playerX = Math.floor((SCREEN_W - PLAYER_W) / 2);
+        this.playerDieTimer = 0;
+        this.playerShot = { state: "idle", x: 0, y: 0 };
+        this.enemyBullets = [];
+        this.explosions = [];
+        this.popups = [];
+        this.flagshipCalmTimer = 0;
+        this.attackTimer = 42;
+        this.diveWaveCounter = 0;
+        this.respawnWaitTimer = 0;
+        this.fireBuffer = 0;
+      }
+
+      setPaused(p) {
+        this.paused = !!p;
+        if (this.paused) {
+          this.audio.stopHum();
+        } else if (this.mode === "PLAYING") {
+          this.audio.startHum();
+        }
+      }
+
+      togglePause() {
+        if (
+          this.mode === "PLAYING" ||
+          this.mode === "PLAYER_READY" ||
+          this.mode === "RESPAWN_WAIT" ||
+          this.mode === "STAGE_CLEAR"
+        ) {
+          this.setPaused(!this.paused);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // ATTRACT MODE & DEMO
+      // -----------------------------------------------------------------------
+      initAttractTitle() {
+        this.audio.stopHum();
+        this.mode = "ATTRACT_TITLE";
+        this.attractTimer = 0;
+        this.attractChars = 0;
+      }
+
+      initAttractDemo() {
+        this.audio.stopHum();
+        this.mode = "ATTRACT_DEMO";
+        this.demoPlayer = this.createPlayerState(1, 3);
+        this.resetTransientState();
+        this.demoTimer = 840;
+        this.demoDir = 1;
+        this.attackTimer = 24;
+      }
+
+      getAttractLines() {
+        const lines = [
+          { text: "WE ARE THE GALAXIANS", x: 32, y: 44, color: PALETTE.RED },
+          { text: "MISSION: DESTROY ALIENS", x: 20, y: 60, color: PALETTE.CYAN },
+          { text: "- SCORE ADVANCE TABLE -", x: 20, y: 84, color: PALETTE.WHITE },
+          { text: "CONVOY   CHARGER", x: 76, y: 104, color: PALETTE.CYAN }
+        ];
+        return lines;
+      }
+
+      stepAttractTitle() {
+        this.attractTimer++;
+        if (this.attractTimer % 2 === 0 && this.attractChars < 120) {
+          this.attractChars++;
+        }
+        if (this.attractTimer >= 480) {
+          this.initAttractDemo();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SCORING & BONUS GALAXIP
+      // -----------------------------------------------------------------------
+      awardPoints(pts) {
+        if (this.mode === "ATTRACT_DEMO") return;
+        const p = this.players[this.activePlayerIndex];
+        p.score = (p.score + pts) % 1000000;
+        if (p.score > this.hiScore) {
+          this.hiScore = p.score;
+          this.saveHiScore();
+        }
+        if (this.bonusLifeAt > 0 && !p.extraLifeAwarded && p.score >= this.bonusLifeAt) {
+          p.extraLifeAwarded = true;
+          p.lives++;
+          this.audio.playExtraLife();
+        }
+      }
+
+      scoreForAlienKill(alien) {
+        if (alien.state === "formation") {
+          if (alien.type === "blue") return 30;
+          if (alien.type === "purple") return 40;
+          if (alien.type === "red") return 50;
+          return 60;
+        }
+        if (alien.type === "blue") return 60;
+        if (alien.type === "purple") return 80;
+        if (alien.type === "red") return 100;
+
+        // Flagship in flight (convoy scoring)
+        const c = alien.convoy;
+        if (!c || c.initialEscorts === 0) return 150;
+        if (c.initialEscorts === 1) return 200;
+        return c.escortsKilled >= 2 ? 800 : 300;
+      }
+
+      killAlien(alien, player) {
+        if (!alien || !alien.alive) return 0;
+        const inFlight = alien.state !== "formation";
+        const pts = this.scoreForAlienKill(alien);
+        alien.alive = false;
+
+        if (alien.type === "red" && alien.convoy && inFlight) {
+          alien.convoy.escortsKilled++;
+        }
+
+        if (alien.type === "flagship" && inFlight) {
+          if (alien.convoy) {
+            alien.convoy.flagshipAlive = false;
+          }
+          // Destroying a diving flagship calms the remaining swarm briefly (stops enemy fire & new launches)
+          this.flagshipCalmTimer = 150;
+          this.popups.push({
+            text: String(pts),
+            x: clamp(Math.round(alien.x) - 6, 4, SCREEN_W - 32),
+            y: clamp(Math.round(alien.y), 32, SCREEN_H - 28),
+            timer: 60,
+            is800: pts === 800
+          });
+          if (this.mode !== "ATTRACT_DEMO") {
+            this.audio.playFlagshipHit(pts);
+          }
+        } else {
+          if (this.mode !== "ATTRACT_DEMO") {
+            this.audio.playAlienHit();
+          }
+        }
+
+        this.explosions.push({
+          kind: "alien",
+          x: Math.round(alien.x),
+          y: Math.round(alien.y),
+          timer: 16
+        });
+
+        this.awardPoints(pts);
+        return pts;
+      }
+
+      // -----------------------------------------------------------------------
+      // PLAYER ACTIONS & COLLISIONS
+      // -----------------------------------------------------------------------
+      firePlayerShot() {
+        if (this.playerShot.state !== "idle") return false;
+        this.playerShot.state = "flying";
+        this.playerShot.x = Math.round(this.playerX) + 6;
+        this.playerShot.y = PLAYER_Y - 2;
+        if (this.mode !== "ATTRACT_DEMO") {
+          this.audio.playShoot();
+        }
+        return true;
+      }
+
+      triggerPlayerHit() {
+        if (this.playerDieTimer > 0) return;
+        this.playerDieTimer = 60;
+        this.playerDieX = Math.round(this.playerX);
+        this.enemyBullets = [];
+        this.audio.stopHum();
+        if (this.mode !== "ATTRACT_DEMO") {
+          this.audio.playPlayerDie();
+        }
+      }
+
+      finishPlayerDeath() {
+        if (this.mode === "ATTRACT_DEMO") {
+          this.initAttractTitle();
+          return;
+        }
+
+        const p = this.players[this.activePlayerIndex];
+        p.lives = Math.max(0, p.lives - 1);
+
+        if (p.lives <= 0) {
+          if (this.twoPlayerMode) {
+            const otherIdx = 1 - this.activePlayerIndex;
+            if (this.players[otherIdx].lives > 0) {
+              this.activePlayerIndex = otherIdx;
+              this.resetTransientState();
+              this.mode = "GAME_OVER_SWITCH";
+              this.stateTimer = 110;
+              return;
+            }
+          }
+          this.resetTransientState();
+          this.mode = "GAME_OVER";
+          this.stateTimer = 160;
+          return;
+        }
+
+        if (this.twoPlayerMode) {
+          const otherIdx = 1 - this.activePlayerIndex;
+          if (this.players[otherIdx].lives > 0) {
+            this.activePlayerIndex = otherIdx;
+            this.resetTransientState();
+            this.mode = "PLAYER_READY";
+            this.stateTimer = 64;
+            return;
+          }
+        }
+
+        // Same player continues on next life
+        this.resetTransientState();
+        this.mode = "PLAYER_READY";
+        this.stateTimer = 46;
+      }
+
+      // -----------------------------------------------------------------------
+      // FORMATION, CONVOY RECRUITMENT & SWOOP AI
+      // -----------------------------------------------------------------------
+      slotCoords(player, alien) {
+        return {
+          x: player.formationOffsetX + alien.col * FORMATION_COL_STEP,
+          y: FORMATION_TOP_Y + alien.row * FORMATION_ROW_STEP
+        };
+      }
+
+      stepFormation(player) {
+        let minCol = FORMATION_COLS;
+        let maxCol = -1;
+        for (let i = 0; i < player.aliens.length; i++) {
+          const a = player.aliens[i];
+          if (a.alive && a.state === "formation") {
+            if (a.col < minCol) minCol = a.col;
+            if (a.col > maxCol) maxCol = a.col;
+          }
+        }
+
+        if (maxCol >= minCol) {
+          player.formationOffsetX += player.formationDir * 0.35;
+          const leftX = player.formationOffsetX + minCol * FORMATION_COL_STEP;
+          const rightX = player.formationOffsetX + maxCol * FORMATION_COL_STEP + 12;
+          if (leftX <= 10 && player.formationDir < 0) {
+            player.formationOffsetX = 10 - minCol * FORMATION_COL_STEP;
+            player.formationDir = 1;
+          } else if (rightX >= SCREEN_W - 10 && player.formationDir > 0) {
+            player.formationOffsetX = SCREEN_W - 10 - 12 - maxCol * FORMATION_COL_STEP;
+            player.formationDir = -1;
+          }
+        }
+
+        for (let i = 0; i < player.aliens.length; i++) {
+          const a = player.aliens[i];
+          if (!a.alive || a.state !== "formation") continue;
+          a.x = player.formationOffsetX + a.col * FORMATION_COL_STEP;
+          a.y = FORMATION_TOP_Y + a.row * FORMATION_ROW_STEP;
+          a.angleIdx = 0;
+        }
+      }
+
+      launchAlienIntoPeel(alien, side, convoy = null, flagshipRef = null) {
+        alien.state = "peeling";
+        alien.diveTimer = 0;
+        alien.diveSide = side;
+        alien.diveOriginX = alien.x;
+        alien.diveTargetX = clamp(this.playerX, 22, SCREEN_W - 34);
+        alien.vx = side * 0.8;
+        alien.vy = -1.2;
+        alien.angleIdx = directionToAngleIdx(alien.vx, alien.vy);
+        alien.convoy = convoy;
+        alien.flagshipRef = flagshipRef;
+        alien.firedInDive = 0;
+      }
+
+      tryLaunchFlagshipConvoy(player) {
+        const dockedFlags = player.aliens.filter((a) => a.alive && a.state === "formation" && a.type === "flagship");
+        if (dockedFlags.length === 0) return false;
+
+        dockedFlags.sort((a, b) => a.col - b.col);
+        const flagship = this.sideToggle > 0 ? dockedFlags[dockedFlags.length - 1] : dockedFlags[0];
+        const side = flagship.col < 5 ? -1 : 1;
+
+        const dockedReds = player.aliens.filter((a) => a.alive && a.state === "formation" && a.type === "red");
+        dockedReds.sort((a, b) => Math.abs(a.col - flagship.col) - Math.abs(b.col - flagship.col));
+        const escorts = dockedReds.filter((r) => Math.abs(r.col - flagship.col) <= 2).slice(0, 2);
+
+        const convoy = {
+          id: ++this.convoySeq,
+          initialEscorts: escorts.length,
+          escortsKilled: 0,
+          flagshipAlive: true
+        };
+
+        this.launchAlienIntoPeel(flagship, side, convoy, null);
+        for (let i = 0; i < escorts.length; i++) {
+          const esc = escorts[i];
+          esc.escortOffsetX = esc.col <= flagship.col ? -15 : 15;
+          if (escorts.length === 2 && i === 1 && esc.escortOffsetX === escorts[0].escortOffsetX) {
+            esc.escortOffsetX = -escorts[0].escortOffsetX;
+          }
+          esc.escortOffsetY = 12;
+          this.launchAlienIntoPeel(esc, side, convoy, flagship);
+        }
+
+        if (this.mode !== "ATTRACT_DEMO") {
+          this.audio.playDiveSound();
+        }
+        return true;
+      }
+
+      tryLaunchSoloDiver(player, aliveCount) {
+        const docked = player.aliens.filter((a) => a.alive && a.state === "formation");
+        if (docked.length === 0) return false;
+
+        // Prefer non-flagships while plenty of escorts/lower drones remain
+        let candidates = docked.filter((a) => a.type !== "flagship");
+        if (candidates.length === 0) {
+          candidates = docked;
+        }
+
+        const preferLeft = this.sideToggle < 0;
+        let targetCol = preferLeft ? FORMATION_COLS : -1;
+        for (let i = 0; i < candidates.length; i++) {
+          const c = candidates[i].col;
+          if (preferLeft ? c < targetCol : c > targetCol) {
+            targetCol = c;
+          }
+        }
+
+        const colAliens = candidates.filter((a) => a.col === targetCol);
+        // Prefer lower rows first (blue/purple) like original Galaxian
+        colAliens.sort((a, b) => b.row - a.row);
+        const chosen = colAliens[0];
+        if (!chosen) return false;
+
+        const side = preferLeft ? -1 : 1;
+        if (chosen.type === "flagship") {
+          const convoy = {
+            id: ++this.convoySeq,
+            initialEscorts: 0,
+            escortsKilled: 0,
+            flagshipAlive: true
+          };
+          this.launchAlienIntoPeel(chosen, side, convoy, null);
+        } else {
+          this.launchAlienIntoPeel(chosen, side, null, null);
+        }
+
+        if (this.mode !== "ATTRACT_DEMO" && aliveCount > 0) {
+          this.audio.playDiveSound();
+        }
+        return true;
+      }
+
+      stepAttackScheduling(player, aliveCount) {
+        if (this.mode === "RESPAWN_WAIT" || this.playerDieTimer > 0) return;
+
+        // Melee mode: when <= 6 aliens remain, all docked aliens break out continuously
+        if (aliveCount <= 6) {
+          for (let i = 0; i < player.aliens.length; i++) {
+            const a = player.aliens[i];
+            if (a.alive && a.state === "formation") {
+              const side = a.col < 5 ? -1 : 1;
+              if (a.type === "flagship") {
+                const convoy = { id: ++this.convoySeq, initialEscorts: 0, escortsKilled: 0, flagshipAlive: true };
+                this.launchAlienIntoPeel(a, side, convoy, null);
+              } else {
+                this.launchAlienIntoPeel(a, side, null, null);
+              }
+            }
+          }
+          return;
+        }
+
+        if (this.flagshipCalmTimer > 0) return;
+
+        this.attackTimer--;
+        if (this.attackTimer > 0) return;
+
+        let activeAttackers = 0;
+        for (let i = 0; i < player.aliens.length; i++) {
+          const a = player.aliens[i];
+          if (a.alive && a.state !== "formation") activeAttackers++;
+        }
+
+        const stage = player.stage || 1;
+        const maxAttackers = (aliveCount <= 22 ? 5 : 3) + Math.min(3, Math.floor((stage - 1) / 2));
+        if (activeAttackers < maxAttackers) {
+          this.diveWaveCounter++;
+          this.sideToggle = -this.sideToggle;
+          let launched = false;
+          if (this.diveWaveCounter % 3 === 2) {
+            launched = this.tryLaunchFlagshipConvoy(player);
+          }
+          if (!launched) {
+            this.tryLaunchSoloDiver(player, aliveCount);
+          }
+        }
+
+        this.attackTimer = Math.max(
+          26,
+          96 - (stage - 1) * 8 - Math.floor((46 - aliveCount) * 1.15)
+        );
+      }
+
+      stepDivers(player, aliveCount) {
+        const stage = player.stage || 1;
+        const stageBoost = Math.min(0.85, (stage - 1) * 0.11);
+
+        for (let i = 0; i < player.aliens.length; i++) {
+          const a = player.aliens[i];
+          if (!a.alive || a.state === "formation") continue;
+
+          a.diveTimer++;
+
+          // Escorts stay locked in tight formation beside living convoy flagship
+          if (a.flagshipRef && a.flagshipRef.alive && a.flagshipRef.state !== "formation" && a.flagshipRef.state !== "returning") {
+            const targetX = a.flagshipRef.x + (a.escortOffsetX || 15);
+            const targetY = a.flagshipRef.y + (a.escortOffsetY || 12);
+            a.vx = targetX - a.x;
+            a.vy = targetY - a.y;
+            a.x = targetX;
+            a.y = targetY;
+            a.angleIdx = a.flagshipRef.angleIdx;
+            this.maybeEnemyFire(a, player);
+            continue;
+          }
+
+          if (a.state === "peeling") {
+            const t = a.diveTimer / 28;
+            const ang = t * Math.PI; // Smooth 180-deg banking peel-out arc
+            a.vx = a.diveSide * (1.25 * Math.cos(ang * 0.5)) + a.diveSide * 0.45;
+            a.vy = -1.35 * Math.cos(ang) + 0.55;
+            a.x += a.vx;
+            a.y += a.vy;
+            a.angleIdx = directionToAngleIdx(a.vx, a.vy);
+            if (a.diveTimer >= 28) {
+              a.state = "diving";
+              a.diveTimer = 0;
+              a.diveOriginX = a.x;
+              a.diveTargetX = clamp(this.playerX, 20, SCREEN_W - 32);
+            }
+            continue;
+          }
+
+          if (a.state === "diving") {
+            // Safety bound so no diver ever remains off-screen forever
+            if (a.diveTimer > 420) {
+              a.state = "returning";
+              a.y = -12;
+              a.convoy = null;
+              a.flagshipRef = null;
+              continue;
+            }
+
+            let baseSpeed = 1.75 + stageBoost;
+            if (a.type === "purple") baseSpeed = 2.05 + stageBoost;
+            else if (a.type === "red") baseSpeed = 2.1 + stageBoost;
+            else if (a.type === "flagship") baseSpeed = 1.68 + stageBoost;
+
+            const seekDx = clamp((this.playerX - a.x) * 0.024, -1.65, 1.65);
+            let curveVx = 0;
+            if (a.type === "purple") {
+              // Erratic tight S-hook dive
+              curveVx = Math.sin(a.diveTimer * 0.14 + a.divePhaseOffset) * 1.45 + seekDx * 0.9;
+            } else if (a.type === "blue") {
+              curveVx = Math.sin(a.diveTimer * 0.075 + a.divePhaseOffset) * 1.05 + seekDx * 0.72;
+            } else if (a.type === "red") {
+              curveVx = Math.sin(a.diveTimer * 0.095 + a.divePhaseOffset) * 1.15 + seekDx * 0.85;
+            } else {
+              curveVx = Math.sin(a.diveTimer * 0.065 + a.divePhaseOffset) * 0.95 + seekDx * 0.68;
+            }
+
+            // Keep divers inside screen walls
+            if (a.x < 10 && curveVx < 0) curveVx = Math.abs(curveVx) + 0.6;
+            if (a.x > SCREEN_W - 22 && curveVx > 0) curveVx = -Math.abs(curveVx) - 0.6;
+
+            a.vx = curveVx;
+            a.vy = Math.max(1.25, baseSpeed);
+            a.x += a.vx;
+            a.y += a.vy;
+            a.angleIdx = directionToAngleIdx(a.vx, a.vy);
+
+            this.maybeEnemyFire(a, player);
+
+            // Check collision with Galaxip
+            if (this.mode !== "RESPAWN_WAIT" && this.playerDieTimer === 0) {
+              if (
+                a.x + 11 > this.playerX + 2 &&
+                a.x + 1 < this.playerX + PLAYER_W - 2 &&
+                a.y + 9 > PLAYER_Y + 3 &&
+                a.y + 1 < PLAYER_Y + PLAYER_H - 2
+              ) {
+                this.killAlien(a, player);
+                this.triggerPlayerHit();
+                continue;
+              }
+            }
+
+            // Bottom wrap / escape / melee
+            if (a.y > SCREEN_H + 10) {
+              // Flagship Escape: if <= 4 aliens left on screen, Flagship escapes and returns on next stage
+              if (a.type === "flagship" && aliveCount <= 4 && player.escapedFlagships < 4 && this.mode !== "RESPAWN_WAIT") {
+                a.alive = false;
+                player.escapedFlagships++;
+                continue;
+              }
+
+              // Melee mode: dive continuously unless respawning
+              if (aliveCount <= 6 && this.mode !== "RESPAWN_WAIT" && this.playerDieTimer === 0) {
+                a.y = -12;
+                a.x = clamp(this.playerX + (a.diveSide * 34), 16, SCREEN_W - 28);
+                a.diveTimer = 0;
+                a.firedInDive = 0;
+                a.convoy = null;
+                a.flagshipRef = null;
+                continue;
+              }
+
+              // Return smoothly to top and re-dock in formation
+              const slot = this.slotCoords(player, a);
+              a.state = "returning";
+              a.x = slot.x;
+              a.y = -12;
+              a.vx = 0;
+              a.vy = 1.85;
+              a.angleIdx = 8;
+              a.convoy = null;
+              a.flagshipRef = null;
+            }
+            continue;
+          }
+
+          if (a.state === "returning") {
+            const slot = this.slotCoords(player, a);
+            const dx = slot.x - a.x;
+            const dy = slot.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist <= 2.2) {
+              a.state = "formation";
+              a.x = slot.x;
+              a.y = slot.y;
+              a.vx = 0;
+              a.vy = 0;
+              a.angleIdx = 0;
+              a.convoy = null;
+              a.flagshipRef = null;
+            } else {
+              const spd = 2.0;
+              a.vx = (dx / dist) * spd;
+              a.vy = (dy / dist) * spd;
+              a.x += a.vx;
+              a.y += a.vy;
+              a.angleIdx = directionToAngleIdx(a.vx, a.vy);
+            }
+          }
+        }
+      }
+
+      maybeEnemyFire(alien, player) {
+        if (this.flagshipCalmTimer > 0) return;
+        if (this.mode === "RESPAWN_WAIT" || this.playerDieTimer > 0) return;
+        if (alien.y < 58 || alien.y > 186) return;
+        if (alien.firedInDive >= 2) return;
+
+        const maxShots = this.maxEnemyBullets(player.stage || 1);
+        if (this.enemyBullets.length >= maxShots) return;
+
+        const chance = alien.type === "flagship" ? 0.042 : (alien.type === "purple" ? 0.036 : 0.028);
+        if (Math.random() > chance) return;
+
+        const bx = alien.x + 6;
+        const by = alien.y + 8;
+        const targetDx = (this.playerX + 6) - bx;
+        const vx = clamp(targetDx * 0.0085, -0.9, 0.9);
+        const vy = 2.1 + Math.min(0.9, ((player.stage || 1) - 1) * 0.15);
+        this.enemyBullets.push({ x: bx, y: by, vx, vy });
+        alien.firedInDive++;
+      }
+
+      stepPlayerShot(player) {
+        const ps = this.playerShot;
+        if (ps.state !== "flying") return;
+
+        // 3 substeps of 1.5px prevent tunneling at 4.5 px/frame
+        const subStep = PLAYER_SHOT_SPEED / 3;
+        for (let s = 0; s < 3; s++) {
+          ps.y -= subStep;
+
+          if (ps.y < 24) {
+            ps.state = "idle";
+            return;
+          }
+
+          for (let i = 0; i < player.aliens.length; i++) {
+            const a = player.aliens[i];
+            if (!a.alive) continue;
+            const hitW = a.type === "flagship" ? 13 : 11;
+            const hitH = a.type === "flagship" ? 11 : 9;
+            if (
+              ps.x + 1 >= a.x &&
+              ps.x <= a.x + hitW &&
+              ps.y <= a.y + hitH &&
+              ps.y + 5 >= a.y
+            ) {
+              this.killAlien(a, player);
+              ps.state = "idle";
+              return;
+            }
+          }
+        }
+      }
+
+      stepEnemyBullets() {
+        for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+          const b = this.enemyBullets[i];
+          b.x += b.vx;
+          b.y += b.vy;
+
+          if (b.y > SCREEN_H + 6 || b.x < -4 || b.x > SCREEN_W + 4) {
+            this.enemyBullets.splice(i, 1);
+            continue;
+          }
+
+          if (this.mode !== "RESPAWN_WAIT" && this.playerDieTimer === 0) {
+            if (
+              b.x + 2 > this.playerX + 2 &&
+              b.x < this.playerX + PLAYER_W - 2 &&
+              b.y + 5 > PLAYER_Y + 3 &&
+              b.y < PLAYER_Y + PLAYER_H - 2
+            ) {
+              this.enemyBullets.splice(i, 1);
+              this.triggerPlayerHit();
+              return;
+            }
+          }
+        }
+      }
+
+      stepEffects() {
+        for (let i = this.explosions.length - 1; i >= 0; i--) {
+          this.explosions[i].timer--;
+          if (this.explosions[i].timer <= 0) {
+            this.explosions.splice(i, 1);
+          }
+        }
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].timer--;
+          if (this.popups[i].timer <= 0) {
+            this.popups.splice(i, 1);
+          }
+        }
+      }
+
+      stepDemoAI(player) {
+        // Autonomous demo pilot dodges incoming bullets/divers & shoots formation
+        let dangerDx = 0;
+        let closestDist = 999;
+        for (let i = 0; i < this.enemyBullets.length; i++) {
+          const b = this.enemyBullets[i];
+          if (b.y > 140 && b.y < PLAYER_Y + 6) {
+            const d = Math.abs(b.x - (this.playerX + 6));
+            if (d < 22 && d < closestDist) {
+              closestDist = d;
+              dangerDx = b.x < this.playerX + 6 ? 1 : -1;
+            }
+          }
+        }
+        for (let i = 0; i < player.aliens.length; i++) {
+          const a = player.aliens[i];
+          if (a.alive && a.state !== "formation" && a.y > 155 && a.y < PLAYER_Y + 6) {
+            const d = Math.abs((a.x + 6) - (this.playerX + 6));
+            if (d < 26 && d < closestDist) {
+              closestDist = d;
+              dangerDx = (a.x + 6) < (this.playerX + 6) ? 1 : -1;
+            }
+          }
+        }
+
+        if (dangerDx !== 0) {
+          this.playerX += dangerDx * PLAYER_SPEED;
+        } else {
+          if (this.playerX <= 28) this.demoDir = 1;
+          else if (this.playerX >= SCREEN_W - 40) this.demoDir = -1;
+          this.playerX += this.demoDir * 1.35;
+        }
+        this.playerX = clamp(this.playerX, PLAYER_MIN_X, PLAYER_MAX_X);
+
+        if (this.playerShot.state === "idle" && this.frameCount % 18 === 0) {
+          this.firePlayerShot();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // FIXED 60 HZ GAME TICK
+      // -----------------------------------------------------------------------
+      stepFrame() {
+        if (this.paused) return;
+        this.frameCount++;
+
+        // Scroll multi-color starfield downward
+        for (let i = 0; i < this.stars.length; i++) {
+          this.stars[i].y = (this.stars[i].y + 0.5) % SCREEN_H;
+        }
+
+        this.stepEffects();
+
+        if (this.mode === "ATTRACT_TITLE") {
+          this.stepAttractTitle();
+          return;
+        }
+
+        if (this.mode === "PUSH_START") {
+          this.stateTimer++;
+          return;
+        }
+
+        if (this.mode === "PLAYER_READY") {
+          this.stateTimer--;
+          if (this.stateTimer <= 0) {
+            this.mode = "PLAYING";
+            this.audio.startHum();
+          }
+          return;
+        }
+
+        if (this.mode === "STAGE_CLEAR") {
+          this.stateTimer--;
+          if (this.stateTimer <= 0) {
+            const p = this.players[this.activePlayerIndex];
+            p.stage++;
+            p.formationOffsetX = 32;
+            p.formationDir = 1;
+            p.aliens = this.buildFormation(p.escapedFlagships);
+            p.escapedFlagships = 0;
+            this.resetTransientState();
+            this.mode = "PLAYER_READY";
+            this.stateTimer = 46;
+          }
+          return;
+        }
+
+        if (this.mode === "GAME_OVER_SWITCH") {
+          this.stateTimer--;
+          if (this.stateTimer <= 0) {
+            this.mode = "PLAYER_READY";
+            this.stateTimer = 64;
+          }
+          return;
+        }
+
+        if (this.mode === "GAME_OVER") {
+          this.stateTimer--;
+          if (this.stateTimer <= 0) {
+            this.initAttractTitle();
+          }
+          return;
+        }
+
+        // PLAYING, RESPAWN_WAIT, or ATTRACT_DEMO
+        const player = this.getActivePlayer();
+
+        if (this.flagshipCalmTimer > 0) {
+          this.flagshipCalmTimer--;
+        }
+
+        // Player death explosion animation
+        if (this.playerDieTimer > 0) {
+          this.playerDieTimer--;
+          this.stepFormation(player);
+          this.stepDivers(player, this.countAlive(player));
+          this.stepPlayerShot(player);
+          if (this.playerDieTimer <= 0) {
+            if (this.mode === "ATTRACT_DEMO") {
+              this.initAttractTitle();
+              return;
+            }
+            const anyDivers = player.aliens.some((a) => a.alive && a.state !== "formation");
+            if (anyDivers) {
+              this.mode = "RESPAWN_WAIT";
+              this.respawnWaitTimer = 120;
+            } else {
+              this.finishPlayerDeath();
+            }
+          }
+          return;
+        }
+
+        if (this.mode === "RESPAWN_WAIT") {
+          this.respawnWaitTimer--;
+          this.stepFormation(player);
+          this.stepDivers(player, this.countAlive(player));
+          this.stepPlayerShot(player);
+          const anyDivers = player.aliens.some((a) => a.alive && a.state !== "formation");
+          if (!anyDivers || this.respawnWaitTimer <= 0) {
+            // Snap any lingering divers back cleanly before respawn
+            for (let i = 0; i < player.aliens.length; i++) {
+              const a = player.aliens[i];
+              if (a.alive && a.state !== "formation") {
+                const slot = this.slotCoords(player, a);
+                a.state = "formation";
+                a.x = slot.x;
+                a.y = slot.y;
+                a.vx = 0;
+                a.vy = 0;
+                a.angleIdx = 0;
+                a.convoy = null;
+                a.flagshipRef = null;
+              }
+            }
+            this.finishPlayerDeath();
+          }
+          return;
+        }
+
+        // Normal PLAYING or ATTRACT_DEMO tick
+        if (this.mode === "ATTRACT_DEMO") {
+          this.demoTimer--;
+          if (this.demoTimer <= 0) {
+            this.initAttractTitle();
+            return;
+          }
+          this.stepDemoAI(player);
+        } else {
+          if (this.inputs.left && !this.inputs.right) {
+            this.playerX -= PLAYER_SPEED;
+          } else if (this.inputs.right && !this.inputs.left) {
+            this.playerX += PLAYER_SPEED;
+          }
+          this.playerX = clamp(this.playerX, PLAYER_MIN_X, PLAYER_MAX_X);
+
+          if (this.fireBuffer > 0) {
+            if (this.firePlayerShot()) {
+              this.fireBuffer = 0;
+            } else {
+              this.fireBuffer--;
+            }
+          } else if (this.inputs.fire) {
+            this.firePlayerShot();
+          }
+        }
+
+        const aliveCount = this.countAlive(player);
+        if (this.mode === "PLAYING") {
+          this.audio.setHumIntensity(aliveCount / 46);
+        }
+
+        this.stepFormation(player);
+        this.stepAttackScheduling(player, aliveCount);
+        this.stepDivers(player, aliveCount);
+        this.stepPlayerShot(player);
+        this.stepEnemyBullets();
+
+        const remaining = this.countAlive(player);
+        if (remaining === 0 && this.playerDieTimer === 0) {
+          if (this.mode === "ATTRACT_DEMO") {
+            this.initAttractTitle();
+          } else {
+            this.audio.stopHum();
+            this.mode = "STAGE_CLEAR";
+            this.stateTimer = 75;
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // RGB FRAMEBUFFER RENDERING (224 x 256)
+      // -----------------------------------------------------------------------
+      clearScreen() {
+        const out = this.rgbaBuf;
+        for (let i = 0; i < out.length; i += 4) {
+          out[i] = 0;
+          out[i + 1] = 0;
+          out[i + 2] = 0;
+          out[i + 3] = 255;
+        }
+      }
+
+      plotPixel(x, y, rgb) {
+        const ix = x | 0;
+        const iy = y | 0;
+        if (ix < 0 || ix >= SCREEN_W || iy < 0 || iy >= SCREEN_H) return;
+        const p = (iy * SCREEN_W + ix) * 4;
+        this.rgbaBuf[p] = rgb[0];
+        this.rgbaBuf[p + 1] = rgb[1];
+        this.rgbaBuf[p + 2] = rgb[2];
+        this.rgbaBuf[p + 3] = 255;
+      }
+
+      fillRect(x, y, w, h, rgb) {
+        const x0 = Math.max(0, x | 0);
+        const y0 = Math.max(0, y | 0);
+        const x1 = Math.min(SCREEN_W, (x + w) | 0);
+        const y1 = Math.min(SCREEN_H, (y + h) | 0);
+        for (let py = y0; py < y1; py++) {
+          for (let px = x0; px < x1; px++) {
+            const p = (py * SCREEN_W + px) * 4;
+            this.rgbaBuf[p] = rgb[0];
+            this.rgbaBuf[p + 1] = rgb[1];
+            this.rgbaBuf[p + 2] = rgb[2];
+            this.rgbaBuf[p + 3] = 255;
+          }
+        }
+      }
+
+      blitColorSprite(sprite, ox, oy) {
+        const ix = Math.round(ox);
+        const iy = Math.round(oy);
+        for (let y = 0; y < sprite.h; y++) {
+          const py = iy + y;
+          if (py < 0 || py >= SCREEN_H) continue;
+          for (let x = 0; x < sprite.w; x++) {
+            const rgb = sprite.pixels[y * sprite.w + x];
+            if (!rgb) continue;
+            const px = ix + x;
+            if (px < 0 || px >= SCREEN_W) continue;
+            const p = (py * SCREEN_W + px) * 4;
+            this.rgbaBuf[p] = rgb[0];
+            this.rgbaBuf[p + 1] = rgb[1];
+            this.rgbaBuf[p + 2] = rgb[2];
+            this.rgbaBuf[p + 3] = 255;
+          }
+        }
+      }
+
+      drawText(text, ox, oy, rgb = PALETTE.WHITE) {
+        const str = String(text).toUpperCase();
+        for (let i = 0; i < str.length; i++) {
+          const glyph = FONT_GLYPHS[str[i]];
+          if (!glyph) continue;
+          const gx = ox + i * 8;
+          for (let y = 0; y < 8; y++) {
+            const py = oy + y;
+            if (py < 0 || py >= SCREEN_H) continue;
+            for (let x = 0; x < 8; x++) {
+              if (!glyph.data[y * 8 + x]) continue;
+              const px = gx + x;
+              if (px < 0 || px >= SCREEN_W) continue;
+              const p = (py * SCREEN_W + px) * 4;
+              this.rgbaBuf[p] = rgb[0];
+              this.rgbaBuf[p + 1] = rgb[1];
+              this.rgbaBuf[p + 2] = rgb[2];
+              this.rgbaBuf[p + 3] = 255;
+            }
+          }
+        }
+      }
+
+      drawTextCentered(text, y, rgb = PALETTE.WHITE) {
+        const w = String(text).length * 8;
+        this.drawText(text, Math.floor((SCREEN_W - w) / 2), y, rgb);
+      }
+
+      formatScore(n) {
+        if (!n || n <= 0) return "00";
+        return String(n % 1000000);
+      }
+
+      renderStars() {
+        for (let i = 0; i < this.stars.length; i++) {
+          const s = this.stars[i];
+          const t = (this.frameCount + s.phase) % s.blinkPeriod;
+          if (t < s.blinkPeriod * 0.74) {
+            this.plotPixel(s.x, Math.floor(s.y), s.color);
+          }
+        }
+      }
+
+      renderHUD() {
+        const blinkOff = (this.mode === "PLAYING" || this.mode === "PLAYER_READY") &&
+          ((Math.floor(this.frameCount / 16) % 2) === 1);
+
+        if (!(blinkOff && this.activePlayerIndex === 0)) {
+          this.drawText("1UP", 24, 4, PALETTE.WHITE);
+        }
+        this.drawText("HIGH SCORE", 72, 4, PALETTE.WHITE);
+
+        const showP2 = this.twoPlayerMode ||
+          this.mode === "ATTRACT_TITLE" ||
+          this.mode === "ATTRACT_DEMO" ||
+          this.mode === "PUSH_START" ||
+          this.mode === "GAME_OVER";
+        if (showP2 && !(blinkOff && this.activePlayerIndex === 1)) {
+          this.drawText("2UP", 176, 4, PALETTE.WHITE);
+        }
+
+        const p1Str = this.formatScore(this.players[0].score);
+        this.drawText(p1Str, 64 - p1Str.length * 8, 14, PALETTE.RED);
+
+        const hiStr = this.formatScore(this.hiScore);
+        this.drawText(hiStr, 136 - hiStr.length * 8, 14, PALETTE.RED);
+
+        if (showP2) {
+          const p2Str = this.formatScore(this.players[1].score);
+          this.drawText(p2Str, 208 - p2Str.length * 8, 14, PALETTE.RED);
+        }
+
+        // Bottom bar: Credits in attract/push start, Lives + Stage Pennants in gameplay
+        if (this.mode === "ATTRACT_TITLE" || this.mode === "PUSH_START") {
+          this.drawText("CREDIT " + String(this.credits).padStart(2, "0"), 16, 240, PALETTE.CYAN);
+          return;
+        }
+
+        const p = this.getActivePlayer();
+        const reserveIcons = Math.max(0, Math.min(5, p.lives - 1));
+        for (let i = 0; i < reserveIcons; i++) {
+          this.blitColorSprite(SPRITES.lifeIcon, 12 + i * 14, 241);
+        }
+        if (p.lives - 1 > 5) {
+          this.drawText("+" + (p.lives - 6), 12 + 5 * 14, 243, PALETTE.CYAN);
+        }
+
+        // Stage pennant flags (10-stage large banners + 1-stage small pennants)
+        const stage = Math.max(1, p.stage || 1);
+        const tens = Math.floor(stage / 10);
+        const ones = stage % 10;
+        let rx = SCREEN_W - 10;
+        for (let i = 0; i < ones && i < 9; i++) {
+          rx -= 9;
+          this.blitColorSprite(SPRITES.flag1, rx, 240);
+        }
+        for (let i = 0; i < tens && i < 6; i++) {
+          rx -= 15;
+          this.blitColorSprite(SPRITES.flag10, rx, 240);
+        }
+      }
+
+      renderAttractTitle() {
+        const lines = this.getAttractLines();
+        let remaining = this.attractChars;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const count = Math.max(0, Math.min(line.text.length, remaining));
+          if (count > 0) {
+            this.drawText(line.text.slice(0, count), line.x, line.y, line.color);
+          }
+          remaining -= line.text.length;
+        }
+
+        if (this.attractChars >= 66) {
+          this.drawText("CHARGER", 148, 104, PALETTE.YELLOW);
+
+          // Score advance table rows
+          this.blitColorSprite(SPRITES.flagship[0], 48, 120);
+          this.drawText("60", 96, 122, PALETTE.CYAN);
+          this.drawText("150-800", 148, 122, PALETTE.YELLOW);
+
+          this.blitColorSprite(SPRITES.red[1], 49, 140);
+          this.drawText("50", 96, 140, PALETTE.CYAN);
+          this.drawText("100", 160, 140, PALETTE.YELLOW);
+
+          this.blitColorSprite(SPRITES.purple[1], 49, 158);
+          this.drawText("40", 96, 158, PALETTE.CYAN);
+          this.drawText("80", 164, 158, PALETTE.YELLOW);
+
+          this.blitColorSprite(SPRITES.blue[1], 49, 176);
+          this.drawText("30", 96, 176, PALETTE.CYAN);
+          this.drawText("60", 164, 176, PALETTE.YELLOW);
+
+          if (this.bonusLifeAt > 0) {
+            this.drawTextCentered("BONUS GALAXIP FOR " + this.bonusLifeAt + " PTS", 200, PALETTE.GREEN);
+          }
+          if (Math.floor(this.frameCount / 24) % 2 === 0) {
+            this.drawTextCentered("INSERT COIN OR PUSH START", 218, PALETTE.YELLOW);
+          }
+        }
+      }
+
+      renderPlayfield() {
+        const p = this.getActivePlayer();
+
+        // Wing flap phase 0 -> 1 -> 2 -> 1
+        const flapSeq = [0, 1, 2, 1];
+        const baseStep = Math.floor(this.frameCount / 14);
+
+        for (let i = 0; i < p.aliens.length; i++) {
+          const a = p.aliens[i];
+          if (!a.alive) continue;
+
+          if (a.state === "formation") {
+            const fIdx = flapSeq[(baseStep + (a.col & 1)) & 3];
+            if (a.type === "flagship") {
+              this.blitColorSprite(SPRITES.flagship[fIdx & 1], a.x - 1, a.y);
+            } else {
+              this.blitColorSprite(SPRITES[a.type][fIdx], a.x, a.y);
+            }
+          } else {
+            const flightFrame = Math.floor(this.frameCount / 6) & 1;
+            const rotSprite = ROTATED_SPRITES[a.type][flightFrame][a.angleIdx & 15];
+            this.blitColorSprite(rotSprite, a.x - 2, a.y - 2);
+          }
+        }
+
+        // Enemy bullets (2x5 flashing red/white/yellow bolts)
+        const bulletRgb = (Math.floor(this.frameCount / 4) % 2 === 0) ? PALETTE.WHITE : PALETTE.YELLOW;
+        for (let i = 0; i < this.enemyBullets.length; i++) {
+          const b = this.enemyBullets[i];
+          this.fillRect(Math.round(b.x), Math.round(b.y), 2, 5, bulletRgb);
+          this.fillRect(Math.round(b.x), Math.round(b.y) + 1, 2, 2, PALETTE.RED);
+        }
+
+        // Player Galaxip (unless exploding)
+        if (this.playerDieTimer > 0) {
+          const frameIdx = clamp(Math.floor((60 - this.playerDieTimer) / 15), 0, 3);
+          this.blitColorSprite(SPRITES.playerExplode[frameIdx], this.playerDieX - 5, PLAYER_Y - 4);
+        } else if (this.mode !== "RESPAWN_WAIT" && this.mode !== "GAME_OVER" && this.mode !== "GAME_OVER_SWITCH") {
+          this.blitColorSprite(SPRITES.galaxip, this.playerX, PLAYER_Y);
+          // Docked bright yellow nose missile when ready to fire
+          if (this.playerShot.state === "idle") {
+            this.fillRect(Math.round(this.playerX) + 6, PLAYER_Y - 3, 1, 4, PALETTE.YELLOW);
+          }
+        }
+
+        // Flying player missile (1x5 bright yellow/white bolt)
+        if (this.playerShot.state === "flying") {
+          this.fillRect(Math.round(this.playerShot.x), Math.round(this.playerShot.y), 1, 5, PALETTE.YELLOW);
+        }
+
+        // Alien explosions (4-frame multi-color starburst)
+        for (let i = 0; i < this.explosions.length; i++) {
+          const ex = this.explosions[i];
+          if (ex.kind === "alien") {
+            const fIdx = clamp(Math.floor((16 - ex.timer) / 4), 0, 3);
+            this.blitColorSprite(SPRITES.alienExplode[fIdx], ex.x - 2, ex.y - 3);
+          }
+        }
+
+        // Floating flagship kill score popups
+        for (let i = 0; i < this.popups.length; i++) {
+          const pop = this.popups[i];
+          const color = pop.is800
+            ? ((Math.floor(this.frameCount / 4) % 2 === 0) ? PALETTE.YELLOW : PALETTE.CYAN)
+            : PALETTE.YELLOW;
+          this.drawText(pop.text, pop.x, pop.y, color);
+        }
+      }
+
+      render() {
+        this.clearScreen();
+        this.renderStars();
+        this.renderHUD();
+
+        if (this.mode === "ATTRACT_TITLE") {
+          this.renderAttractTitle();
+        } else if (this.mode === "PUSH_START") {
+          this.drawTextCentered("PUSH START BUTTON", 92, PALETTE.CYAN);
+          if (this.credits >= 2) {
+            this.drawTextCentered("1 OR 2 PLAYERS", 118, PALETTE.YELLOW);
+          } else {
+            this.drawTextCentered("1 PLAYER ONLY", 118, PALETTE.YELLOW);
+          }
+          if (this.bonusLifeAt > 0) {
+            this.drawTextCentered("BONUS GALAXIP FOR " + this.bonusLifeAt + " PTS", 152, PALETTE.RED);
+          }
+        } else if (this.mode === "PLAYER_READY") {
+          this.renderPlayfield();
+          this.drawTextCentered("PLAYER " + (this.activePlayerIndex + 1), 132, PALETTE.CYAN);
+          this.drawTextCentered("READY", 150, PALETTE.RED);
+        } else if (this.mode === "GAME_OVER_SWITCH") {
+          this.renderPlayfield();
+          this.drawTextCentered("PLAYER " + (2 - this.activePlayerIndex), 132, PALETTE.CYAN);
+          this.drawTextCentered("GAME OVER", 150, PALETTE.RED);
+        } else if (this.mode === "GAME_OVER") {
+          this.renderPlayfield();
+          this.drawTextCentered("GAME OVER", 142, PALETTE.RED);
+        } else {
+          this.renderPlayfield();
+          if (this.mode === "ATTRACT_DEMO" && Math.floor(this.frameCount / 22) % 2 === 0) {
+            this.drawTextCentered("DEMO", 28, PALETTE.YELLOW);
+          }
+        }
+
+        if (this.paused) {
+          this.drawTextCentered("PAUSED", 142, PALETTE.YELLOW);
+        }
+
+        this.offCtx.putImageData(this.imgData, 0, 0);
+        this.ctx.imageSmoothingEnabled = false;
+        this.ctx.drawImage(this.offCanvas, 0, 0, SCREEN_W * SCALE, SCREEN_H * SCALE);
+      }
+    }
+
+    // =========================================================================
+    // 5. BOOTSTRAP, INPUT BINDING & FIXED 60 HZ LOOP
+    // =========================================================================
+    const canvas = document.getElementById("screen");
+    const audio = new GalaxianAudio();
+    const engine = new GalaxianEngine(canvas, audio);
+
+    const cabinetEl = document.getElementById("cabinet");
+    const btnCoin = document.getElementById("btn-coin");
+    const btn1P = document.getElementById("btn-1p");
+    const btn2P = document.getElementById("btn-2p");
+    const btnPause = document.getElementById("btn-pause");
+    const btnMute = document.getElementById("btn-mute");
+    const btnDip = document.getElementById("btn-dip");
+    const btnDipClose = document.getElementById("btn-dip-close");
+    const btnFullscreen = document.getElementById("btn-fullscreen");
+    const btnFsExit = document.getElementById("btn-fs-exit");
+    const dipPanel = document.getElementById("dip-panel");
+    const dipLives = document.getElementById("dip-lives");
+    const dipBonus = document.getElementById("dip-bonus");
+    const dipRevision = document.getElementById("dip-revision");
+    const dipScanlines = document.getElementById("dip-scanlines");
+    const btnResetCabinet = document.getElementById("btn-reset-cabinet");
+    const btnResetHi = document.getElementById("btn-reset-hi");
+    const scanlineEl = document.getElementById("crt-scanlines");
+
+    let nativeFsEnteredAt = 0;
+
+    function isNativeFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function isFullscreenActive() {
+      return isNativeFullscreen() || Boolean(document.body && document.body.classList && document.body.classList.contains("is-theater"));
+    }
+
+    function enterFullscreen() {
+      toggleDip(false);
+      if (document.body && document.body.classList) {
+        document.body.classList.add("is-theater");
+      }
+      nativeFsEnteredAt = 0;
+      try {
+        const fsAllowed = document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+        const req = fsAllowed && cabinetEl && (cabinetEl.requestFullscreen || cabinetEl.webkitRequestFullscreen);
+        if (typeof req === "function") {
+          const res = req.call(cabinetEl);
+          if (res && typeof res.catch === "function") {
+            res.catch(() => {});
+          }
+        }
+      } catch {}
+      syncUI();
+    }
+
+    function exitFullscreen() {
+      nativeFsEnteredAt = 0;
+      if (document.body && document.body.classList) {
+        document.body.classList.remove("is-theater");
+      }
+      if (isNativeFullscreen()) {
+        try {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (typeof ex === "function") {
+            const res = ex.call(document);
+            if (res && typeof res.catch === "function") res.catch(() => {});
+          }
+        } catch {}
+      }
+      syncUI();
+    }
+
+    function handleFullscreenChange() {
+      if (isNativeFullscreen()) {
+        nativeFsEnteredAt = Date.now();
+      } else if (nativeFsEnteredAt > 0) {
+        const elapsed = Date.now() - nativeFsEnteredAt;
+        nativeFsEnteredAt = 0;
+        if (elapsed >= 500 && document.body && document.body.classList) {
+          document.body.classList.remove("is-theater");
+        }
+      }
+      syncUI();
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreenActive()) {
+        exitFullscreen();
+      } else {
+        enterFullscreen();
+      }
+    }
+
+    function syncUI() {
+      if (btnPause) {
+        btnPause.textContent = engine.paused ? "RESUME" : "PAUSE";
+        btnPause.classList.toggle("is-active", engine.paused);
+      }
+      if (btnMute) {
+        btnMute.textContent = audio.muted ? "SOUND: OFF" : "SOUND: ON";
+        btnMute.classList.toggle("is-active", audio.muted);
+      }
+      if (btnFullscreen) {
+        const fs = isFullscreenActive();
+        btnFullscreen.textContent = fs ? "EXIT" : "FULL";
+        btnFullscreen.setAttribute("aria-pressed", String(fs));
+        btnFullscreen.classList.toggle("is-active", fs);
+      }
+      if (scanlineEl) {
+        scanlineEl.classList.toggle("is-off", !engine.scanlines);
+      }
+    }
+
+    function toggleDip(force) {
+      if (!dipPanel || !btnDip) return;
+      const next = typeof force === "boolean" ? force : !dipPanel.classList.contains("is-open");
+      dipPanel.classList.toggle("is-open", next);
+      btnDip.setAttribute("aria-expanded", String(next));
+      btnDip.classList.toggle("is-active", next);
+    }
+
+    function bindClick(el, handler) {
+      if (!el) return;
+      el.addEventListener("click", (e) => {
+        audio.ensure();
+        handler(e);
+        if (typeof el.blur === "function") el.blur();
+        syncUI();
+        engine.render();
+      });
+    }
+
+    bindClick(btnCoin, () => engine.insertCoin());
+    bindClick(btn1P, () => engine.startGame(1));
+    bindClick(btn2P, () => engine.startGame(2));
+    bindClick(btnPause, () => engine.togglePause());
+    bindClick(btnMute, () => {
+      audio.setMuted(!audio.muted);
+      if (!audio.muted && engine.mode === "PLAYING" && !engine.paused) {
+        audio.startHum();
+      }
+    });
+    bindClick(btnDip, () => toggleDip());
+    bindClick(btnDipClose, () => toggleDip(false));
+    bindClick(btnFullscreen, () => toggleFullscreen());
+    bindClick(btnFsExit, () => exitFullscreen());
+    bindClick(btnResetCabinet, () => {
+      engine.resetCabinet();
+      toggleDip(false);
+    });
+    bindClick(btnResetHi, () => engine.resetHiScore());
+
+    if (canvas && typeof canvas.addEventListener === "function") {
+      canvas.addEventListener("dblclick", () => {
+        toggleFullscreen();
+      });
+    }
+
+    if (typeof document.addEventListener === "function") {
+      document.addEventListener("fullscreenchange", handleFullscreenChange);
+      document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          audio.stopHum();
+        } else if (engine.mode === "PLAYING" && !engine.paused && !audio.muted) {
+          audio.startHum();
+        }
+      });
+    }
+
+    if (dipLives) {
+      dipLives.addEventListener("change", () => {
+        engine.startingLives = parseInt(dipLives.value, 10) || 3;
+        dipLives.blur();
+      });
+    }
+    if (dipBonus) {
+      dipBonus.addEventListener("change", () => {
+        const parsed = parseInt(dipBonus.value, 10);
+        engine.bonusLifeAt = Number.isFinite(parsed) ? parsed : 7000;
+        dipBonus.blur();
+        engine.render();
+      });
+    }
+    if (dipRevision) {
+      dipRevision.addEventListener("change", () => {
+        engine.dipRevision = dipRevision.value === "revA" ? "revA" : "revB";
+        dipRevision.blur();
+      });
+    }
+    if (dipScanlines) {
+      dipScanlines.addEventListener("change", () => {
+        engine.scanlines = dipScanlines.value === "on";
+        dipScanlines.blur();
+        syncUI();
+      });
+    }
+
+    function setTouchBind(id, keyName, isFire = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const down = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        audio.ensure();
+        engine.inputs[keyName] = true;
+        if (isFire) engine.fireBuffer = 4;
+        el.classList.add("is-pressed");
+      };
+      const up = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        engine.inputs[keyName] = false;
+        el.classList.remove("is-pressed");
+      };
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("pointerleave", up);
+    }
+
+    setTouchBind("touch-left", "left", false);
+    setTouchBind("touch-right", "right", false);
+    setTouchBind("touch-fire", "fire", true);
+
+    window.addEventListener("keydown", (e) => {
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      const code = e.code;
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(code)) {
+        if (e.preventDefault) e.preventDefault();
+      }
+      audio.ensure();
+
+      if (code === "ArrowLeft" || code === "KeyA") {
+        engine.inputs.left = true;
+      } else if (code === "ArrowRight" || code === "KeyD") {
+        engine.inputs.right = true;
+      } else if (code === "Space" || code === "ArrowUp" || code === "KeyZ" || code === "KeyW") {
+        if (!e.repeat) engine.fireBuffer = 4;
+        engine.inputs.fire = true;
+      } else if ((code === "Digit5" || code === "KeyC") && !e.repeat) {
+        engine.insertCoin();
+      } else if ((code === "Digit1" || code === "Enter") && !e.repeat) {
+        if (
+          engine.mode === "ATTRACT_TITLE" ||
+          engine.mode === "ATTRACT_DEMO" ||
+          engine.mode === "PUSH_START" ||
+          engine.mode === "GAME_OVER"
+        ) {
+          engine.startGame(1);
+        }
+      } else if (code === "Digit2" && !e.repeat) {
+        if (
+          engine.mode === "ATTRACT_TITLE" ||
+          engine.mode === "ATTRACT_DEMO" ||
+          engine.mode === "PUSH_START" ||
+          engine.mode === "GAME_OVER"
+        ) {
+          engine.startGame(2);
+        }
+      } else if (code === "KeyP" && !e.repeat) {
+        engine.togglePause();
+        syncUI();
+      } else if (code === "KeyM" && !e.repeat) {
+        audio.setMuted(!audio.muted);
+        if (!audio.muted && engine.mode === "PLAYING" && !engine.paused) {
+          audio.startHum();
+        }
+        syncUI();
+      } else if (code === "KeyF" && !e.repeat) {
+        toggleFullscreen();
+      } else if (code === "Escape") {
+        toggleDip(false);
+        if (isFullscreenActive()) {
+          exitFullscreen();
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const code = e.code;
+      if (code === "ArrowLeft" || code === "KeyA") {
+        engine.inputs.left = false;
+      } else if (code === "ArrowRight" || code === "KeyD") {
+        engine.inputs.right = false;
+      } else if (code === "Space" || code === "ArrowUp" || code === "KeyZ" || code === "KeyW") {
+        engine.inputs.fire = false;
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      engine.inputs.left = false;
+      engine.inputs.right = false;
+      engine.inputs.fire = false;
+      audio.stopHum();
+    });
+
+    window.addEventListener("focus", () => {
+      if (engine.mode === "PLAYING" && !engine.paused && !audio.muted) {
+        audio.startHum();
+      }
+    });
+
+    window.__GALAXIAN__ = {
+      engine,
+      audio,
+      CONSTANTS: {
+        SCREEN_W,
+        SCREEN_H,
+        SCALE,
+        PLAYER_Y,
+        PLAYER_W,
+        PLAYER_H,
+        PLAYER_MIN_X,
+        PLAYER_MAX_X,
+        PLAYER_SPEED,
+        PLAYER_SHOT_SPEED,
+        FORMATION_COLS,
+        FORMATION_COL_STEP,
+        FORMATION_ROW_STEP,
+        FORMATION_TOP_Y,
+        STORAGE_KEY,
+        PALETTE
+      },
+      SPRITES,
+      FONT_GLYPHS,
+      toggleFullscreen,
+      exitFullscreen,
+      isFullscreenActive
+    };
+
+    syncUI();
+    engine.render();
+
+    if (!window.__GALAXIAN_NO_RAF__ && typeof requestAnimationFrame === "function") {
+      const STEP_MS = 1000 / 60;
+      let lastTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+      let accumulator = 0;
+
+      const loop = (now) => {
+        const dt = Math.min(100, Math.max(0, now - lastTime));
+        lastTime = now;
+        accumulator += dt;
+        while (accumulator >= STEP_MS) {
+          engine.stepFrame();
+          accumulator -= STEP_MS;
+        }
+        engine.render();
+        requestAnimationFrame(loop);
+      };
+
+      requestAnimationFrame(loop);
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Jase's Arcade — Classic Cabinet Selector</title>
-  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978) and upcoming classic arcade replicas." />
+  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), and upcoming classic arcade replicas." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23050608'/%3E%3Cpath fill='%2338ff5b' d='M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./arcade-config.js"></script>
@@ -65,12 +65,13 @@
     if (titleEl && cfg.title) titleEl.textContent = cfg.title;
     if (subEl && cfg.subtitle) subEl.textContent = cfg.subtitle;
 
-    function readHiScore(key) {
+    function readHiScore(key, scoreWrap) {
       if (!key) return "0000";
       try {
         const v = parseInt(window.localStorage.getItem(key), 10);
         if (Number.isFinite(v) && v >= 0) {
-          return String(v % 10000).padStart(4, "0");
+          const mod = Number.isFinite(scoreWrap) && scoreWrap > 0 ? scoreWrap : 1000000;
+          return String(v % mod).padStart(4, "0");
         }
       } catch {}
       return "0000";
@@ -156,6 +157,133 @@
       ctx.fillRect(4, 121, 104, 1);
     }
 
+    function drawGalaxianPreview(canvas, frame) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const W = 112;
+      const H = 128;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
+
+      const colors = {
+        W: "#f4f6fa",
+        R: "#ff242e",
+        Y: "#ffe82a",
+        C: "#38ecff",
+        B: "#3080ff",
+        P: "#e44aff",
+        G: "#2ee85c"
+      };
+
+      const drawColorSprite = (rows, ox, oy) => {
+        for (let r = 0; r < rows.length; r++) {
+          for (let c = 0; c < rows[r].length; c++) {
+            const ch = rows[r][c];
+            if (ch !== "." && colors[ch]) {
+              ctx.fillStyle = colors[ch];
+              ctx.fillRect(ox + c, oy + r, 1, 1);
+            }
+          }
+        }
+      };
+
+      // Multi-color twinkling starfield scrolling vertically
+      const stars = [
+        [10, 9, "C"], [28, 15, "R"], [46, 8, "Y"], [74, 12, "B"], [96, 20, "W"],
+        [18, 34, "P"], [88, 42, "G"], [7, 58, "Y"], [104, 52, "C"], [32, 72, "R"],
+        [63, 76, "W"], [92, 86, "B"], [15, 95, "C"], [45, 101, "G"], [81, 108, "P"],
+        [24, 114, "Y"], [69, 118, "R"], [101, 102, "W"]
+      ];
+      for (let i = 0; i < stars.length; i++) {
+        if (((i + frame) % 5) === 0) continue; // subtle twinkle
+        const [sx, sy, sc] = stars[i];
+        ctx.fillStyle = colors[sc];
+        ctx.fillRect(sx, (sy + frame * 3) % H, 1, 1);
+      }
+
+      const flagship = [
+        "..RRR..",
+        ".YYYYY.",
+        "YYYYYYY",
+        "Y.B.B.Y",
+        "..B.B.."
+      ];
+      const redAlien = frame === 0
+        ? ["R.....R", "RRYYYRR", ".RYCYR.", "..B.B.."]
+        : ["..YYY..", "RRYCYRR", "RRYYYRR", ".B...B."];
+      const purpleAlien = frame === 0
+        ? ["P.....P", "PPYYYPP", ".PCRCP.", "..R.R.."]
+        : ["..YYY..", "PPCRCPP", "PPYYYPP", ".R...R."];
+      const blueAlien = frame === 0
+        ? ["B.....B", "BBCCCBB", ".BRYRB.", "..Y.Y.."]
+        : ["..CCC..", "BBYRYBB", "BBCCCBB", ".Y...Y."];
+      const galaxip = [
+        "....W....",
+        "....W....",
+        ".R.WWW.R.",
+        "BBWYYYWBB",
+        "BBRWWWRBB",
+        "B.W...W.B"
+      ];
+      const flag = [
+        "Y....",
+        "YRRR.",
+        "YRYR.",
+        "YRRR.",
+        "Y...."
+      ];
+
+      const dx = frame === 0 ? 0 : 3;
+      // Row 0: Left flagship docked, right flagship diving
+      drawColorSprite(flagship, 10 + 3 * 9 + dx, 16);
+
+      // Row 1: Red escorts (leave 2 out diving with flagship)
+      for (let col = 2; col <= 5; col++) {
+        drawColorSprite(redAlien, 10 + col * 9 + dx, 25);
+      }
+
+      // Row 2: 8 Purple emissaries
+      for (let col = 1; col <= 8; col++) {
+        drawColorSprite(purpleAlien, 10 + col * 9 + dx, 34);
+      }
+
+      // Rows 3-5: 3x10 Blue drones
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 10; col++) {
+          drawColorSprite(blueAlien, 10 + col * 9 + dx, 43 + row * 9);
+        }
+      }
+
+      // Swooping flagship convoy on the right
+      const diveShift = frame === 0 ? 0 : 4;
+      drawColorSprite(flagship, 78 - diveShift, 75 + diveShift);
+      drawColorSprite(redAlien, 69 - diveShift, 83 + diveShift);
+      drawColorSprite(redAlien, 87 - diveShift, 83 + diveShift);
+
+      // Enemy bolt
+      ctx.fillStyle = frame === 0 ? colors.W : colors.Y;
+      ctx.fillRect(76, 94 + diveShift, 1, 3);
+
+      // Player Galaxip + bright yellow missile
+      drawColorSprite(galaxip, 48, 104);
+      ctx.fillStyle = colors.Y;
+      ctx.fillRect(52, frame === 0 ? 92 : 81, 1, 4);
+
+      // Bottom reserve life & stage pennant
+      drawColorSprite(galaxip, 8, 117);
+      drawColorSprite(flag, 98, 117);
+    }
+
+    function drawGamePreview(id, canvas, frame) {
+      if (id === "galaxian") {
+        drawGalaxianPreview(canvas, frame);
+      } else if (id === "space-invaders") {
+        drawSpaceInvadersPreview(canvas, frame);
+      }
+    }
+
     const previewCanvases = [];
 
     function renderCatalog() {
@@ -177,7 +305,7 @@
         canvas.width = 112;
         canvas.height = 128;
         canvas.setAttribute("aria-label", game.title + " preview");
-        drawSpaceInvadersPreview(canvas, 0);
+        drawGamePreview(game.id, canvas, 0);
         previewCanvases.push({ id: game.id, canvas });
 
         const badge = document.createElement("span");
@@ -211,7 +339,7 @@
         hiLabel.textContent = "HI-SCORE";
         const hiVal = document.createElement("span");
         hiVal.className = "hiscore-val";
-        hiVal.textContent = readHiScore(game.hiScoreKey);
+        hiVal.textContent = readHiScore(game.hiScoreKey, game.scoreWrap);
         hi.appendChild(hiLabel);
         hi.appendChild(hiVal);
 
@@ -360,9 +488,7 @@
       setInterval(() => {
         animFrame ^= 1;
         for (let i = 0; i < previewCanvases.length; i++) {
-          if (previewCanvases[i].id === "space-invaders") {
-            drawSpaceInvadersPreview(previewCanvases[i].canvas, animFrame);
-          }
+          drawGamePreview(previewCanvases[i].id, previewCanvases[i].canvas, animFrame);
         }
       }, 650);
     }

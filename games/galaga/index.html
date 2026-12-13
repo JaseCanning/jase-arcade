@@ -1,0 +1,4899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Galaga (1981 Arcade Replica)</title>
+  <meta name="description" content="Hardware-faithful 1981 Namco/Midway Galaga arcade replica featuring 224x288 vertical RGB CRT, twinkling 3-layer starfield, 5-wave entry choreography, Boss Galaga Tractor Beam & Dual Fighter rescue, Challenging Stages with Perfect bonus, accuracy results, Namco WSG Web Audio synth, and 4-tier difficulty selector." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050608'/%3E%3Cpath fill='%23f4f6fa' d='M7 1h2v3H7zM6 4h4v3H6zM4 7h8v3H4zM2 10h12v3H2zM1 12h3v2H1zM12 12h3v2h-3zM7 13h2v2H7z'/%3E%3Cpath fill='%23ff2028' d='M3 8h1v3H3zM12 8h1v3h-1zM6 8h4v2H6zM5 11h6v1H5z'/%3E%3Cpath fill='%232868ff' d='M4 10h2v2H4zM10 10h2v2h-2zM7 5h2v2H7z'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #0b0d10;
+      color: #e6ebe8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px 18px;
+      gap: 10px;
+    }
+
+    .cabinet-shell {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(180deg, #1b1e24 0%, #12151a 100%);
+      border: 1px solid #2b303a;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .marquee-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid #252932;
+      margin-bottom: 10px;
+    }
+
+    .marquee-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-arcade-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #dbe2df;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .back-arcade-link:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .marquee-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: #f3f6f4;
+      text-transform: uppercase;
+    }
+
+    .marquee-meta {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #8f99a6;
+      white-space: nowrap;
+    }
+
+    .crt-bezel {
+      position: relative;
+      background: #060709;
+      border-radius: 10px;
+      padding: 10px;
+      border: 2px solid #22262e;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .crt-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 472px;
+      aspect-ratio: 7 / 9;
+      max-height: min(74vh, 636px);
+      margin: 0 auto;
+      background: #000000;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #14171c;
+    }
+
+    #screen {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #000000;
+    }
+
+    .crt-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.28) 2px,
+          rgba(0, 0, 0, 0.28) 3px
+        );
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .crt-scanlines.is-off {
+      opacity: 0;
+    }
+
+    .crt-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 66%, rgba(0, 0, 0, 0.34) 100%);
+    }
+
+    .control-deck {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arcade-btn {
+      appearance: none;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #e6ebe8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+
+    .arcade-btn:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(1px);
+    }
+
+    .arcade-btn.is-coin {
+      background: #2b2214;
+      border-color: #6b4f21;
+      color: #ffd37a;
+    }
+
+    .arcade-btn.is-coin:hover {
+      background: #3a2d18;
+    }
+
+    .arcade-btn.is-start {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-start:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-active {
+      background: #2f3847;
+      border-color: #6f7c91;
+      color: #ffffff;
+    }
+
+    .arcade-btn.is-diff-easy {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-diff-easy:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-diff-hard {
+      background: #2e1d14;
+      border-color: #704024;
+      color: #ffab70;
+    }
+
+    .arcade-btn.is-diff-hard:hover {
+      background: #3d261a;
+    }
+
+    .arcade-btn.is-diff-very-hard {
+      background: #33131b;
+      border-color: #82293e;
+      color: #ff7e9c;
+    }
+
+    .arcade-btn.is-diff-very-hard:hover {
+      background: #451924;
+    }
+
+    .arcade-btn.is-danger {
+      background: #2e1518;
+      border-color: #6b2b32;
+      color: #ff99a2;
+    }
+
+    .arcade-btn.is-danger:hover {
+      background: #3d1c20;
+    }
+
+    .dip-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: #14171d;
+      border: 1px solid #2c313b;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .dip-panel.is-open {
+      display: flex;
+    }
+
+    .dip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #242933;
+      padding-bottom: 6px;
+      color: #cdd5de;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .dip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dip-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dip-row.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .dip-label {
+      color: #9aa3b0;
+      font-size: 12px;
+    }
+
+    .dip-select {
+      appearance: none;
+      background: #1d2129;
+      color: #e6ebe8;
+      border: 1px solid #353b47;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #242933;
+    }
+
+    .touch-deck {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      touch-action: none;
+    }
+
+    .touch-move {
+      display: flex;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      appearance: none;
+      background: #1e222a;
+      border: 1px solid #39414f;
+      color: #eef3f0;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 10px;
+      min-width: 66px;
+      min-height: 52px;
+      padding: 10px 16px;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .touch-btn:active,
+    .touch-btn.is-pressed {
+      background: #2f3847;
+      border-color: #7c899e;
+      transform: translateY(1px);
+    }
+
+    .touch-fire {
+      min-width: 112px;
+      background: #163020;
+      border-color: #2f7348;
+      color: #7effa6;
+      letter-spacing: 0.1em;
+    }
+
+    .touch-fire:active,
+    .touch-fire.is-pressed {
+      background: #204930;
+    }
+
+    .key-legend {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #22262e;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: #8c96a4;
+    }
+
+    .key-cap {
+      display: inline-block;
+      padding: 1px 5px;
+      background: #1c2028;
+      border: 1px solid #323844;
+      border-radius: 4px;
+      color: #d6dde5;
+      font-size: 12px;
+    }
+
+    .fs-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+      appearance: none;
+      border: 1px solid #3c4352;
+      background: rgba(16, 19, 24, 0.85);
+      color: #d6dde5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .fs-exit-btn:hover {
+      opacity: 1;
+      background: rgba(32, 37, 46, 0.96);
+    }
+
+    body.is-theater {
+      overflow: hidden;
+      padding: 0;
+      background: #000000;
+    }
+
+    #cabinet:fullscreen,
+    #cabinet:-webkit-full-screen,
+    body.is-theater #cabinet {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #cabinet:fullscreen .marquee-bar,
+    #cabinet:-webkit-full-screen .marquee-bar,
+    body.is-theater #cabinet .marquee-bar,
+    #cabinet:fullscreen .control-deck,
+    #cabinet:-webkit-full-screen .control-deck,
+    body.is-theater #cabinet .control-deck,
+    #cabinet:fullscreen .dip-panel,
+    #cabinet:-webkit-full-screen .dip-panel,
+    body.is-theater #cabinet .dip-panel,
+    #cabinet:fullscreen .key-legend,
+    #cabinet:-webkit-full-screen .key-legend,
+    body.is-theater #cabinet .key-legend {
+      display: none;
+    }
+
+    #cabinet:fullscreen .fs-exit-btn,
+    #cabinet:-webkit-full-screen .fs-exit-btn,
+    body.is-theater #cabinet .fs-exit-btn {
+      display: inline-flex;
+    }
+
+    #cabinet:fullscreen .crt-bezel,
+    #cabinet:-webkit-full-screen .crt-bezel,
+    body.is-theater #cabinet .crt-bezel {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+    }
+
+    #cabinet:fullscreen .crt-viewport,
+    #cabinet:-webkit-full-screen .crt-viewport,
+    body.is-theater #cabinet .crt-viewport {
+      width: min(calc(100vw - 16px), calc((100dvh - 16px) * 7 / 9));
+      height: min(calc(100dvh - 16px), calc((100vw - 16px) * 9 / 7));
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+      .touch-deck {
+        display: flex;
+      }
+      .key-legend {
+        display: none;
+      }
+      #cabinet:fullscreen .touch-deck,
+      #cabinet:-webkit-full-screen .touch-deck,
+      body.is-theater #cabinet .touch-deck {
+        display: flex;
+        width: 100%;
+        max-width: 480px;
+        padding: 8px 12px 12px;
+        margin-top: 0;
+      }
+      #cabinet:fullscreen .crt-viewport,
+      #cabinet:-webkit-full-screen .crt-viewport,
+      body.is-theater #cabinet .crt-viewport {
+        width: min(calc(100vw - 16px), calc((100dvh - 88px) * 7 / 9));
+        height: min(calc(100dvh - 88px), calc((100vw - 16px) * 9 / 7));
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 6px;
+      }
+      .cabinet-shell {
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .crt-bezel {
+        padding: 6px;
+      }
+      .dip-grid {
+        grid-template-columns: 1fr;
+      }
+      .arcade-btn {
+        padding: 6px 8px;
+      }
+      .marquee-title {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+      }
+      .marquee-meta {
+        font-size: 10px;
+      }
+      .back-arcade-link {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="cabinet" class="cabinet-shell" aria-label="Galaga Arcade Cabinet">
+    <header class="marquee-bar">
+      <div class="marquee-left">
+        <a id="btn-back-arcade" href="../../index.html" class="back-arcade-link">&larr; ARCADE</a>
+        <h1 class="marquee-title">Galaga</h1>
+      </div>
+      <span class="marquee-meta">NAMCO / MIDWAY 1981</span>
+    </header>
+
+    <section class="crt-bezel" aria-label="CRT Arcade Screen">
+      <div class="crt-viewport">
+        <canvas id="screen" width="672" height="864" aria-label="Galaga game screen"></canvas>
+        <div id="crt-scanlines" class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-vignette" aria-hidden="true"></div>
+      </div>
+      <button id="btn-fs-exit" type="button" class="fs-exit-btn" aria-label="Exit Fullscreen">EXIT [ESC]</button>
+    </section>
+
+    <nav class="control-deck" aria-label="Cabinet Controls">
+      <div class="btn-group">
+        <button id="btn-coin" type="button" class="arcade-btn is-coin">COIN</button>
+        <button id="btn-1p" type="button" class="arcade-btn is-start">1P START</button>
+        <button id="btn-2p" type="button" class="arcade-btn is-start">2P START</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-difficulty" type="button" class="arcade-btn" title="Cycle Difficulty (Easy / Normal / Hard / Very Hard)">DIFF: NORMAL</button>
+        <button id="btn-pause" type="button" class="arcade-btn">PAUSE</button>
+        <button id="btn-mute" type="button" class="arcade-btn">SOUND: ON</button>
+        <button id="btn-dip" type="button" class="arcade-btn" aria-expanded="false" aria-controls="dip-panel">DIP</button>
+        <button id="btn-fullscreen" type="button" class="arcade-btn" aria-pressed="false" title="Toggle Fullscreen (F)">FULL</button>
+      </div>
+    </nav>
+
+    <section id="dip-panel" class="dip-panel" aria-label="DIP Switch Settings">
+      <div class="dip-header">
+        <span>CABINET DIP SWITCHES</span>
+        <button id="btn-dip-close" type="button" class="arcade-btn">CLOSE</button>
+      </div>
+      <div class="dip-grid">
+        <div class="dip-row is-full">
+          <label for="dip-difficulty" class="dip-label">Difficulty (Namco Rank A–D: Dive Speed, Fire Rate &amp; Aggression)</label>
+          <select id="dip-difficulty" class="dip-select">
+            <option value="easy">Easy (Rank A — Relaxed Dives &amp; Slower Shots)</option>
+            <option value="normal" selected>Normal (Rank B — 1981 Arcade Default)</option>
+            <option value="hard">Hard (Rank C — Aggressive Convoys &amp; Entry Fire)</option>
+            <option value="very_hard">Very Hard (Rank D — Relentless Master)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-lives" class="dip-label">Starting Fighters</label>
+          <select id="dip-lives" class="dip-select">
+            <option value="2">2 Fighters</option>
+            <option value="3" selected>3 Fighters (Arcade)</option>
+            <option value="4">4 Fighters</option>
+            <option value="5">5 Fighters</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-bonus" class="dip-label">Bonus Fighter</label>
+          <select id="dip-bonus" class="dip-select">
+            <option value="20k_70k" selected>20K, 70K, Every 70K (Arcade)</option>
+            <option value="30k_100k">30K, 100K, Every 100K</option>
+            <option value="20k_60k">20K, 60K, Every 60K</option>
+            <option value="20k_only">20K Only</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-fire" class="dip-label">Fire Chip Mode</label>
+          <select id="dip-fire" class="dip-select">
+            <option value="standard" selected>Standard (1981 2-Shot)</option>
+            <option value="rapid">Fast Shot (Arcade Kit)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-scanlines" class="dip-label">CRT Scanlines</label>
+          <select id="dip-scanlines" class="dip-select">
+            <option value="on" selected>Scanlines ON</option>
+            <option value="off">Scanlines OFF</option>
+          </select>
+        </div>
+      </div>
+      <div class="dip-actions">
+        <button id="btn-reset-cabinet" type="button" class="arcade-btn is-danger">RESET CABINET</button>
+        <button id="btn-reset-hi" type="button" class="arcade-btn">RESET HI-SCORE</button>
+      </div>
+    </section>
+
+    <div class="touch-deck" aria-label="Touch Controls">
+      <div class="touch-move">
+        <button id="touch-left" type="button" class="touch-btn" aria-label="Move Left">&#9664;</button>
+        <button id="touch-right" type="button" class="touch-btn" aria-label="Move Right">&#9654;</button>
+      </div>
+      <button id="touch-fire" type="button" class="touch-btn touch-fire" aria-label="Fire Missile">FIRE</button>
+    </div>
+
+    <footer class="key-legend" aria-label="Keyboard Controls">
+      <span><span class="key-cap">&larr;</span> / <span class="key-cap">&rarr;</span> or <span class="key-cap">A</span>/<span class="key-cap">D</span> Move</span>
+      <span><span class="key-cap">Space</span> Fire</span>
+      <span><span class="key-cap">5</span> Coin &middot; <span class="key-cap">1</span>/<span class="key-cap">2</span> Start</span>
+      <span><span class="key-cap">P</span> Pause &middot; <span class="key-cap">M</span> Mute &middot; <span class="key-cap">F</span> Full</span>
+    </footer>
+  </main>
+
+  <script src="../../arcade-config.js"></script>
+  <script src="../../gate.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. 1981 NAMCO GALAGA HARDWARE CONSTANTS, PALETTE & 4-TIER DIFFICULTY
+    // =========================================================================
+    const SCREEN_W = 224;
+    const SCREEN_H = 288;
+    const SCALE = 3;
+
+    const PLAYER_Y = 248;
+    const PLAYER_W = 16;
+    const PLAYER_H = 16;
+    const PLAYER_MIN_X = 8;
+    const PLAYER_MAX_X = SCREEN_W - 8 - PLAYER_W;
+    const DUAL_PLAYER_MAX_X = SCREEN_W - 8 - PLAYER_W * 2;
+    const PLAYER_SHOT_SPEED = 6.2;
+
+    const FORMATION_COLS = 10;
+    const FORMATION_COL_STEP = 16;
+    const FORMATION_ROW_STEP = 14;
+    const FORMATION_TOP_Y = 44;
+    const FORMATION_ORIGIN_X = 32; // centers 10 columns across 224px
+
+    const DEFAULT_CRT_HISCORE = 20000;
+    const STORAGE_KEY = "galaga_1981_hi_score_v1";
+    const DIFFICULTY_STORAGE_KEY = "galaga_1981_difficulty_v1";
+    const DIFFICULTY_ORDER = ["easy", "normal", "hard", "very_hard"];
+
+    // Authentic Namco Galaga Rank A / B / C / D difficulty table
+    const DIFFICULTY_PRESETS = {
+      easy: {
+        id: "easy",
+        label: "EASY",
+        shortLabel: "EASY",
+        rankName: "RANK A",
+        diveSpeedScale: 0.78,
+        bulletSpeedScale: 0.78,
+        fireRateScale: 0.52,
+        maxEnemyBullets: 4,
+        maxAttackersEarly: 2,
+        maxAttackersLate: 3,
+        attackIntervalScale: 1.48,
+        initialAttackDelay: 90,
+        entryFireMinStage: 7,
+        entryFireChance: 0.14,
+        splitMinStage: 6,
+        splitChance: 0.16,
+        tractorIntervalMin: 540,
+        tractorChance: 0.34,
+        frenzyThreshold: 3,
+        playerSpeed: 2.08
+      },
+      normal: {
+        id: "normal",
+        label: "NORMAL",
+        shortLabel: "NORMAL",
+        rankName: "RANK B",
+        diveSpeedScale: 1.0,
+        bulletSpeedScale: 1.0,
+        fireRateScale: 1.0,
+        maxEnemyBullets: 6,
+        maxAttackersEarly: 2,
+        maxAttackersLate: 4,
+        attackIntervalScale: 1.0,
+        initialAttackDelay: 56,
+        entryFireMinStage: 4,
+        entryFireChance: 0.24,
+        splitMinStage: 4,
+        splitChance: 0.24,
+        tractorIntervalMin: 420,
+        tractorChance: 0.42,
+        frenzyThreshold: 5,
+        playerSpeed: 1.95
+      },
+      hard: {
+        id: "hard",
+        label: "HARD",
+        shortLabel: "HARD",
+        rankName: "RANK C",
+        diveSpeedScale: 1.14,
+        bulletSpeedScale: 1.13,
+        fireRateScale: 1.32,
+        maxEnemyBullets: 8,
+        maxAttackersEarly: 3,
+        maxAttackersLate: 5,
+        attackIntervalScale: 0.76,
+        initialAttackDelay: 38,
+        entryFireMinStage: 2,
+        entryFireChance: 0.34,
+        splitMinStage: 3,
+        splitChance: 0.32,
+        tractorIntervalMin: 340,
+        tractorChance: 0.45,
+        frenzyThreshold: 6,
+        playerSpeed: 1.92
+      },
+      very_hard: {
+        id: "very_hard",
+        label: "VERY HARD",
+        shortLabel: "V.HARD",
+        rankName: "RANK D",
+        diveSpeedScale: 1.26,
+        bulletSpeedScale: 1.24,
+        fireRateScale: 1.65,
+        maxEnemyBullets: 10,
+        maxAttackersEarly: 4,
+        maxAttackersLate: 6,
+        attackIntervalScale: 0.58,
+        initialAttackDelay: 24,
+        entryFireMinStage: 1,
+        entryFireChance: 0.44,
+        splitMinStage: 2,
+        splitChance: 0.40,
+        tractorIntervalMin: 280,
+        tractorChance: 0.48,
+        frenzyThreshold: 8,
+        playerSpeed: 1.90
+      }
+    };
+
+    const PALETTE = {
+      BG: [0, 0, 0],
+      WHITE: [244, 246, 250],
+      RED: [255, 32, 40],
+      YELLOW: [255, 232, 32],
+      CYAN: [40, 236, 255],
+      BLUE: [40, 104, 255],
+      DEEP_BLUE: [24, 56, 216],
+      GREEN: [40, 232, 72],
+      PURPLE: [232, 56, 255],
+      ORANGE: [255, 144, 32],
+      PINK: [255, 136, 200],
+      TEAL: [32, 184, 168],
+      GRAY: [152, 164, 180]
+    };
+
+    const CHAR_COLOR_MAP = {
+      W: PALETTE.WHITE,
+      R: PALETTE.RED,
+      Y: PALETTE.YELLOW,
+      C: PALETTE.CYAN,
+      B: PALETTE.BLUE,
+      D: PALETTE.DEEP_BLUE,
+      G: PALETTE.GREEN,
+      P: PALETTE.PURPLE,
+      O: PALETTE.ORANGE,
+      K: PALETTE.PINK,
+      T: PALETTE.TEAL,
+      A: PALETTE.GRAY
+    };
+
+    // =========================================================================
+    // 2. MULTI-COLOR PIXEL SPRITES, 16-ANGLE ROTATION CACHE & 8x8 ARCADE FONT
+    // =========================================================================
+    function decodeSprite(rows, colorMap = CHAR_COLOR_MAP) {
+      const h = rows.length;
+      const w = h > 0 ? rows[0].length : 0;
+      const pixels = new Array(w * h);
+      for (let y = 0; y < h; y++) {
+        const row = rows[y];
+        for (let x = 0; x < w; x++) {
+          const ch = row[x];
+          pixels[y * w + x] = (ch && ch !== ".") ? (colorMap[ch] || PALETTE.WHITE) : null;
+        }
+      }
+      return { w, h, pixels };
+    }
+
+    function rotateSprite16(src, angleIdx) {
+      const size = 16;
+      const out = new Array(size * size).fill(null);
+      const theta = (angleIdx * Math.PI * 2) / 16;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      const cx = (size - 1) / 2;
+      const cy = (size - 1) / 2;
+      const srcCx = (src.w - 1) / 2;
+      const srcCy = (src.h - 1) / 2;
+
+      for (let y = 0; y < size; y++) {
+        const dy = y - cy;
+        for (let x = 0; x < size; x++) {
+          const dx = x - cx;
+          const sx = Math.round(srcCx + dx * cosT + dy * sinT);
+          const sy = Math.round(srcCy - dx * sinT + dy * cosT);
+          if (sx >= 0 && sx < src.w && sy >= 0 && sy < src.h) {
+            out[y * size + x] = src.pixels[sy * src.w + sx];
+          }
+        }
+      }
+      return { w: size, h: size, pixels: out };
+    }
+
+    const SPRITES = {
+      // Classic 1981 Galaga Fighter (White hull, red cannons/stripes, blue accents)
+      fighter: decodeSprite([
+        ".......WW.......",
+        ".......WW.......",
+        "......WWWW......",
+        "......WWWW......",
+        "......WBBW......",
+        "...R..WWWW..R...",
+        "...R..WRRW..R...",
+        "..WW..WRRW..WW..",
+        "..WW.WWWWW..WW..",
+        ".WWWWWRRRRWWWWW.",
+        "WWBWWWWWWWWWWBWW",
+        "WWBWWWRRRRWWWBWW",
+        "WWWW..WWWW..WWWW",
+        "WWW...WWWW...WWW",
+        "W......WW......W",
+        "................"
+      ]),
+      // Red-hulled Captured Fighter (enemy palette when abducted by Boss Galaga!)
+      capturedFighter: decodeSprite([
+        ".......RR.......",
+        ".......RR.......",
+        "......RRRR......",
+        "......RRRR......",
+        "......RYYR......",
+        "...W..RRRR..W...",
+        "...W..RWRR..W...",
+        "..RR..RWRR..RR..",
+        "..RR.RRRRR..RR..",
+        ".RRRRRWWWWRRRRR.",
+        "RRYRRRRRRRRRRYRR",
+        "RRYRRRWWWWRRRYRR",
+        "RRRR..RRRR..RRRR",
+        "RRR...RRRR...RRR",
+        "R......RR......R",
+        "................"
+      ]),
+      lifeIcon: decodeSprite([
+        "......WW......",
+        ".....WWWW.....",
+        ".....WBBW.....",
+        "..R..WWWW..R..",
+        "..R.WWRRWW.R..",
+        ".WWWWWWWWWWWW.",
+        "WWBWWWRRWWWBWW",
+        "WWWWWWWWWWWWWW",
+        "WWW..WWWW..WWW",
+        "WW....WW....WW",
+        "W............W",
+        ".............."
+      ]),
+      // Boss Galaga (Full HP: Iconic Green wings, Yellow crown & mandibles, Red eyes, Blue chest)
+      bossGreen: [
+        decodeSprite([
+          "....YY....YY....",
+          ".....YY..YY.....",
+          "....YYYYYYYY....",
+          "...GYGGGGGGYG...",
+          "..GGGRRGGGRRGG..",
+          ".GGGGGGGGGGGGGG.",
+          ".GGBBGGGGGGGBBG.",
+          "GG.BGGGGGGGGB.GG",
+          "GG.GGYYYYYYGG.GG",
+          "G..GGGYYYYGGG..G",
+          "...GG.GGGG.GG...",
+          "..GG...GG...GG..",
+          "..G....GG....G..",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "....YY....YY....",
+          ".....YY..YY.....",
+          "....YYYYYYYY....",
+          "...GYGGGGGGYG...",
+          "..GGGRRGGGRRGG..",
+          ".GGGGGGGGGGGGGG.",
+          "GGGBBGGGGGGGBBGG",
+          "GG.BGGGGGGGGB.GG",
+          ".G.GGYYYYYYGG.G.",
+          "...GGGYYYYGGG...",
+          "..GG..GGGG..GG..",
+          ".GG...GGGG...GG.",
+          ".G.....GG.....G.",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // Damaged Boss Galaga (1 HP remaining: Blue/Purple shift!)
+      bossBlue: [
+        decodeSprite([
+          "....CC....CC....",
+          ".....CC..CC.....",
+          "....CCCCCCCC....",
+          "...BCPPPPPPCB...",
+          "..BBBRRBBBRRBB..",
+          ".BBBBBBBBBBBBBB.",
+          ".BBPPBBBBBBBPBB.",
+          "BB.PBBBBBBBBP.BB",
+          "BB.BBCCCCCCBB.BB",
+          "B..BBBCCCCBBB..B",
+          "...BB.BBBB.BB...",
+          "..BB...BB...BB..",
+          "..B....BB....B..",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "....CC....CC....",
+          ".....CC..CC.....",
+          "....CCCCCCCC....",
+          "...BCPPPPPPCB...",
+          "..BBBRRBBBRRBB..",
+          ".BBBBBBBBBBBBBB.",
+          "BBBPPBBBBBBBPBBB",
+          "BB.PBBBBBBBBP.BB",
+          ".B.BBCCCCCCBB.B.",
+          "...BBBCCCCBBB...",
+          "..BB..BBBB..BB..",
+          ".BB...BBBB...BB.",
+          ".B.....BB.....B.",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // Butterfly / Goei (Iconic Red wings, White/Yellow body, Blue/Cyan highlights)
+      butterfly: [
+        decodeSprite([
+          "................",
+          "..RR........RR..",
+          ".RRRR..WW..RRRR.",
+          "RRRRR.WWWW.RRRRR",
+          "RRRRRWWBBWWRRRRR",
+          ".RRRRWWYYWWRRRR.",
+          "..RRRWWWWWWWRR..",
+          "...RR.WYYW.RR...",
+          "..RRR.WWWW.RRR..",
+          ".RRRR..WW..RRRR.",
+          "..RR...WW...RR..",
+          "......W..W......",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "................",
+          "................",
+          ".....W....W.....",
+          "...RR.WWWW.RR...",
+          "..RRRRWBBWRRRR..",
+          ".RRRRRWYYWRRRRR.",
+          ".RRRRWWWWWWWRRR.",
+          "..RRRRWYYWRRRR..",
+          "...RRRWWWWWRR...",
+          "....RR.WW.RR....",
+          ".....R.WW.R.....",
+          "......W..W......",
+          "................",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // Bee / Zako (Iconic Yellow wings, Blue carapace, Red stripes)
+      bee: [
+        decodeSprite([
+          "................",
+          ".....Y....Y.....",
+          "......Y..Y......",
+          "..YY..BBBB..YY..",
+          ".YYYYBBRRBBYYYY.",
+          "YYYYYBBRRBBYYYYY",
+          ".YYYYBBBBBBYYYY.",
+          "..YY.BYYYYB.YY..",
+          ".....BBRRBB.....",
+          "....BB.BB.BB....",
+          "....B..BB..B....",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "................",
+          ".....Y....Y.....",
+          "......Y..Y......",
+          ".....BBBBBB.....",
+          "...YYBBRRBBYY...",
+          "..YYYBBRRBBYYY..",
+          "..YYYBBBBBBYYY..",
+          "...YYBYYYYBYY...",
+          "....BBBRRBBB....",
+          "...BB..BB..BB...",
+          ".......BB.......",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // Transform / Challenging Stage Bonus Craft #1: Scorpion (Red/Yellow)
+      scorpion: [
+        decodeSprite([
+          "......RRRR......",
+          "....RRRRRRRR....",
+          "...RRYYYYYYRR...",
+          "..RRYRRYYRRYRR..",
+          ".RRRYYYYYYYYRRR.",
+          ".RR..YYYYYY..RR.",
+          "RR...YYRRYY...RR",
+          "R....YYYYYY....R",
+          ".....RR..RR.....",
+          "....RR....RR....",
+          "...RR......RR...",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          ".....RRRRRR.....",
+          "...RRRRRRRRRR...",
+          "..RRRYYYYYYRRR..",
+          ".RRRYRRYYRRYRRR.",
+          ".RRRYYYYYYYYRRR.",
+          "..RR.YYYYYY.RR..",
+          "...R.YYRRYY.R...",
+          ".....YYYYYY.....",
+          "....RR....RR....",
+          "...RR......RR...",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // Transform / Challenging Stage Bonus Craft #2: Bosconian Spy Ship (Yellow/Red/Cyan)
+      bosconian: [
+        decodeSprite([
+          ".......YY.......",
+          "......YYYY......",
+          "....YYYYYYYY....",
+          "...YYRCCCCRYY...",
+          "..YYRRCCCCRRYY..",
+          ".YYYYRCCCCRYYYY.",
+          "YYYYYYYYYYYYYYYY",
+          ".YYYYRRYYRRYYYY.",
+          "..YY..RRRR..YY..",
+          "......YYYY......",
+          ".......YY.......",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          ".......CC.......",
+          "......YYYY......",
+          "....YYYYYYYY....",
+          "...YYRYYYYRYY...",
+          "..YYRRYCCYRRY...",
+          ".YYYYRCCCCRYYYY.",
+          "CYYYYYYYYYYYYYYC",
+          ".YYYYRRYYRRYYYY.",
+          "..YY..RRRR..YY..",
+          "......YYYY......",
+          ".......CC.......",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // Transform / Challenging Stage Bonus Craft #3: 1979 Galaxian Flagship Cameo!
+      galaxian: [
+        decodeSprite([
+          "......R..R......",
+          ".....RRRRRR.....",
+          "....YRRRRRRY....",
+          "...YYYYYYYYYY...",
+          "..YYYYYYYYYYYY..",
+          ".YYY.YY.YY.YYY..",
+          ".YY..BY.YB..YY..",
+          ".....BB.BB......",
+          ".....BB.BB......",
+          "......B.B.......",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "......R..R......",
+          ".....RRRRRR.....",
+          "....YRRRRRRY....",
+          "...YYYYYYYYYY...",
+          "..YYYYYYYYYYYY..",
+          ".YYY.YYYYYY.YYY.",
+          ".....BYYYYB.....",
+          ".....BB..BB.....",
+          "....BB....BB....",
+          ".....B....B.....",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // Challenging Stage Bonus Craft #4: Tonbo / Dragonfly (Cyan/Red/Yellow)
+      dragonfly: [
+        decodeSprite([
+          "......YYYY......",
+          ".....YYRRYY.....",
+          ".CCCCCYYYYCCCCC.",
+          "CCCCCCYYYYCCCCCC",
+          ".CCCCCYCCYCCCCC.",
+          "......YYYY......",
+          "..CCCCYCCYCCCC..",
+          ".CCCCCYYYYCCCCC.",
+          "......YRRy......".toUpperCase(),
+          ".......YY.......",
+          ".......YY.......",
+          ".......RR.......",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "......YYYY......",
+          ".....YYRRYY.....",
+          "..CCCCYYYYCCCC..",
+          ".CCCCCYYYYCCCCC.",
+          "......YCCY......",
+          ".CCCCCYYYYCCCCC.",
+          "CCCCCCYCCYCCCCCC",
+          ".CCCCCYYYYCCCCC.",
+          "......YRRy......".toUpperCase(),
+          ".......YY.......",
+          ".......YY.......",
+          ".......RR.......",
+          "................",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // Challenging Stage Bonus Craft #5: Enterprise Starship (White/Cyan/Red)
+      enterprise: [
+        decodeSprite([
+          ".....WWWWWW.....",
+          "...WWWWWWWWWW...",
+          "..WWWCCCCCCWWW..",
+          "..WWCCWWWWCCWW..",
+          "..WWWCCCCCCWWW..",
+          "...WWWWWWWWWW...",
+          ".....WWWWWW.....",
+          "......WWWW......",
+          "..RR..WWWW..RR..",
+          "..WW..WWWW..WW..",
+          "..WW.WWWWWW.WW..",
+          "..WWWW....WWWW..",
+          "..WW........WW..",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          ".....WWWWWW.....",
+          "...WWWWWWWWWW...",
+          "..WWWCCCCCCWWW..",
+          "..WWCCRRRRCCWW..",
+          "..WWWCCCCCCWWW..",
+          "...WWWWWWWWWW...",
+          ".....WWWWWW.....",
+          "......WWWW......",
+          "..RR..WWWW..RR..",
+          "..WW..WWWW..WW..",
+          "..WW.WWWWWW.WW..",
+          "..WWWW....WWWW..",
+          "..WW........WW..",
+          "................",
+          "................",
+          "................"
+        ])
+      ],
+      // 4-frame Enemy Explosion
+      enemyExp: [
+        decodeSprite([
+          "................",
+          "................",
+          ".......W........",
+          "......WRW.......",
+          ".....WYYYW......",
+          "....WRWWWRW.....",
+          "....WYWYWYW.....",
+          "....WRWWWRW.....",
+          ".....WYYYW......",
+          "......WRW.......",
+          ".......W........",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "................",
+          "....R......R....",
+          ".....Y....Y.....",
+          "..R...WWWW...R..",
+          "...Y.WYYYYW.Y...",
+          "....WYWWWWYW....",
+          "...RWYWRRWYWR...",
+          "...RWYWRRWYWR...",
+          "....WYWWWWYW....",
+          "...Y.WYYYYW.Y...",
+          "..R...WWWW...R..",
+          ".....Y....Y.....",
+          "....R......R....",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "..R..........R..",
+          "...Y...R....Y...",
+          "....R..Y...R....",
+          "R.....Y.Y......R",
+          ".Y..R..W..R...Y.",
+          "....Y.W.W.Y.....",
+          "..R..W...W...R..",
+          "....Y.W.W.Y.....",
+          ".Y..R..W..R...Y.",
+          "R.....Y.Y......R",
+          "....R..Y...R....",
+          "...Y...R....Y...",
+          "..R..........R..",
+          "................",
+          "................",
+          "................"
+        ]),
+        decodeSprite([
+          "R..............R",
+          "......R..R......",
+          "..Y..........Y..",
+          "................",
+          "....R......R....",
+          "R..............R",
+          ".......YY.......",
+          ".......YY.......",
+          "R..............R",
+          "....R......R....",
+          "................",
+          "..Y..........Y..",
+          "......R..R......",
+          "R..............R",
+          "................",
+          "................"
+        ])
+      ],
+      // Large 24x24 4-frame Galaga Fighter Explosion
+      playerExp: [
+        decodeSprite([
+          "........................",
+          "........................",
+          "........................",
+          "........................",
+          "..........RRRR..........",
+          "........RRYYYYRR........",
+          ".......RYYWWWWYYR.......",
+          "......RYWWYYYYWWYR......",
+          ".....RYWYYWWWWYYWYR.....",
+          ".....RYWYWWYYWWYWYR.....",
+          ".....RYWYYWWWWYYWYR.....",
+          "......RYWWYYYYWWYR......",
+          ".......RYYWWWWYYR.......",
+          "........RRYYYYRR........",
+          "..........RRRR..........",
+          "........................",
+          "........................",
+          "........................",
+          "........................",
+          "........................"
+        ]),
+        decodeSprite([
+          "........................",
+          "......R..........R......",
+          ".......Y........Y.......",
+          "....R...R..YY..R...R....",
+          ".....Y..RYYYYYYR..Y.....",
+          "..R....RYYWWWWYYR....R..",
+          "...Y..RYWYYWWYYWYR..Y...",
+          ".....RYWYWW..WWYWYR.....",
+          "....RYWWY..RR..YWWYR....",
+          "...RYWWY..RRRR..YWWYR...",
+          "....RYWWY..RR..YWWYR....",
+          ".....RYWYWW..WWYWYR.....",
+          "...Y..RYWYYWWYYWYR..Y...",
+          "..R....RYYWWWWYYR....R..",
+          ".....Y..RYYYYYYR..Y.....",
+          "....R...R..YY..R...R....",
+          ".......Y........Y.......",
+          "......R..........R......",
+          "........................",
+          "........................"
+        ]),
+        decodeSprite([
+          "...R................R...",
+          "....Y......RR......Y....",
+          "..........RYYR..........",
+          ".R...Y...R....R...Y...R.",
+          "..Y.....Y......Y.....Y..",
+          ".....R............R.....",
+          "....Y..R..WWWW..R..Y....",
+          "..R.....W.YYYY.W.....R..",
+          ".Y.....W.Y....Y.W.....Y.",
+          ".......W.Y....Y.W.......",
+          ".Y.....W.Y....Y.W.....Y.",
+          "..R.....W.YYYY.W.....R..",
+          "....Y..R..WWWW..R..Y....",
+          ".....R............R.....",
+          "..Y.....Y......Y.....Y..",
+          ".R...Y...R....R...Y...R.",
+          "..........RYYR..........",
+          "....Y......RR......Y....",
+          "...R................R...",
+          "........................"
+        ]),
+        decodeSprite([
+          "R..........RR..........R",
+          ".Y....................Y.",
+          ".....R............R.....",
+          "......Y..........Y......",
+          "..R..................R..",
+          ".........R....R.........",
+          "....Y..............Y....",
+          "........................",
+          "R........Y....Y........R",
+          "........................",
+          "R........Y....Y........R",
+          "........................",
+          "....Y..............Y....",
+          ".........R....R.........",
+          "..R..................R..",
+          "......Y..........Y......",
+          ".....R............R.....",
+          ".Y....................Y.",
+          "R..........RR..........R",
+          "........................"
+        ])
+      ],
+      // Authentic Namco Stage Pennants (1, 5, 10, 20, 30, 50)
+      flag1: decodeSprite([
+        "Y......",
+        "YRR....",
+        "YRRRR..",
+        "YRRRRR.",
+        "YRRRR..",
+        "YRR....",
+        "Y......",
+        "Y......",
+        "Y......",
+        "Y......",
+        "Y......",
+        "Y......"
+      ]),
+      flag5: decodeSprite([
+        "Y.......",
+        "YRR.....",
+        "YRYRR...",
+        "YRYRYRR.",
+        "YRYRYRR.",
+        "YRYRR...",
+        "YRR.....",
+        "Y.......",
+        "Y.......",
+        "Y.......",
+        "Y.......",
+        "Y......."
+      ]),
+      flag10: decodeSprite([
+        "..RRR...",
+        ".RRRRR..",
+        "RRWWWRR.",
+        "RRWWRRR.",
+        "RRWWWRR.",
+        "RRWWWRR.",
+        ".RRRRR..",
+        "..YYYY..",
+        "...YY...",
+        "...YY...",
+        "..YYYY..",
+        "........"
+      ]),
+      flag20: decodeSprite([
+        ".YYYYYY.",
+        "YRRRRRRY",
+        "YRWWWWYY",
+        "YRRRRRRY",
+        "YRWWWWYY",
+        "YRRRRRRY",
+        ".YBBBBY.",
+        "..BBBB..",
+        "...YY...",
+        "...YY...",
+        "..YYYY..",
+        "........"
+      ]),
+      flag30: decodeSprite([
+        ".CCCCCC.",
+        "CRRRRRRC",
+        "CRYYYYRC",
+        "CRRRRRRC",
+        "CRYYYYRC",
+        "CRRRRRRC",
+        ".CCCCCC.",
+        "..RRRR..",
+        "...YY...",
+        "...YY...",
+        "..YYYY..",
+        "........"
+      ]),
+      flag50: decodeSprite([
+        "..YYYY..",
+        ".YRRRRRY",
+        "YRRWWWRRY",
+        "YRWWWWWRY",
+        "YRRWWWRRY",
+        ".YRRRRRY",
+        "..YYYY..",
+        ".BYYYYB.",
+        "..BBBB..",
+        "...YY...",
+        "..YYYY..",
+        "........"
+      ])
+    };
+
+    // Precompute 16-angle rotations for all animated flying enemy & fighter sprites
+    const ROTATED_CACHE = {};
+    function buildRotationCache() {
+      const animKeys = ["bossGreen", "bossBlue", "butterfly", "bee", "scorpion", "bosconian", "galaxian", "dragonfly", "enterprise"];
+      for (const key of animKeys) {
+        ROTATED_CACHE[key] = SPRITES[key].map((frameSprite) => {
+          const angles = new Array(16);
+          for (let a = 0; a < 16; a++) {
+            angles[a] = a === 0 ? frameSprite : rotateSprite16(frameSprite, a);
+          }
+          return angles;
+        });
+      }
+      const singleKeys = ["fighter", "capturedFighter"];
+      for (const key of singleKeys) {
+        const angles = new Array(16);
+        for (let a = 0; a < 16; a++) {
+          angles[a] = a === 0 ? SPRITES[key] : rotateSprite16(SPRITES[key], a);
+        }
+        ROTATED_CACHE[key] = [angles];
+      }
+    }
+    buildRotationCache();
+
+    function getRotatedSprite(key, frameIdx, angleRad) {
+      const bank = ROTATED_CACHE[key];
+      if (!bank) return SPRITES.bee[0];
+      const f = bank[frameIdx % bank.length];
+      let a = Math.round(((angleRad / (Math.PI * 2)) * 16)) % 16;
+      if (a < 0) a += 16;
+      return f[a];
+    }
+
+    // Crisp 8x8 Namco Arcade Bitmap Font
+    const FONT_GLYPHS = {
+      " ": ["00000000","00000000","00000000","00000000","00000000","00000000","00000000","00000000"],
+      "0": ["00111100","01100110","01101110","01110110","01100110","01100110","00111100","00000000"],
+      "1": ["00011000","00111000","00011000","00011000","00011000","00011000","01111110","00000000"],
+      "2": ["00111100","01100110","00000110","00011100","00110000","01100000","01111110","00000000"],
+      "3": ["00111100","01100110","00000110","00011100","00000110","01100110","00111100","00000000"],
+      "4": ["00001100","00011100","00111100","01101100","01111110","00001100","00001100","00000000"],
+      "5": ["01111110","01100000","01111100","00000110","00000110","01100110","00111100","00000000"],
+      "6": ["00111100","01100000","01111100","01100110","01100110","01100110","00111100","00000000"],
+      "7": ["01111110","01100110","00000110","00001100","00011000","00011000","00011000","00000000"],
+      "8": ["00111100","01100110","01100110","00111100","01100110","01100110","00111100","00000000"],
+      "9": ["00111100","01100110","01100110","00111110","00000110","00001100","00111000","00000000"],
+      "A": ["00111100","01100110","01100110","01111110","01100110","01100110","01100110","00000000"],
+      "B": ["01111100","01100110","01100110","01111100","01100110","01100110","01111100","00000000"],
+      "C": ["00111100","01100110","01100000","01100000","01100000","01100110","00111100","00000000"],
+      "D": ["01111000","01101100","01100110","01100110","01100110","01101100","01111000","00000000"],
+      "E": ["01111110","01100000","01100000","01111100","01100000","01100000","01111110","00000000"],
+      "F": ["01111110","01100000","01100000","01111100","01100000","01100000","01100000","00000000"],
+      "G": ["00111100","01100110","01100000","01101110","01100110","01100110","00111100","00000000"],
+      "H": ["01100110","01100110","01100110","01111110","01100110","01100110","01100110","00000000"],
+      "I": ["00111100","00011000","00011000","00011000","00011000","00011000","00111100","00000000"],
+      "J": ["00011110","00001100","00001100","00001100","01101100","01101100","00111000","00000000"],
+      "K": ["01100110","01101100","01111000","01110000","01111000","01101100","01100110","00000000"],
+      "L": ["01100000","01100000","01100000","01100000","01100000","01100000","01111110","00000000"],
+      "M": ["01100011","01110111","01111111","01101011","01100011","01100011","01100011","00000000"],
+      "N": ["01100110","01110110","01111110","01111110","01101110","01100110","01100110","00000000"],
+      "O": ["00111100","01100110","01100110","01100110","01100110","01100110","00111100","00000000"],
+      "P": ["01111100","01100110","01100110","01111100","01100000","01100000","01100000","00000000"],
+      "Q": ["00111100","01100110","01100110","01100110","01101110","01100100","00111010","00000000"],
+      "R": ["01111100","01100110","01100110","01111100","01101100","01100110","01100110","00000000"],
+      "S": ["00111100","01100110","01100000","00111100","00000110","01100110","00111100","00000000"],
+      "T": ["01111110","00011000","00011000","00011000","00011000","00011000","00011000","00000000"],
+      "U": ["01100110","01100110","01100110","01100110","01100110","01100110","00111100","00000000"],
+      "V": ["01100110","01100110","01100110","01100110","01100110","00111100","00011000","00000000"],
+      "W": ["01100011","01100011","01100011","01101011","01111111","01110111","01100011","00000000"],
+      "X": ["01100110","01100110","00111100","00011000","00111100","01100110","01100110","00000000"],
+      "Y": ["01100110","01100110","01100110","00111100","00011000","00011000","00011000","00000000"],
+      "Z": ["01111110","00000110","00001100","00011000","00110000","01100000","01111110","00000000"],
+      "-": ["00000000","00000000","00000000","01111110","00000000","00000000","00000000","00000000"],
+      ".": ["00000000","00000000","00000000","00000000","00000000","00110000","00110000","00000000"],
+      ",": ["00000000","00000000","00000000","00000000","00011000","00011000","00110000","00000000"],
+      ":": ["00000000","00011000","00011000","00000000","00011000","00011000","00000000","00000000"],
+      "!": ["00011000","00011000","00011000","00011000","00011000","00000000","00011000","00000000"],
+      "/": ["00000010","00000110","00001100","00011000","00110000","01100000","01000000","00000000"],
+      "%": ["01100010","01100110","00001100","00011000","00110000","01100110","01000110","00000000"],
+      "(": ["00001100","00011000","00110000","00110000","00110000","00011000","00001100","00000000"],
+      ")": ["00110000","00011000","00001100","00001100","00001100","00011000","00110000","00000000"],
+      "&": ["00111000","01101100","00111000","01110110","01100110","01101100","00111010","00000000"],
+      "+": ["00000000","00011000","00011000","01111110","00011000","00011000","00000000","00000000"],
+      "?": ["00111100","01100110","00000110","00011100","00011000","00000000","00011000","00000000"],
+      "©": ["00111100","01000010","10011101","10100001","10011101","01000010","00111100","00000000"]
+    };
+
+    // =========================================================================
+    // 3. NAMCO WSG-STYLE WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    class GalagaAudio {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.noiseBuf = null;
+        this.muted = false;
+        this.tractorNodes = null;
+        this.ambientTimer = 0;
+        this.ambientStep = 0;
+      }
+
+      ensure() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          try {
+            this.ctx = new AC();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.24;
+            this.masterGain.connect(this.ctx.destination);
+            this._buildNoiseBuffer();
+          } catch {
+            this.ctx = null;
+            return null;
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      _buildNoiseBuffer() {
+        if (!this.ctx) return;
+        const sr = this.ctx.sampleRate;
+        const len = sr * 1.2;
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        // LFSR-flavored retro noise
+        let lfsr = 0x7fff;
+        for (let i = 0; i < len; i++) {
+          const bit = ((lfsr >> 0) ^ (lfsr >> 1)) & 1;
+          lfsr = (lfsr >> 1) | (bit << 14);
+          data[i] = (lfsr & 1) ? 0.85 : -0.85;
+        }
+        this.noiseBuf = buf;
+      }
+
+      setMuted(m) {
+        this.muted = !!m;
+        if (this.muted) {
+          this.stopTractorBeam();
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.01);
+          }
+        } else if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(0.24, this.ctx.currentTime, 0.01);
+        }
+      }
+
+      _tone(freq, startOffset, dur, type = "square", vol = 0.22, freqEnd = null) {
+        const ctx = this.ensure();
+        if (!ctx || this.muted) return;
+        const t0 = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (freqEnd !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+        }
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.015);
+      }
+
+      _noise(startOffset, dur, vol = 0.28, filterHz = 1200, filterEndHz = 220) {
+        const ctx = this.ensure();
+        if (!ctx || this.muted || !this.noiseBuf) return;
+        const t0 = ctx.currentTime + startOffset;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const filt = ctx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.setValueAtTime(filterHz, t0);
+        filt.frequency.exponentialRampToValueAtTime(Math.max(60, filterEndHz), t0 + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(this.masterGain);
+        src.start(t0);
+        src.stop(t0 + dur + 0.02);
+      }
+
+      playCoin() {
+        this._tone(987.77, 0.0, 0.075, "square", 0.24);
+        this._tone(1318.51, 0.075, 0.26, "square", 0.24);
+      }
+
+      // Iconic 1981 Galaga Start Theme (transcribed melody + harmony)
+      playStartFanfare() {
+        const melody = [
+          [523.25, 0.00, 0.11], // C5
+          [659.25, 0.11, 0.11], // E5
+          [783.99, 0.22, 0.11], // G5
+          [1046.50, 0.33, 0.19], // C6
+          [987.77, 0.54, 0.10], // B5
+          [880.00, 0.65, 0.10], // A5
+          [783.99, 0.76, 0.18], // G5
+          [698.46, 0.96, 0.10], // F5
+          [783.99, 1.07, 0.10], // G5
+          [880.00, 1.18, 0.10], // A5
+          [987.77, 1.29, 0.10], // B5
+          [1046.50, 1.40, 0.16], // C6
+          [783.99, 1.58, 0.12], // G5
+          [1046.50, 1.72, 0.34]  // C6
+        ];
+        const bass = [
+          [261.63, 0.00, 0.30],
+          [329.63, 0.33, 0.30],
+          [293.66, 0.65, 0.28],
+          [349.23, 0.96, 0.30],
+          [392.00, 1.29, 0.38],
+          [261.63, 1.72, 0.34]
+        ];
+        for (const [f, t, d] of melody) this._tone(f, t, d, "square", 0.20);
+        for (const [f, t, d] of bass) this._tone(f, t, d, "triangle", 0.22);
+      }
+
+      playFire(isDual = false) {
+        this._tone(isDual ? 1520 : 1380, 0, 0.085, "square", 0.16, 320);
+        if (isDual) {
+          this._tone(1140, 0.008, 0.085, "sawtooth", 0.10, 260);
+        }
+      }
+
+      playBossDamage() {
+        // Iconic metallic clang when green Boss turns blue
+        this._tone(680, 0.0, 0.055, "triangle", 0.26, 980);
+        this._tone(1040, 0.04, 0.09, "square", 0.20, 620);
+        this._tone(1320, 0.08, 0.09, "triangle", 0.16, 880);
+      }
+
+      playEnemyDestroy(type) {
+        if (type === "boss") {
+          this._noise(0, 0.24, 0.32, 1600, 140);
+          this._tone(420, 0.0, 0.18, "sawtooth", 0.20, 95);
+          this._tone(640, 0.05, 0.16, "square", 0.16, 140);
+        } else if (type === "butterfly" || type === "bonus") {
+          this._noise(0, 0.15, 0.24, 1800, 260);
+          this._tone(580, 0, 0.11, "square", 0.16, 170);
+        } else {
+          this._noise(0, 0.11, 0.20, 2100, 340);
+          this._tone(740, 0, 0.09, "square", 0.14, 210);
+        }
+      }
+
+      playDive() {
+        this._tone(920, 0.0, 0.11, "triangle", 0.13, 440);
+        this._tone(660, 0.09, 0.13, "triangle", 0.11, 290);
+      }
+
+      playSplit() {
+        this._tone(520, 0.0, 0.06, "square", 0.14, 880);
+        this._tone(880, 0.06, 0.06, "square", 0.14, 1240);
+      }
+
+      startTractorBeam() {
+        const ctx = this.ensure();
+        if (!ctx || this.muted) return;
+        this.stopTractorBeam();
+        try {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const g = ctx.createGain();
+
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.value = 390;
+          osc2.frequency.value = 585;
+
+          lfo.type = "sine";
+          lfo.frequency.value = 8.5;
+          lfoGain.gain.value = 95;
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc1.frequency);
+          lfoGain.connect(osc2.frequency);
+
+          g.gain.setValueAtTime(0.001, ctx.currentTime);
+          g.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.08);
+
+          osc1.connect(g);
+          osc2.connect(g);
+          g.connect(this.masterGain);
+
+          osc1.start();
+          osc2.start();
+          lfo.start();
+          this.tractorNodes = { osc1, osc2, lfo, g };
+        } catch {
+          this.tractorNodes = null;
+        }
+      }
+
+      stopTractorBeam() {
+        if (!this.tractorNodes) return;
+        try {
+          const { osc1, osc2, lfo, g } = this.tractorNodes;
+          if (this.ctx) {
+            g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.02);
+          }
+          setTimeout(() => {
+            try { osc1.stop(); } catch {}
+            try { osc2.stop(); } catch {}
+            try { lfo.stop(); } catch {}
+          }, 60);
+        } catch {}
+        this.tractorNodes = null;
+      }
+
+      playCapture() {
+        this.stopTractorBeam();
+        // Classic Galaga spinning capture warble
+        const notes = [880, 784, 698, 659, 587, 523, 494, 440, 392, 349, 330, 294];
+        for (let i = 0; i < notes.length; i++) {
+          this._tone(notes[i], i * 0.075, 0.07, "square", 0.18);
+          this._tone(notes[i] * 0.5, i * 0.075, 0.07, "triangle", 0.15);
+        }
+      }
+
+      playRescueFanfare() {
+        // Authentic triumphant Galaga Fighter Rescued / Dual Fighter fanfare
+        const notes = [
+          [523.25, 0.00, 0.10],
+          [659.25, 0.10, 0.10],
+          [783.99, 0.20, 0.10],
+          [1046.50, 0.30, 0.16],
+          [880.00, 0.48, 0.10],
+          [1046.50, 0.58, 0.10],
+          [1174.66, 0.68, 0.12],
+          [1318.51, 0.82, 0.34]
+        ];
+        for (const [f, t, d] of notes) {
+          this._tone(f, t, d, "square", 0.20);
+          this._tone(f * 0.5, t, d, "triangle", 0.16);
+        }
+      }
+
+      playPlayerDeath() {
+        this.stopTractorBeam();
+        this._noise(0, 0.58, 0.38, 1200, 80);
+        this._tone(210, 0.0, 0.45, "sawtooth", 0.24, 38);
+        this._tone(140, 0.1, 0.42, "square", 0.16, 32);
+      }
+
+      playStageClear() {
+        this._tone(587.33, 0.0, 0.08, "square", 0.18);
+        this._tone(783.99, 0.08, 0.08, "square", 0.18);
+        this._tone(1046.50, 0.16, 0.18, "square", 0.18);
+      }
+
+      playChallengingStart() {
+        const notes = [
+          [587.33, 0.00, 0.10],
+          [659.25, 0.10, 0.10],
+          [783.99, 0.20, 0.10],
+          [880.00, 0.30, 0.12],
+          [783.99, 0.44, 0.10],
+          [880.00, 0.54, 0.10],
+          [1046.50, 0.64, 0.28]
+        ];
+        for (const [f, t, d] of notes) {
+          this._tone(f, t, d, "square", 0.20);
+          this._tone(f * 0.5, t, d, "triangle", 0.14);
+        }
+      }
+
+      playChallengingResults(isPerfect) {
+        if (isPerfect) {
+          const fanfare = [
+            [523.25, 0.00, 0.10],
+            [659.25, 0.10, 0.10],
+            [783.99, 0.20, 0.10],
+            [1046.50, 0.30, 0.14],
+            [783.99, 0.46, 0.10],
+            [1046.50, 0.56, 0.14],
+            [1318.51, 0.72, 0.16],
+            [1567.98, 0.90, 0.38]
+          ];
+          for (const [f, t, d] of fanfare) {
+            this._tone(f, t, d, "square", 0.22);
+            this._tone(f * 0.5, t, d, "triangle", 0.18);
+          }
+        } else {
+          const jingle = [
+            [523.25, 0.00, 0.12],
+            [659.25, 0.14, 0.12],
+            [783.99, 0.28, 0.12],
+            [659.25, 0.42, 0.12],
+            [783.99, 0.56, 0.26]
+          ];
+          for (const [f, t, d] of jingle) {
+            this._tone(f, t, d, "square", 0.18);
+          }
+        }
+      }
+
+      playTick() {
+        this._tone(960, 0, 0.025, "square", 0.11);
+      }
+
+      playExtraLife() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+        for (let i = 0; i < notes.length; i++) {
+          this._tone(notes[i], i * 0.075, 0.11, "square", 0.20);
+        }
+      }
+
+      stepAmbient(isActive, frenzy = false) {
+        if (!isActive || this.muted || this.tractorNodes) return;
+        this.ambientTimer++;
+        const period = frenzy ? 18 : 28;
+        if (this.ambientTimer >= period) {
+          this.ambientTimer = 0;
+          const freqs = frenzy ? [110, 123.47, 130.81, 123.47] : [82.41, 92.50, 98.00, 92.50];
+          const f = freqs[this.ambientStep % freqs.length];
+          this.ambientStep++;
+          this._tone(f, 0, 0.08, "triangle", 0.055);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. PATH SPLINE HELPERS & CHALLENGING STAGE CHOREOGRAPHY
+    // =========================================================================
+    function evalPolylinePath(pts, t) {
+      if (!pts || pts.length === 0) return { x: 112, y: 80, angle: 0 };
+      if (pts.length === 1) return { x: pts[0][0], y: pts[0][1], angle: 0 };
+
+      const clamped = Math.max(0, Math.min(0.9999, t));
+      const segs = pts.length - 1;
+      const scaled = clamped * segs;
+      const idx = Math.min(segs - 1, Math.floor(scaled));
+      const u = scaled - idx;
+
+      // Catmull-Rom smooth spline interpolation
+      const p0 = pts[Math.max(0, idx - 1)];
+      const p1 = pts[idx];
+      const p2 = pts[Math.min(segs, idx + 1)];
+      const p3 = pts[Math.min(segs, idx + 2)];
+
+      const u2 = u * u;
+      const u3 = u2 * u;
+
+      const x = 0.5 * (
+        (2 * p1[0]) +
+        (-p0[0] + p2[0]) * u +
+        (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 +
+        (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3
+      );
+      const y = 0.5 * (
+        (2 * p1[1]) +
+        (-p0[1] + p2[1]) * u +
+        (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 +
+        (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3
+      );
+
+      // Derivative for smooth sprite orientation
+      const dx = 0.5 * (
+        (-p0[0] + p2[0]) +
+        2 * (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u +
+        3 * (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u2
+      );
+      const dy = 0.5 * (
+        (-p0[1] + p2[1]) +
+        2 * (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u +
+        3 * (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u2
+      );
+
+      // Sprite faces UP at angle 0, so atan2(dx, -dy) maps velocity to sprite heading
+      const angle = (Math.abs(dx) + Math.abs(dy) > 0.001) ? Math.atan2(dx, -dy) : 0;
+      return { x, y, angle };
+    }
+
+    function mirrorPathX(pts) {
+      return pts.map(([x, y]) => [SCREEN_W - x, y]);
+    }
+
+    // 5 authentic entry flight curves into the 40-enemy Galaga formation
+    function buildEntryWavePath(waveIdx, side, homeX, homeY) {
+      let base;
+      if (waveIdx === 0) {
+        // Wave 1: Dual swoops from top center curving outward then up into center formation
+        base = side === 0
+          ? [[92, -16], [104, 54], [156, 134], [122, 184], [64, 152], [homeX, homeY]]
+          : [[132, -16], [120, 54], [68, 134], [102, 184], [160, 152], [homeX, homeY]];
+      } else if (waveIdx === 1) {
+        // Wave 2: Bottom-left entry looping clockwise up to Boss & Butterfly rows
+        base = [[-16, 212], [58, 198], [116, 152], [96, 106], [52, 128], [66, 168], [homeX, homeY]];
+      } else if (waveIdx === 2) {
+        // Wave 3: Bottom-right entry looping counter-clockwise up to Butterfly rows
+        base = [[240, 212], [166, 198], [108, 152], [128, 106], [172, 128], [158, 168], [homeX, homeY]];
+      } else if (waveIdx === 3) {
+        // Wave 4: Top-right swoop diving low and rising into Bee rows
+        base = [[146, -16], [140, 68], [186, 150], [134, 186], [96, 146], [homeX, homeY]];
+      } else {
+        // Wave 5: Top-left swoop diving low and rising into Bee rows
+        base = [[78, -16], [84, 68], [38, 150], [90, 186], [128, 146], [homeX, homeY]];
+      }
+      return base;
+    }
+
+    // Authentic Challenging Stage choreographed patterns (5 waves x 8 enemies = 40)
+    function buildChallengingWaves(challengingIndex) {
+      const pattern = challengingIndex % 4;
+      const bonusSprites = ["galaxian", "dragonfly", "bosconian", "enterprise"];
+      const specialKey = bonusSprites[challengingIndex % bonusSprites.length];
+
+      if (pattern === 0) {
+        // Classic Stage 3 Challenging Stage!
+        const p1 = [[96, -16], [104, 64], [166, 142], [128, 196], [62, 166], [42, 92], [-20, 48]];
+        const p2 = mirrorPathX(p1);
+        const p3 = [[-16, 206], [72, 190], [148, 136], [134, 74], [76, 90], [82, 156], [174, 194], [244, 142]];
+        const p4 = mirrorPathX(p3);
+        const p5 = [[112, -16], [168, 72], [182, 162], [112, 196], [42, 162], [56, 72], [112, -24]];
+        return [
+          { count: 8, sprite: "bee", pathL: p1, pathR: p2, splitSides: true, duration: 196, spacing: 11, points: 100 },
+          { count: 8, sprite: "bossGreen", altSprite: "bee", pathL: p3, duration: 210, spacing: 11, points: 100 },
+          { count: 8, sprite: "bee", pathL: p4, duration: 210, spacing: 11, points: 100 },
+          { count: 8, sprite: "butterfly", pathL: p1, duration: 204, spacing: 11, points: 100 },
+          { count: 8, sprite: specialKey, pathL: p5, duration: 214, spacing: 11, points: 100 }
+        ];
+      } else if (pattern === 1) {
+        // Stage 7 style: sweeping cross-arcs and figure-8 loops
+        const arcL = [[-16, 178], [64, 120], [142, 114], [186, 168], [126, 200], [54, 156], [34, 68], [86, -24]];
+        const arcR = mirrorPathX(arcL);
+        const fig8 = [[112, -16], [42, 74], [174, 136], [112, 198], [50, 136], [182, 74], [112, -24]];
+        const lowSweep = [[-16, 92], [74, 166], [154, 174], [192, 114], [134, 66], [62, 112], [-24, 168]];
+        return [
+          { count: 8, sprite: "butterfly", pathL: arcL, pathR: arcR, splitSides: true, duration: 208, spacing: 11, points: 100 },
+          { count: 8, sprite: specialKey, pathL: fig8, duration: 220, spacing: 11, points: 100 },
+          { count: 8, sprite: "bee", pathL: lowSweep, duration: 208, spacing: 11, points: 100 },
+          { count: 8, sprite: "bossGreen", altSprite: "butterfly", pathL: mirrorPathX(lowSweep), duration: 208, spacing: 11, points: 100 },
+          { count: 8, sprite: specialKey, pathL: arcL, pathR: arcR, splitSides: true, duration: 214, spacing: 11, points: 100 }
+        ];
+      } else if (pattern === 2) {
+        // Stage 11 style: twin corkscrew dives & diamond crossovers
+        const corkL = [[42, -16], [44, 88], [112, 148], [62, 188], [32, 132], [118, 96], [194, 162], [244, 122]];
+        const corkR = mirrorPathX(corkL);
+        const diamond = [[112, -16], [188, 108], [112, 202], [36, 108], [112, 54], [176, 128], [244, 184]];
+        return [
+          { count: 8, sprite: "bee", pathL: corkL, duration: 212, spacing: 11, points: 100 },
+          { count: 8, sprite: "butterfly", pathL: corkR, duration: 212, spacing: 11, points: 100 },
+          { count: 8, sprite: specialKey, pathL: diamond, duration: 216, spacing: 11, points: 100 },
+          { count: 8, sprite: "bossGreen", altSprite: specialKey, pathL: mirrorPathX(diamond), duration: 216, spacing: 11, points: 100 },
+          { count: 8, sprite: "butterfly", pathL: corkL, pathR: corkR, splitSides: true, duration: 214, spacing: 11, points: 100 }
+        ];
+      } else {
+        // Stage 15+ style: high-speed twin ribbons & boss escort parades
+        const ribL = [[-16, 62], [86, 86], [172, 136], [142, 198], [64, 174], [94, 106], [186, 58], [244, 34]];
+        const ribR = mirrorPathX(ribL);
+        const dropLoop = [[112, -16], [112, 84], [174, 144], [112, 198], [50, 144], [112, 84], [112, -24]];
+        return [
+          { count: 8, sprite: specialKey, pathL: ribL, pathR: ribR, splitSides: true, duration: 204, spacing: 10, points: 100 },
+          { count: 8, sprite: "bee", pathL: dropLoop, duration: 212, spacing: 10, points: 100 },
+          { count: 8, sprite: "bossGreen", altSprite: "butterfly", pathL: ribL, duration: 210, spacing: 10, points: 100 },
+          { count: 8, sprite: "butterfly", pathL: ribR, duration: 210, spacing: 10, points: 100 },
+          { count: 8, sprite: specialKey, pathL: dropLoop, duration: 206, spacing: 10, points: 100 }
+        ];
+      }
+    }
+
+    // =========================================================================
+    // 5. MAIN 1981 GALAGA ENGINE
+    // =========================================================================
+    class GalagaEngine {
+      constructor(canvas, audio) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.audio = audio;
+
+        // Native 224x288 offscreen framebuffer
+        this.fb = document.createElement("canvas");
+        this.fb.width = SCREEN_W;
+        this.fb.height = SCREEN_H;
+        this.fbCtx = this.fb.getContext("2d");
+        this.imgData = this.fbCtx.createImageData(SCREEN_W, SCREEN_H);
+
+        // Cabinet DIP & settings
+        this.startingLives = 3;
+        this.bonusRule = "20k_70k";
+        this.fireChip = "standard";
+        this.scanlines = true;
+        this.difficulty = this.loadDifficulty();
+
+        // Persistent state
+        this.hiScore = this.loadHiScore();
+        this.credits = 0;
+
+        // Controls
+        this.inputs = { left: false, right: false, fire: false };
+        this.fireBuffer = 0;
+        this.fireCooldown = 0;
+
+        // Global frame counter & mode state
+        this.frame = 0;
+        this.paused = false;
+        this.mode = "ATTRACT_TITLE";
+        this.modeTimer = 0;
+
+        // Starfield (authentic 3-layer twinkling Namco vertical scroll)
+        this.stars = [];
+        this.initStars();
+
+        // Active game / player structures
+        this.numPlayers = 1;
+        this.currentPlayerIdx = 0;
+        this.players = [this.createPlayerState(0), this.createPlayerState(1)];
+
+        // Entities in current active stage
+        this.playerX = Math.floor((SCREEN_W - PLAYER_W) / 2);
+        this.playerAlive = true;
+        this.playerRespawnTimer = 0;
+        this.playerExploding = false;
+        this.playerExpTimer = 0;
+        this.playerExpX = 0;
+        this.playerExpY = 0;
+
+        this.shots = [];
+        this.enemyBullets = [];
+        this.explosions = [];
+        this.popups = [];
+
+        // Formation & wave timers
+        this.enemies = [];
+        this.entryWaveIdx = 0;
+        this.entryWaveTimer = 0;
+        this.entryComplete = false;
+        this.formationPhase = 0;
+        this.breathePhase = 0;
+        this.attackTimer = 60;
+        this.tractorCooldown = 360;
+        this.tractorBeam = null; // { boss, x, y, phase, timer, capturing, captureTimer, spinAngle }
+        this.rescueSeq = null;   // { x, y, targetX, spinAngle, phase, timer }
+
+        // Challenging stage state
+        this.isChallenging = false;
+        this.challengingWaves = [];
+        this.challengingWaveIdx = 0;
+        this.challengingWaveTimer = 0;
+        this.challengingHits = 0;
+        this.challengingWaveHits = 0;
+        this.challengingWaveTotal = 0;
+        this.challengingTallyShown = 0;
+        this.challengingBonusAwarded = false;
+
+        // Attract demo AI state
+        this.demoMode = false;
+        this.demoAiTargetX = 112;
+      }
+
+      // -----------------------------------------------------------------------
+      // Persistence & Difficulty Helpers
+      // -----------------------------------------------------------------------
+      loadDifficulty() {
+        try {
+          const saved = String(window.localStorage.getItem(DIFFICULTY_STORAGE_KEY) || "").toLowerCase();
+          if (DIFFICULTY_PRESETS[saved]) return saved;
+        } catch {}
+        return "normal";
+      }
+
+      setDifficulty(diffId) {
+        if (!DIFFICULTY_PRESETS[diffId]) return;
+        this.difficulty = diffId;
+        try {
+          window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, diffId);
+        } catch {}
+      }
+
+      cycleDifficulty() {
+        const idx = DIFFICULTY_ORDER.indexOf(this.difficulty);
+        const next = DIFFICULTY_ORDER[(idx + 1) % DIFFICULTY_ORDER.length];
+        this.setDifficulty(next);
+      }
+
+      getDifficultyPreset() {
+        return DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.normal;
+      }
+
+      loadHiScore() {
+        try {
+          const v = parseInt(window.localStorage.getItem(STORAGE_KEY), 10);
+          if (Number.isFinite(v) && v >= 0) return v;
+        } catch {}
+        return 0;
+      }
+
+      saveHiScore() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+        } catch {}
+      }
+
+      resetHiScore() {
+        this.hiScore = 0;
+        this.saveHiScore();
+      }
+
+      // -----------------------------------------------------------------------
+      // Starfield
+      // -----------------------------------------------------------------------
+      initStars() {
+        this.stars = [];
+        const colors = [
+          PALETTE.RED, PALETTE.CYAN, PALETTE.YELLOW,
+          PALETTE.BLUE, PALETTE.GREEN, PALETTE.PURPLE, PALETTE.WHITE
+        ];
+        // Deterministic LCG so starfield looks rich & balanced every boot
+        let seed = 19810920;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        for (let i = 0; i < 66; i++) {
+          const layer = i % 3; // 0 slow, 1 mid, 2 fast
+          this.stars.push({
+            x: Math.floor(rand() * SCREEN_W),
+            y: rand() * SCREEN_H,
+            speed: layer === 0 ? 0.35 : (layer === 1 ? 0.65 : 1.05),
+            color: colors[Math.floor(rand() * colors.length)],
+            blinkPhase: Math.floor(rand() * 64),
+            blinkRate: 24 + Math.floor(rand() * 36)
+          });
+        }
+      }
+
+      updateStars() {
+        // Stars pause during player capture or death explosion, speed up on Challenging Stage
+        if (this.mode === "PLAYER_CAPTURED" || this.mode === "PLAYER_DEAD" || this.paused) return;
+        const speedMult = (this.isChallenging && (this.mode === "CHALLENGING_INTRO" || this.mode === "CHALLENGING_PLAY"))
+          ? 2.1
+          : (this.mode === "STAGE_INTRO" ? 1.55 : 1.0);
+        for (let i = 0; i < this.stars.length; i++) {
+          const s = this.stars[i];
+          s.y += s.speed * speedMult;
+          if (s.y >= SCREEN_H) {
+            s.y -= SCREEN_H;
+            s.x = (s.x + 37) % SCREEN_W;
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Player & Game Lifecycle
+      // -----------------------------------------------------------------------
+      createPlayerState(idx) {
+        return {
+          idx,
+          score: 0,
+          lives: this.startingLives,
+          stage: 1,
+          dualFighter: false,
+          hasCapturedFighter: false,
+          capturedBossSlot: -1,
+          shotsFired: 0,
+          hits: 0,
+          nextBonusScore: this.getInitialBonusThreshold(),
+          bonusSecondAwarded: false,
+          savedEnemies: null,
+          gameOver: false
+        };
+      }
+
+      getInitialBonusThreshold() {
+        if (this.bonusRule === "30k_100k") return 30000;
+        if (this.bonusRule === "none") return Infinity;
+        return 20000;
+      }
+
+      getCurrentPlayer() {
+        return this.players[this.currentPlayerIdx];
+      }
+
+      addScore(pts) {
+        if (this.demoMode) return;
+        const p = this.getCurrentPlayer();
+        p.score += pts;
+        if (p.score > this.hiScore) {
+          this.hiScore = p.score;
+          this.saveHiScore();
+        }
+        // Check authentic Galaga bonus fighter thresholds
+        while (p.score >= p.nextBonusScore) {
+          p.lives = Math.min(9, p.lives + 1);
+          this.audio.playExtraLife();
+          this.popups.push({
+            x: Math.floor(this.playerX + (p.dualFighter ? 16 : 8)),
+            y: PLAYER_Y - 12,
+            text: "1UP",
+            color: PALETTE.CYAN,
+            timer: 64
+          });
+          if (this.bonusRule === "20k_70k") {
+            p.nextBonusScore = p.bonusSecondAwarded ? p.nextBonusScore + 70000 : 70000;
+            p.bonusSecondAwarded = true;
+          } else if (this.bonusRule === "30k_100k") {
+            p.nextBonusScore = p.bonusSecondAwarded ? p.nextBonusScore + 100000 : 100000;
+            p.bonusSecondAwarded = true;
+          } else if (this.bonusRule === "20k_60k") {
+            p.nextBonusScore = p.bonusSecondAwarded ? p.nextBonusScore + 60000 : 60000;
+            p.bonusSecondAwarded = true;
+          } else {
+            p.nextBonusScore = Infinity;
+          }
+        }
+      }
+
+      insertCoin() {
+        if (this.credits < 99) this.credits++;
+        this.audio.playCoin();
+        if (this.mode === "ATTRACT_TITLE" || this.mode === "ATTRACT_DEMO" || this.mode === "GAME_OVER") {
+          this.demoMode = false;
+          this.audio.stopTractorBeam();
+          this.mode = "PUSH_START";
+          this.modeTimer = 0;
+        }
+      }
+
+      startGame(numPlayers = 1) {
+        this.demoMode = false;
+        this.paused = false;
+        this.audio.stopTractorBeam();
+        const needed = numPlayers === 2 ? 2 : 1;
+        if (this.credits >= needed) {
+          this.credits -= needed;
+        } else {
+          this.credits = 0;
+        }
+        this.numPlayers = needed;
+        this.currentPlayerIdx = 0;
+        this.players = [this.createPlayerState(0), this.createPlayerState(1)];
+        if (this.numPlayers === 1) {
+          this.players[1].gameOver = true;
+        }
+        this.beginPlayerStage(true);
+      }
+
+      startDemo() {
+        this.demoMode = true;
+        this.numPlayers = 1;
+        this.currentPlayerIdx = 0;
+        this.players = [this.createPlayerState(0), this.createPlayerState(1)];
+        this.players[0].lives = 2;
+        this.players[1].gameOver = true;
+        this.mode = "ATTRACT_DEMO";
+        this.modeTimer = 0;
+        this.setupNormalStage(1);
+        this.playerX = Math.floor((SCREEN_W - PLAYER_W) / 2);
+        this.playerAlive = true;
+      }
+
+      resetCabinet() {
+        this.audio.stopTractorBeam();
+        this.paused = false;
+        this.demoMode = false;
+        this.credits = 0;
+        this.shots = [];
+        this.enemyBullets = [];
+        this.explosions = [];
+        this.popups = [];
+        this.enemies = [];
+        this.tractorBeam = null;
+        this.rescueSeq = null;
+        this.mode = "ATTRACT_TITLE";
+        this.modeTimer = 0;
+      }
+
+      togglePause() {
+        if (
+          this.mode === "ATTRACT_TITLE" ||
+          this.mode === "ATTRACT_DEMO" ||
+          this.mode === "PUSH_START"
+        ) {
+          return;
+        }
+        this.paused = !this.paused;
+        if (this.paused) {
+          this.audio.stopTractorBeam();
+        }
+      }
+
+      isChallengingStage(stageNum) {
+        // Authentic 1981 Galaga: Stage 3, then every 4 stages (3, 7, 11, 15, 19...)
+        return stageNum >= 3 && ((stageNum - 3) % 4 === 0);
+      }
+
+      beginPlayerStage(isGameStart = false) {
+        const p = this.getCurrentPlayer();
+        this.shots = [];
+        this.enemyBullets = [];
+        this.explosions = [];
+        this.popups = [];
+        this.tractorBeam = null;
+        this.rescueSeq = null;
+        this.audio.stopTractorBeam();
+        this.playerAlive = true;
+        this.playerExploding = false;
+        this.playerX = Math.floor((SCREEN_W - (p.dualFighter ? PLAYER_W * 2 : PLAYER_W)) / 2);
+
+        if (p.savedEnemies && p.savedEnemies.length > 0) {
+          // Resuming 2P turn mid-stage
+          this.isChallenging = false;
+          this.enemies = p.savedEnemies;
+          p.savedEnemies = null;
+          this.entryComplete = true;
+          this.entryWaveIdx = 5;
+          for (const e of this.enemies) {
+            if (e.alive && e.state !== "FORMATION") {
+              e.state = "FORMATION";
+              e.x = this.getFormationX(e);
+              e.y = this.getFormationY(e);
+              e.angle = 0;
+            }
+          }
+          this.mode = "STAGE_INTRO";
+          this.modeTimer = 0;
+          this.introDuration = 105;
+          return;
+        }
+
+        if (this.isChallengingStage(p.stage)) {
+          this.isChallenging = true;
+          this.setupChallengingStage(p.stage);
+          this.mode = "CHALLENGING_INTRO";
+          this.modeTimer = 0;
+          if (!this.demoMode) this.audio.playChallengingStart();
+        } else {
+          this.isChallenging = false;
+          this.setupNormalStage(p.stage);
+          this.mode = "STAGE_INTRO";
+          this.modeTimer = 0;
+          if (isGameStart) {
+            this.introDuration = 148;
+            if (!this.demoMode) this.audio.playStartFanfare();
+          } else {
+            this.introDuration = 92;
+            if (!this.demoMode) this.audio.playStageClear();
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Normal Stage 40-Enemy Formation & 5-Wave Entry Setup
+      // -----------------------------------------------------------------------
+      setupNormalStage(stageNum) {
+        const p = this.getCurrentPlayer();
+        this.enemies = [];
+        this.entryWaveIdx = 0;
+        this.entryWaveTimer = 0;
+        this.entryComplete = false;
+        this.formationPhase = 0;
+        this.breathePhase = 0;
+        const preset = this.getDifficultyPreset();
+        this.attackTimer = Math.max(20, Math.round(preset.initialAttackDelay - stageNum * 2));
+        this.tractorCooldown = Math.max(180, preset.tractorIntervalMin - stageNum * 12);
+
+        // Build canonical 40 formation slots:
+        // Row 0: 4 Boss Galagas (cols 3,4,5,6)
+        // Row 1: 8 Butterflies (cols 1..8)
+        // Row 2: 8 Butterflies (cols 1..8)
+        // Row 3: 10 Bees (cols 0..9)
+        // Row 4: 10 Bees (cols 0..9)
+        const slots = [];
+        const addSlot = (row, col, type, wave, order, side) => {
+          slots.push({ row, col, type, wave, order, side });
+        };
+
+        // Wave 0 (center 4 Bees + 4 Butterflies)
+        addSlot(3, 4, "bee", 0, 0, 0);
+        addSlot(3, 5, "bee", 0, 0, 1);
+        addSlot(4, 4, "bee", 0, 1, 0);
+        addSlot(4, 5, "bee", 0, 1, 1);
+        addSlot(1, 4, "butterfly", 0, 2, 0);
+        addSlot(1, 5, "butterfly", 0, 2, 1);
+        addSlot(2, 4, "butterfly", 0, 3, 0);
+        addSlot(2, 5, "butterfly", 0, 3, 1);
+
+        // Wave 1 (4 Boss Galagas + 4 left Butterflies)
+        addSlot(0, 3, "boss", 1, 0, 0);
+        addSlot(1, 3, "butterfly", 1, 1, 0);
+        addSlot(0, 4, "boss", 1, 2, 0);
+        addSlot(2, 3, "butterfly", 1, 3, 0);
+        addSlot(0, 5, "boss", 1, 4, 0);
+        addSlot(1, 2, "butterfly", 1, 5, 0);
+        addSlot(0, 6, "boss", 1, 6, 0);
+        addSlot(2, 2, "butterfly", 1, 7, 0);
+
+        // Wave 2 (8 remaining Butterflies)
+        const w2Cols = [
+          [1, 6], [2, 6], [1, 7], [2, 7],
+          [1, 8], [2, 8], [1, 1], [2, 1]
+        ];
+        for (let i = 0; i < w2Cols.length; i++) {
+          addSlot(w2Cols[i][0], w2Cols[i][1], "butterfly", 2, i, 1);
+        }
+
+        // Wave 3 (8 right Bees)
+        const w3Cols = [
+          [3, 6], [4, 6], [3, 7], [4, 7],
+          [3, 8], [4, 8], [3, 9], [4, 9]
+        ];
+        for (let i = 0; i < w3Cols.length; i++) {
+          addSlot(w3Cols[i][0], w3Cols[i][1], "bee", 3, i, 1);
+        }
+
+        // Wave 4 (8 left Bees)
+        const w4Cols = [
+          [3, 3], [4, 3], [3, 2], [4, 2],
+          [3, 1], [4, 1], [3, 0], [4, 0]
+        ];
+        for (let i = 0; i < w4Cols.length; i++) {
+          addSlot(w4Cols[i][0], w4Cols[i][1], "bee", 4, i, 0);
+        }
+
+        let idCounter = 1;
+        for (const s of slots) {
+          const isBoss = s.type === "boss";
+          const enemy = {
+            id: idCounter++,
+            type: s.type, // "boss" | "butterfly" | "bee" | "bonus" | "captured_rogue"
+            spriteKey: isBoss ? "bossGreen" : s.type,
+            row: s.row,
+            col: s.col,
+            hp: isBoss ? 2 : 1,
+            alive: true,
+            state: "WAITING_ENTRY", // WAITING_ENTRY | ENTERING | FORMATION | DIVING | TRACTOR | RETURNING
+            wave: s.wave,
+            waveOrder: s.order,
+            waveSide: s.side,
+            entryDelay: s.order * 8,
+            entryT: 0,
+            entryPath: null,
+            entryFired: false,
+            x: -40,
+            y: -40,
+            vx: 0,
+            vy: 0,
+            angle: 0,
+            diveTimer: 0,
+            diveDuration: 180,
+            divePath: null,
+            diveShotsLeft: 0,
+            hasCapturedShip: false,
+            escortIds: [],
+            leaderId: null,
+            escortOffsetX: 0,
+            escortOffsetY: 0,
+            canSplit: false,
+            splitDone: false,
+            splitGroupId: 0,
+            splitGroupBonus: 1000,
+            isChallengingEnemy: false,
+            challengingWaveIdx: -1
+          };
+          this.enemies.push(enemy);
+        }
+
+        // If player had a captured fighter carried over from the previous stage, attach it to a Boss!
+        if (p.hasCapturedFighter) {
+          const boss = this.enemies.find((e) => e.type === "boss");
+          if (boss) boss.hasCapturedShip = true;
+        }
+      }
+
+      setupChallengingStage(stageNum) {
+        const challIdx = Math.floor((stageNum - 3) / 4);
+        this.challengingWaves = buildChallengingWaves(challIdx);
+        this.challengingWaveIdx = 0;
+        this.challengingWaveTimer = 0;
+        this.challengingHits = 0;
+        this.challengingWaveHits = 0;
+        this.challengingWaveTotal = 0;
+        this.challengingTallyShown = 0;
+        this.challengingBonusAwarded = false;
+        this.enemies = [];
+      }
+
+      // -----------------------------------------------------------------------
+      // Formation Coordinates (Sway during entry -> Radial Breathing once docked!)
+      // -----------------------------------------------------------------------
+      getFormationX(e) {
+        const baseX = FORMATION_ORIGIN_X + e.col * FORMATION_COL_STEP;
+        if (!this.entryComplete) {
+          return baseX + Math.sin(this.formationPhase) * 14;
+        }
+        // Signature Galaga breathing pulse outward from center column (4.5)
+        const breathe = (Math.sin(this.breathePhase) * 0.5 + 0.5) * 0.14;
+        const centerX = FORMATION_ORIGIN_X + 4.5 * FORMATION_COL_STEP;
+        return centerX + (baseX - centerX) * (1 + breathe);
+      }
+
+      getFormationY(e) {
+        const baseY = FORMATION_TOP_Y + e.row * FORMATION_ROW_STEP;
+        if (!this.entryComplete) return baseY;
+        const breathe = (Math.sin(this.breathePhase) * 0.5 + 0.5) * 0.10;
+        return FORMATION_TOP_Y + (baseY - FORMATION_TOP_Y) * (1 + breathe);
+      }
+
+      // -----------------------------------------------------------------------
+      // Core 60Hz Step
+      // -----------------------------------------------------------------------
+      stepFrame() {
+        this.frame++;
+        if (this.paused) return;
+
+        this.updateStars();
+        this.updateExplosionsAndPopups();
+
+        if (this.mode === "ATTRACT_TITLE") {
+          this.modeTimer++;
+          if (this.modeTimer >= 520) {
+            this.startDemo();
+          }
+          return;
+        }
+
+        if (this.mode === "PUSH_START") {
+          this.modeTimer++;
+          return;
+        }
+
+        if (this.mode === "STAGE_INTRO") {
+          this.modeTimer++;
+          this.updatePlayerMovementOnly();
+          if (this.modeTimer >= (this.introDuration || 96)) {
+            this.mode = "PLAYING";
+            this.modeTimer = 0;
+          }
+          return;
+        }
+
+        if (this.mode === "CHALLENGING_INTRO") {
+          this.modeTimer++;
+          this.updatePlayerMovementOnly();
+          if (this.modeTimer >= 120) {
+            this.mode = "CHALLENGING_PLAY";
+            this.modeTimer = 0;
+          }
+          return;
+        }
+
+        if (this.mode === "CHALLENGING_PLAY") {
+          this.stepChallengingPlay();
+          return;
+        }
+
+        if (this.mode === "CHALLENGING_RESULTS") {
+          this.stepChallengingResults();
+          return;
+        }
+
+        if (this.mode === "PLAYER_CAPTURED") {
+          this.stepPlayerCaptured();
+          return;
+        }
+
+        if (this.mode === "PLAYER_RESCUE") {
+          this.stepPlayerRescue();
+          return;
+        }
+
+        if (this.mode === "PLAYER_DEAD") {
+          this.stepPlayerDead();
+          return;
+        }
+
+        if (this.mode === "RESULTS") {
+          this.modeTimer++;
+          if (this.modeTimer >= 290) {
+            this.finishPlayerGameOver();
+          }
+          return;
+        }
+
+        if (this.mode === "GAME_OVER") {
+          this.modeTimer++;
+          if (this.modeTimer >= 165) {
+            this.mode = "ATTRACT_TITLE";
+            this.modeTimer = 0;
+          }
+          return;
+        }
+
+        if (this.mode === "ATTRACT_DEMO") {
+          this.modeTimer++;
+          this.stepDemoAI();
+          this.stepNormalPlay();
+          if (this.modeTimer >= 720) {
+            this.demoMode = false;
+            this.audio.stopTractorBeam();
+            this.mode = "ATTRACT_TITLE";
+            this.modeTimer = 0;
+          }
+          return;
+        }
+
+        if (this.mode === "PLAYING") {
+          this.stepNormalPlay();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Demo Attract AI
+      // -----------------------------------------------------------------------
+      stepDemoAI() {
+        const threat = this.enemyBullets.find((b) => b.y > 160 && Math.abs(b.x - (this.playerX + 8)) < 26);
+        if (threat) {
+          this.demoAiTargetX = threat.x > 112 ? 36 : 172;
+        } else {
+          const target = this.enemies.find((e) => e.alive && (e.state === "DIVING" || e.state === "ENTERING"))
+            || this.enemies.find((e) => e.alive && e.state === "FORMATION");
+          if (target) {
+            this.demoAiTargetX = Math.max(PLAYER_MIN_X, Math.min(PLAYER_MAX_X, target.x));
+          }
+        }
+        this.inputs.left = this.playerX > this.demoAiTargetX + 3;
+        this.inputs.right = this.playerX < this.demoAiTargetX - 3;
+        if (this.frame % 14 === 0) {
+          this.fireBuffer = 3;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Player Movement & Firing
+      // -----------------------------------------------------------------------
+      updatePlayerMovementOnly() {
+        const p = this.getCurrentPlayer();
+        const preset = this.getDifficultyPreset();
+        const maxX = p.dualFighter ? DUAL_PLAYER_MAX_X : PLAYER_MAX_X;
+        if (this.inputs.left && !this.inputs.right) {
+          this.playerX = Math.max(PLAYER_MIN_X, this.playerX - preset.playerSpeed);
+        } else if (this.inputs.right && !this.inputs.left) {
+          this.playerX = Math.min(maxX, this.playerX + preset.playerSpeed);
+        }
+      }
+
+      updatePlayerInputAndFire() {
+        const p = this.getCurrentPlayer();
+        if (!this.playerAlive) return;
+        this.updatePlayerMovementOnly();
+
+        if (this.fireCooldown > 0) this.fireCooldown--;
+        if (this.fireBuffer > 0) this.fireBuffer--;
+
+        const wantFire = this.fireBuffer > 0 || (this.fireChip === "rapid" && this.inputs.fire);
+        if (!wantFire || this.fireCooldown > 0) return;
+
+        // Authentic Galaga shot limits:
+        // Standard: 2 shots on screen (Single) / 4 shots (2 pairs, Dual Fighter)
+        // Fast Shot arcade kit: 3 shots (Single) / 6 shots (Dual Fighter)
+        const maxPerShip = this.fireChip === "rapid" ? 3 : 2;
+        const maxShots = p.dualFighter ? maxPerShip * 2 : maxPerShip;
+
+        if (p.dualFighter) {
+          if (this.shots.length <= maxShots - 2) {
+            this.shots.push({ x: this.playerX + 7, y: PLAYER_Y - 2, vy: -PLAYER_SHOT_SPEED });
+            this.shots.push({ x: this.playerX + 23, y: PLAYER_Y - 2, vy: -PLAYER_SHOT_SPEED });
+            p.shotsFired += 2;
+            this.fireBuffer = 0;
+            this.fireCooldown = this.fireChip === "rapid" ? 6 : 8;
+            if (!this.demoMode) this.audio.playFire(true);
+          }
+        } else {
+          if (this.shots.length < maxShots) {
+            this.shots.push({ x: this.playerX + 7, y: PLAYER_Y - 2, vy: -PLAYER_SHOT_SPEED });
+            p.shotsFired += 1;
+            this.fireBuffer = 0;
+            this.fireCooldown = this.fireChip === "rapid" ? 6 : 8;
+            if (!this.demoMode) this.audio.playFire(false);
+          }
+        }
+      }
+
+      updatePlayerShots() {
+        for (let i = this.shots.length - 1; i >= 0; i--) {
+          const s = this.shots[i];
+          s.y += s.vy;
+          if (s.y < 14) {
+            this.shots.splice(i, 1);
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Normal Stage Gameplay Step
+      // -----------------------------------------------------------------------
+      stepNormalPlay() {
+        const p = this.getCurrentPlayer();
+        const preset = this.getDifficultyPreset();
+
+        this.updatePlayerInputAndFire();
+        this.updatePlayerShots();
+        this.updateEntryWaves();
+
+        // Formation sway vs breathing
+        if (!this.entryComplete) {
+          this.formationPhase += 0.035;
+        } else {
+          this.breathePhase += 0.042;
+        }
+
+        // Count alive enemies
+        const aliveEnemies = this.enemies.filter((e) => e.alive);
+        const frenzy = this.entryComplete && aliveEnemies.length <= preset.frenzyThreshold;
+
+        if (!this.demoMode) {
+          this.audio.stepAmbient(true, frenzy);
+        }
+
+        // Launch enemy attacks once formation has populated
+        if (this.entryComplete && aliveEnemies.length > 0 && !this.rescueSeq) {
+          this.updateAttackScheduler(aliveEnemies, frenzy);
+        }
+
+        // Update all enemies
+        this.updateEnemies(frenzy);
+
+        // Update tractor beam if active
+        if (this.tractorBeam) {
+          this.updateTractorBeam();
+        }
+
+        // Update enemy bullets
+        this.updateEnemyBullets();
+
+        // Collisions: shots vs enemies, enemy bullets & diving enemies vs player
+        this.handleShotCollisions();
+        this.handlePlayerCollisions();
+
+        // Stage clear check
+        if (this.mode === "PLAYING" && !this.demoMode) {
+          const remaining = this.enemies.some((e) => e.alive);
+          if (!remaining && !this.rescueSeq && this.explosions.length === 0) {
+            p.stage++;
+            this.beginPlayerStage(false);
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 5-Wave Formation Entry Choreography
+      // -----------------------------------------------------------------------
+      updateEntryWaves() {
+        if (this.entryComplete) return;
+        const p = this.getCurrentPlayer();
+        const preset = this.getDifficultyPreset();
+
+        this.entryWaveTimer++;
+
+        // Launch current wave if not yet launched
+        const currentWaveEnemies = this.enemies.filter((e) => e.wave === this.entryWaveIdx);
+        const anyWaiting = currentWaveEnemies.some((e) => e.state === "WAITING_ENTRY");
+
+        if (anyWaiting) {
+          for (const e of currentWaveEnemies) {
+            if (e.state === "WAITING_ENTRY" && this.entryWaveTimer >= e.entryDelay) {
+              e.state = "ENTERING";
+              e.entryT = 0;
+              const hx = this.getFormationX(e) + 8;
+              const hy = this.getFormationY(e) + 8;
+              e.entryPath = buildEntryWavePath(e.wave, e.waveSide, hx, hy);
+              const start = evalPolylinePath(e.entryPath, 0);
+              e.x = start.x - 8;
+              e.y = start.y - 8;
+              e.angle = start.angle;
+            }
+          }
+        }
+
+        // Advance entering enemies
+        const entrySpeed = (0.0125 + Math.min(0.004, p.stage * 0.0004)) * (0.85 + preset.diveSpeedScale * 0.15);
+        for (const e of this.enemies) {
+          if (!e.alive || e.state !== "ENTERING") continue;
+          e.entryT += entrySpeed;
+
+          // Update final waypoint to follow moving formation slot smoothly
+          const hx = this.getFormationX(e) + 8;
+          const hy = this.getFormationY(e) + 8;
+          e.entryPath[e.entryPath.length - 1] = [hx, hy];
+
+          // Stage 4+ (or earlier on Hard/Very Hard): entry enemies can fire while swooping!
+          if (
+            !e.entryFired &&
+            p.stage >= preset.entryFireMinStage &&
+            e.entryT > 0.36 &&
+            e.entryT < 0.56 &&
+            this.enemyBullets.length < preset.maxEnemyBullets
+          ) {
+            e.entryFired = true;
+            if (Math.random() < preset.entryFireChance) {
+              this.spawnEnemyBullet(e.x + 8, e.y + 10);
+            }
+          }
+
+          if (e.entryT >= 1.0) {
+            e.state = "FORMATION";
+            e.x = this.getFormationX(e);
+            e.y = this.getFormationY(e);
+            e.angle = 0;
+          } else {
+            const pt = evalPolylinePath(e.entryPath, e.entryT);
+            e.x = pt.x - 8;
+            e.y = pt.y - 8;
+            e.angle = pt.angle;
+          }
+        }
+
+        // Advance wave index once current wave has launched and mostly docked (snappy authentic cadence)
+        const waveStillWaiting = currentWaveEnemies.some((e) => e.alive && e.state === "WAITING_ENTRY");
+        if (!waveStillWaiting && this.entryWaveIdx < 4) {
+          const mostDone = currentWaveEnemies.every((e) => !e.alive || e.state !== "ENTERING" || e.entryT >= 0.68);
+          if (mostDone || this.entryWaveTimer >= 105) {
+            this.entryWaveIdx++;
+            this.entryWaveTimer = 0;
+          }
+        } else if (this.entryWaveIdx >= 4 && !waveStillWaiting) {
+          const anyStillEntering = this.enemies.some(
+            (e) => e.alive && (e.state === "WAITING_ENTRY" || e.state === "ENTERING")
+          );
+          if (!anyStillEntering) {
+            this.entryComplete = true;
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Attack Scheduler, Convoys, Tractor Beam & Split Transforms
+      // -----------------------------------------------------------------------
+      updateAttackScheduler(aliveEnemies, frenzy) {
+        const p = this.getCurrentPlayer();
+        const preset = this.getDifficultyPreset();
+
+        if (this.tractorCooldown > 0) this.tractorCooldown--;
+
+        const activeDivers = aliveEnemies.filter(
+          (e) => e.state === "DIVING" || e.state === "TRACTOR" || e.state === "RETURNING"
+        );
+        const maxAttackers = frenzy
+          ? preset.maxAttackersLate + 2
+          : (p.stage <= 2 ? preset.maxAttackersEarly : preset.maxAttackersLate);
+
+        if (activeDivers.length >= maxAttackers) return;
+
+        this.attackTimer--;
+        if (this.attackTimer > 0) return;
+
+        const baseInterval = Math.max(24, 92 - p.stage * 4);
+        this.attackTimer = Math.max(16, Math.round(baseInterval * preset.attackIntervalScale * (frenzy ? 0.45 : 1)));
+
+        const inFormation = aliveEnemies.filter((e) => e.state === "FORMATION");
+        if (inFormation.length === 0) return;
+
+        // 1. Consider Boss Galaga Tractor Beam Capture Run!
+        // Conditions: single fighter, no fighter currently captured, no active tractor beam, Boss available
+        const availableBosses = inFormation.filter((e) => e.type === "boss" && !e.hasCapturedShip);
+        if (
+          !p.dualFighter &&
+          !p.hasCapturedFighter &&
+          !this.tractorBeam &&
+          !this.demoMode &&
+          availableBosses.length > 0 &&
+          this.tractorCooldown <= 0 &&
+          !frenzy &&
+          Math.random() < preset.tractorChance
+        ) {
+          const boss = availableBosses[Math.floor(Math.random() * availableBosses.length)];
+          this.launchTractorBeamRun(boss);
+          this.tractorCooldown = Math.max(300, preset.tractorIntervalMin + 140);
+          return;
+        }
+
+        // 2. Prioritize diving Boss with a captured fighter so player has fair chances to rescue!
+        const captorBoss = inFormation.find((e) => e.type === "boss" && e.hasCapturedShip);
+        if (captorBoss && Math.random() < 0.38) {
+          this.launchBossConvoyDive(captorBoss, inFormation);
+          return;
+        }
+
+        // 3. Pick an outer-edge formation attacker (authentic Namco outer-column preference)
+        const bosses = inFormation.filter((e) => e.type === "boss");
+        if (bosses.length > 0 && Math.random() < 0.28) {
+          const boss = bosses[Math.floor(Math.random() * bosses.length)];
+          this.launchBossConvoyDive(boss, inFormation);
+          return;
+        }
+
+        // Pick a Bee or Butterfly preferring outer edges
+        const candidates = inFormation.filter((e) => e.type !== "boss");
+        const pool = candidates.length > 0 ? candidates : inFormation;
+        pool.sort((a, b) => Math.abs(b.col - 4.5) - Math.abs(a.col - 4.5));
+        const topSlice = pool.slice(0, Math.min(6, pool.length));
+        const chosen = topSlice[Math.floor(Math.random() * topSlice.length)];
+        this.launchSingleDive(chosen, frenzy);
+      }
+
+      launchTractorBeamRun(boss) {
+        boss.state = "TRACTOR";
+        boss.diveTimer = 0;
+        boss.escortIds = [];
+        boss.leaderId = null;
+        const startX = boss.x + 8;
+        const startY = boss.y + 8;
+        const hoverX = Math.max(44, Math.min(SCREEN_W - 44, this.playerX + 8 + (Math.random() * 44 - 22)));
+        const hoverY = 162;
+        const swingX = startX < 112 ? startX + 34 : startX - 34;
+        boss.divePath = [
+          [startX, startY],
+          [swingX, startY - 14],
+          [hoverX + (startX < hoverX ? -30 : 30), 112],
+          [hoverX, hoverY]
+        ];
+        boss.diveDuration = 76;
+        boss.tractorPhase = "APPROACH"; // APPROACH -> BEAMING -> RETRACT -> RETURN
+        boss.tractorTimer = 0;
+        if (!this.demoMode) this.audio.playDive();
+      }
+
+      launchBossConvoyDive(boss, inFormation) {
+        const p = this.getCurrentPlayer();
+        const preset = this.getDifficultyPreset();
+        boss.state = "DIVING";
+        boss.diveTimer = 0;
+        boss.escortIds = [];
+        boss.leaderId = null;
+
+        // Recruit up to 2 nearby Butterflies from row 1 as escorts (classic 800 / 1600 bonus!)
+        const escorts = inFormation
+          .filter((e) => e.type === "butterfly" && e.row === 1 && Math.abs(e.col - boss.col) <= 2)
+          .sort((a, b) => Math.abs(a.col - boss.col) - Math.abs(b.col - boss.col))
+          .slice(0, 2);
+
+        const startX = boss.x + 8;
+        const startY = boss.y + 8;
+        const targetX = Math.max(24, Math.min(SCREEN_W - 24, this.playerX + 8));
+        const swingDir = startX < 112 ? -1 : 1;
+
+        boss.divePath = [
+          [startX, startY],
+          [startX + swingDir * 24, startY - 16],
+          [startX + swingDir * 44, 118],
+          [targetX - swingDir * 26, 178],
+          [targetX + swingDir * 14, 246],
+          [targetX + swingDir * 28, SCREEN_H + 28]
+        ];
+        boss.diveDuration = Math.max(105, Math.round((168 - p.stage * 3) / preset.diveSpeedScale));
+        boss.diveShotsLeft = p.stage >= 3 ? 2 : 1;
+
+        escorts.forEach((esc, idx) => {
+          esc.state = "DIVING";
+          esc.leaderId = boss.id;
+          esc.escortOffsetX = idx === 0 ? -16 : 16;
+          esc.escortOffsetY = 14;
+          esc.diveTimer = 0;
+          esc.diveShotsLeft = 1;
+          boss.escortIds.push(esc.id);
+        });
+
+        if (!this.demoMode) this.audio.playDive();
+      }
+
+      launchSingleDive(enemy, frenzy) {
+        const p = this.getCurrentPlayer();
+        const preset = this.getDifficultyPreset();
+        enemy.state = "DIVING";
+        enemy.diveTimer = 0;
+        enemy.leaderId = null;
+        enemy.escortIds = [];
+        enemy.splitDone = false;
+
+        const startX = enemy.x + 8;
+        const startY = enemy.y + 8;
+        const targetX = Math.max(22, Math.min(SCREEN_W - 22, this.playerX + 8));
+        const swingDir = startX < 112 ? -1 : 1;
+
+        // Authentic Galaga Stage 4+ Split/Transform Squadron!
+        enemy.canSplit = (
+          !frenzy &&
+          !this.demoMode &&
+          p.stage >= preset.splitMinStage &&
+          (enemy.type === "bee" || enemy.type === "butterfly") &&
+          Math.random() < preset.splitChance
+        );
+
+        if (enemy.type === "bee" && !frenzy && !enemy.canSplit && Math.random() < 0.62) {
+          // Authentic Bee bottom loop-back dive (swoops down, loops cleanly back upward!)
+          const loopCenterX = Math.max(46, Math.min(SCREEN_W - 46, targetX));
+          const loopDir = loopCenterX < 112 ? 1 : -1;
+          enemy.divePath = [
+            [startX, startY],
+            [startX + swingDir * 22, startY - 12],
+            [loopCenterX - loopDir * 34, 152],
+            [loopCenterX, 232],
+            [loopCenterX + loopDir * 44, 212],
+            [loopCenterX + loopDir * 28, 154],
+            [this.getFormationX(enemy) + 8, this.getFormationY(enemy) + 8]
+          ];
+          enemy.diveDuration = Math.max(120, Math.round((196 - p.stage * 3) / preset.diveSpeedScale));
+          enemy.returnsDirectly = true;
+        } else {
+          // Sweeping S-curve dive off bottom of screen -> re-enters from top
+          enemy.divePath = [
+            [startX, startY],
+            [startX + swingDir * 22, startY - 14],
+            [Math.max(24, Math.min(SCREEN_W - 24, startX - swingDir * 38)), 134],
+            [targetX + swingDir * 24, 198],
+            [targetX - swingDir * 12, 254],
+            [targetX, SCREEN_H + 26]
+          ];
+          enemy.diveDuration = Math.max(96, Math.round((154 - p.stage * 3) / preset.diveSpeedScale));
+          enemy.returnsDirectly = false;
+        }
+
+        enemy.diveShotsLeft = (p.stage >= 2 || preset.fireRateScale >= 1.2) ? 2 : 1;
+        if (!this.demoMode) this.audio.playDive();
+      }
+
+      triggerEnemySplit(enemy) {
+        const p = this.getCurrentPlayer();
+        enemy.splitDone = true;
+        const transformTypes = ["scorpion", "bosconian", "galaxian"];
+        const spriteKey = transformTypes[Math.min(2, Math.floor((p.stage - 2) / 2) % transformTypes.length)];
+        const groupId = this.frame * 100 + enemy.id;
+        const groupBonus = spriteKey === "galaxian" ? 3000 : (spriteKey === "bosconian" ? 2000 : 1000);
+
+        enemy.type = "bonus";
+        enemy.spriteKey = spriteKey;
+        enemy.splitGroupId = groupId;
+        enemy.splitGroupBonus = groupBonus;
+
+        // Spawn 2 wingman clones fanning left & right of the transformed enemy!
+        for (const offset of [-22, 22]) {
+          const shiftedPath = enemy.divePath.map(([px, py], idx) => [
+            idx === 0 ? px : Math.max(16, Math.min(SCREEN_W - 16, px + offset)),
+            py + (idx > 1 ? 6 : 0)
+          ]);
+          const clone = {
+            id: 10000 + this.frame * 10 + (offset > 0 ? 1 : 2),
+            type: "bonus",
+            spriteKey,
+            row: enemy.row,
+            col: enemy.col,
+            hp: 1,
+            alive: true,
+            state: "DIVING",
+            wave: 9,
+            waveOrder: 0,
+            waveSide: 0,
+            entryDelay: 0,
+            entryT: 1,
+            entryPath: null,
+            entryFired: true,
+            x: enemy.x + offset * 0.4,
+            y: enemy.y,
+            vx: 0,
+            vy: 0,
+            angle: enemy.angle,
+            diveTimer: enemy.diveTimer,
+            diveDuration: enemy.diveDuration,
+            divePath: shiftedPath,
+            diveShotsLeft: 1,
+            hasCapturedShip: false,
+            escortIds: [],
+            leaderId: null,
+            escortOffsetX: 0,
+            escortOffsetY: 0,
+            canSplit: false,
+            splitDone: true,
+            splitGroupId: groupId,
+            splitGroupBonus: groupBonus,
+            isClone: true,
+            isChallengingEnemy: false,
+            challengingWaveIdx: -1
+          };
+          this.enemies.push(clone);
+        }
+        if (!this.demoMode) this.audio.playSplit();
+      }
+
+      // -----------------------------------------------------------------------
+      // Enemy Simulation Loop
+      // -----------------------------------------------------------------------
+      updateEnemies(frenzy) {
+        const preset = this.getDifficultyPreset();
+        const enemyMap = new Map();
+        for (const e of this.enemies) enemyMap.set(e.id, e);
+
+        for (const e of this.enemies) {
+          if (!e.alive) continue;
+
+          if (e.state === "FORMATION") {
+            e.x = this.getFormationX(e);
+            e.y = this.getFormationY(e);
+            e.angle = 0;
+          } else if (e.state === "DIVING") {
+            e.diveTimer++;
+
+            // Escort following its Boss Galaga convoy leader
+            if (e.leaderId !== null) {
+              const leader = enemyMap.get(e.leaderId);
+              if (leader && leader.alive && leader.state === "DIVING") {
+                e.x = leader.x + e.escortOffsetX;
+                e.y = leader.y + e.escortOffsetY;
+                e.angle = leader.angle;
+                if (e.diveShotsLeft > 0 && e.y > 95 && e.y < 185 && Math.random() < 0.015 * preset.fireRateScale) {
+                  e.diveShotsLeft--;
+                  this.spawnEnemyBullet(e.x + 8, e.y + 12);
+                }
+                continue;
+              } else {
+                // Leader destroyed or finished! Continue dive independently down off screen
+                e.leaderId = null;
+                e.divePath = [
+                  [e.x + 8, e.y + 8],
+                  [Math.max(20, Math.min(SCREEN_W - 20, this.playerX + 8)), Math.min(248, e.y + 72)],
+                  [e.x + 8, SCREEN_H + 26]
+                ];
+                e.diveTimer = 0;
+                e.diveDuration = 62;
+              }
+            }
+
+            const t = e.diveTimer / e.diveDuration;
+
+            // Mid-dive split/transform trigger
+            if (e.canSplit && !e.splitDone && t >= 0.34) {
+              this.triggerEnemySplit(e);
+            }
+
+            if (e.returnsDirectly) {
+              e.divePath[e.divePath.length - 1] = [this.getFormationX(e) + 8, this.getFormationY(e) + 8];
+            }
+
+            if (t >= 1.0) {
+              if (e.isClone) {
+                // Bonus clones disappear cleanly if they escape off bottom
+                e.alive = false;
+              } else if (e.returnsDirectly) {
+                e.state = "FORMATION";
+                e.x = this.getFormationX(e);
+                e.y = this.getFormationY(e);
+                e.angle = 0;
+              } else if (frenzy && this.playerAlive) {
+                // Last-few frenzy: re-enter from top and immediately dive again!
+                e.x = Math.max(24, Math.min(SCREEN_W - 40, e.x));
+                e.y = -18;
+                this.launchSingleDive(e, true);
+              } else {
+                // Re-enter smoothly from top of screen back to formation slot
+                e.state = "RETURNING";
+                e.x = Math.max(16, Math.min(SCREEN_W - 32, this.getFormationX(e)));
+                e.y = -18;
+                e.angle = Math.PI;
+              }
+            } else {
+              const pt = evalPolylinePath(e.divePath, t);
+              e.x = pt.x - 8;
+              e.y = pt.y - 8;
+              e.angle = pt.angle;
+
+              // Fire aimed enemy bolts during dive descent
+              if (
+                e.diveShotsLeft > 0 &&
+                e.y > 76 &&
+                e.y < 192 &&
+                this.enemyBullets.length < preset.maxEnemyBullets &&
+                Math.random() < 0.022 * preset.fireRateScale
+              ) {
+                e.diveShotsLeft--;
+                this.spawnEnemyBullet(e.x + 8, e.y + 12);
+              }
+            }
+          } else if (e.state === "TRACTOR") {
+            this.stepTractorBoss(e);
+          } else if (e.state === "RETURNING") {
+            const tx = this.getFormationX(e);
+            const ty = this.getFormationY(e);
+            const dx = tx - e.x;
+            const dy = ty - e.y;
+            const dist = Math.hypot(dx, dy);
+            const spd = 2.4;
+            if (dist <= spd + 0.5) {
+              e.x = tx;
+              e.y = ty;
+              e.angle = 0;
+              e.state = "FORMATION";
+            } else {
+              e.x += (dx / dist) * spd;
+              e.y += (dy / dist) * spd;
+              e.angle = Math.atan2(dx, -dy);
+            }
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Iconic Boss Galaga Tractor Beam Mechanics
+      // -----------------------------------------------------------------------
+      stepTractorBoss(boss) {
+        if (boss.tractorPhase === "APPROACH") {
+          boss.diveTimer++;
+          const t = boss.diveTimer / boss.diveDuration;
+          if (t >= 1.0) {
+            const pt = boss.divePath[boss.divePath.length - 1];
+            boss.x = pt[0] - 8;
+            boss.y = pt[1] - 8;
+            boss.angle = 0;
+            boss.tractorPhase = "BEAMING";
+            boss.tractorTimer = 0;
+            this.tractorBeam = {
+              boss,
+              x: boss.x + 8,
+              y: boss.y + 16,
+              height: 0,
+              maxHeight: 92,
+              timer: 0
+            };
+            if (!this.demoMode) this.audio.startTractorBeam();
+          } else {
+            const pt = evalPolylinePath(boss.divePath, t);
+            boss.x = pt.x - 8;
+            boss.y = pt.y - 8;
+            boss.angle = pt.angle;
+          }
+        } else if (boss.tractorPhase === "BEAMING") {
+          boss.angle = 0;
+          boss.tractorTimer++;
+          if (boss.tractorTimer >= 186) {
+            boss.tractorPhase = "RETRACT";
+            boss.tractorTimer = 0;
+          }
+        } else if (boss.tractorPhase === "RETRACT") {
+          boss.tractorTimer++;
+          if (boss.tractorTimer >= 36) {
+            this.tractorBeam = null;
+            this.audio.stopTractorBeam();
+            boss.state = "RETURNING";
+          }
+        }
+      }
+
+      updateTractorBeam() {
+        const tb = this.tractorBeam;
+        if (!tb || !tb.boss || !tb.boss.alive) {
+          this.tractorBeam = null;
+          this.audio.stopTractorBeam();
+          return;
+        }
+        tb.timer++;
+        tb.x = tb.boss.x + 8;
+        tb.y = tb.boss.y + 16;
+
+        if (tb.boss.tractorPhase === "BEAMING") {
+          tb.height = Math.min(tb.maxHeight, tb.height + 3.2);
+        } else if (tb.boss.tractorPhase === "RETRACT") {
+          tb.height = Math.max(0, tb.height - 3.6);
+        }
+
+        // Check if single fighter walks into active tractor beam!
+        const p = this.getCurrentPlayer();
+        if (
+          this.playerAlive &&
+          !p.dualFighter &&
+          !p.hasCapturedFighter &&
+          tb.boss.tractorPhase === "BEAMING" &&
+          tb.height >= 72
+        ) {
+          const playerCenterX = this.playerX + 8;
+          if (Math.abs(playerCenterX - tb.x) < 18) {
+            // FIGHTER CAPTURED!
+            this.beginFighterCapture(tb.boss);
+          }
+        }
+      }
+
+      beginFighterCapture(boss) {
+        this.mode = "PLAYER_CAPTURED";
+        this.modeTimer = 0;
+        this.playerAlive = false;
+        this.enemyBullets = [];
+        this.shots = [];
+        this.captureState = {
+          boss,
+          x: this.playerX,
+          y: PLAYER_Y,
+          spinAngle: 0,
+          phase: "LIFTING" // LIFTING -> RETURN_BOSS -> DONE
+        };
+        if (!this.demoMode) this.audio.playCapture();
+      }
+
+      stepPlayerCaptured() {
+        const cs = this.captureState;
+        const p = this.getCurrentPlayer();
+        this.modeTimer++;
+
+        if (cs.phase === "LIFTING") {
+          cs.spinAngle += 0.38;
+          const targetX = cs.boss.x;
+          const targetY = cs.boss.y - 16;
+          cs.x += (targetX - cs.x) * 0.12;
+          cs.y -= 1.45;
+          if (cs.y <= targetY) {
+            cs.y = targetY;
+            cs.x = targetX;
+            cs.boss.hasCapturedShip = true;
+            p.hasCapturedFighter = true;
+            this.tractorBeam = null;
+            this.audio.stopTractorBeam();
+            cs.phase = "RETURN_BOSS";
+            this.modeTimer = 0;
+          }
+        } else if (cs.phase === "RETURN_BOSS") {
+          // Boss flies smoothly back to formation carrying the red captured fighter!
+          const tx = this.getFormationX(cs.boss);
+          const ty = this.getFormationY(cs.boss);
+          const dx = tx - cs.boss.x;
+          const dy = ty - cs.boss.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= 2.4) {
+            cs.boss.x = tx;
+            cs.boss.y = ty;
+            cs.boss.angle = 0;
+            cs.boss.state = "FORMATION";
+            cs.phase = "HOLD";
+            this.modeTimer = 0;
+          } else {
+            cs.boss.x += (dx / dist) * 2.2;
+            cs.boss.y += (dy / dist) * 2.2;
+          }
+          // Return any other diving enemies to formation cleanly
+          for (const e of this.enemies) {
+            if (e.alive && e !== cs.boss && e.state !== "FORMATION") {
+              e.state = "RETURNING";
+            }
+          }
+          this.updateEnemies(false);
+        } else if (cs.phase === "HOLD") {
+          if (this.modeTimer >= 72) {
+            this.captureState = null;
+            this.consumeLifeOrEnd();
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Fighter Rescue & Dual Fighter Docking Sequence!
+      // -----------------------------------------------------------------------
+      beginFighterRescue(boss) {
+        const p = this.getCurrentPlayer();
+        p.hasCapturedFighter = false;
+        boss.hasCapturedShip = false;
+        this.enemyBullets = [];
+        this.shots = [];
+        this.mode = "PLAYER_RESCUE";
+        this.modeTimer = 0;
+        const centerX = Math.floor((SCREEN_W - PLAYER_W * 2) / 2);
+        this.rescueSeq = {
+          x: boss.x,
+          y: Math.max(24, boss.y - 16),
+          spinAngle: 0,
+          dockLeftX: centerX,
+          dockRightX: centerX + PLAYER_W,
+          phase: "DESCEND" // DESCEND -> DOCK -> COMPLETE
+        };
+        if (!this.demoMode) this.audio.playRescueFanfare();
+      }
+
+      stepPlayerRescue() {
+        const rs = this.rescueSeq;
+        const p = this.getCurrentPlayer();
+        this.modeTimer++;
+
+        // Pause formation gently and let active enemies return safely during rescue fanfare
+        this.breathePhase += 0.02;
+        for (const e of this.enemies) {
+          if (!e.alive) continue;
+          if (e.state === "FORMATION") {
+            e.x = this.getFormationX(e);
+            e.y = this.getFormationY(e);
+          } else if (e.state === "DIVING" || e.state === "RETURNING") {
+            const tx = this.getFormationX(e);
+            const ty = this.getFormationY(e);
+            const dx = tx - e.x;
+            const dy = ty - e.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist <= 2.4) {
+              e.x = tx;
+              e.y = ty;
+              e.angle = 0;
+              e.state = "FORMATION";
+            } else {
+              e.x += (dx / dist) * 2.4;
+              e.y += (dy / dist) * 2.4;
+              e.angle = Math.atan2(dx, -dy);
+            }
+          }
+        }
+
+        // Slide active player ship smoothly to left docking slot
+        const pdx = rs.dockLeftX - this.playerX;
+        if (Math.abs(pdx) > 1.5) {
+          this.playerX += Math.sign(pdx) * 1.8;
+        } else {
+          this.playerX = rs.dockLeftX;
+        }
+
+        if (rs.phase === "DESCEND") {
+          rs.spinAngle += 0.34;
+          const dx = rs.dockRightX - rs.x;
+          const dy = PLAYER_Y - rs.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= 2.4) {
+            rs.x = rs.dockRightX;
+            rs.y = PLAYER_Y;
+            rs.spinAngle = 0;
+            rs.phase = "DOCK";
+            this.modeTimer = 0;
+          } else {
+            rs.x += (dx / dist) * 2.2;
+            rs.y += (dy / dist) * 2.2;
+          }
+        } else if (rs.phase === "DOCK") {
+          if (Math.abs(this.playerX - rs.dockLeftX) <= 1.5 && this.modeTimer >= 42) {
+            this.playerX = rs.dockLeftX;
+            p.dualFighter = true;
+            this.rescueSeq = null;
+            this.mode = "PLAYING";
+            this.modeTimer = 0;
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Enemy Bullets & Collisions
+      // -----------------------------------------------------------------------
+      spawnEnemyBullet(x, y) {
+        const preset = this.getDifficultyPreset();
+        const p = this.getCurrentPlayer();
+        const targetX = this.playerX + (p.dualFighter ? 16 : 8) + (Math.random() * 18 - 9);
+        const dx = targetX - x;
+        const dy = Math.max(36, PLAYER_Y - y);
+        const dist = Math.hypot(dx, dy) || 1;
+        const speed = (2.55 + Math.min(1.1, p.stage * 0.08)) * preset.bulletSpeedScale;
+        // Clamp horizontal component so bullets look authentically vertical-ish like arcade Galaga
+        const vx = Math.max(-speed * 0.48, Math.min(speed * 0.48, (dx / dist) * speed));
+        const vy = Math.sqrt(Math.max(1, speed * speed - vx * vx));
+        this.enemyBullets.push({ x, y, vx, vy });
+      }
+
+      updateEnemyBullets() {
+        for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+          const b = this.enemyBullets[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          if (b.y > SCREEN_H + 8 || b.x < -8 || b.x > SCREEN_W + 8) {
+            this.enemyBullets.splice(i, 1);
+          }
+        }
+      }
+
+      handleShotCollisions() {
+        const p = this.getCurrentPlayer();
+
+        for (let si = this.shots.length - 1; si >= 0; si--) {
+          const s = this.shots[si];
+          let hitSomething = false;
+
+          // First check if shot hits a captured fighter riding above a Boss Galaga!
+          for (const e of this.enemies) {
+            if (!e.alive || !e.hasCapturedShip) continue;
+            const cx = e.x;
+            const cy = e.y - 16;
+            if (s.x >= cx + 1 && s.x <= cx + 15 && s.y >= cy + 1 && s.y <= cy + 15) {
+              // Player accidentally shot their own captured fighter!
+              e.hasCapturedShip = false;
+              p.hasCapturedFighter = false;
+              p.hits++;
+              this.addScore(1000);
+              this.spawnExplosion(cx + 8, cy + 8, false);
+              this.popups.push({ x: cx + 8, y: cy + 4, text: "1000", color: PALETTE.CYAN, timer: 50 });
+              if (!this.demoMode) this.audio.playEnemyDestroy("boss");
+              this.shots.splice(si, 1);
+              hitSomething = true;
+              break;
+            }
+          }
+          if (hitSomething) continue;
+
+          // Check enemy hitboxes
+          for (const e of this.enemies) {
+            if (!e.alive || e.state === "WAITING_ENTRY") continue;
+            if (s.x >= e.x + 1 && s.x <= e.x + 15 && s.y >= e.y + 1 && s.y <= e.y + 15) {
+              this.shots.splice(si, 1);
+              p.hits++;
+              this.damageEnemy(e);
+              break;
+            }
+          }
+        }
+      }
+
+      damageEnemy(e) {
+        const p = this.getCurrentPlayer();
+
+        // Boss Galaga takes 2 hits! (1st hit turns green Boss -> blue Boss!)
+        if (e.type === "boss" && e.hp > 1) {
+          e.hp = 1;
+          e.spriteKey = "bossBlue";
+          if (!this.demoMode) this.audio.playBossDamage();
+          return;
+        }
+
+        // Destroy enemy
+        e.alive = false;
+        this.spawnExplosion(e.x + 8, e.y + 8, false);
+
+        // Cancel tractor beam if this was the beaming Boss
+        if (this.tractorBeam && this.tractorBeam.boss === e) {
+          this.tractorBeam = null;
+          this.audio.stopTractorBeam();
+        }
+
+        // Handle Challenging Stage enemy scoring
+        if (this.isChallenging) {
+          this.challengingHits++;
+          this.challengingWaveHits++;
+          this.addScore(100);
+          if (!this.demoMode) this.audio.playEnemyDestroy(e.type);
+
+          if (this.challengingWaveHits >= this.challengingWaveTotal && this.challengingWaveTotal > 0) {
+            const waveBonus = 1000 + Math.min(2000, Math.floor((p.stage - 3) / 4) * 500);
+            this.addScore(waveBonus);
+            this.popups.push({
+              x: Math.max(24, Math.min(SCREEN_W - 24, e.x + 8)),
+              y: Math.max(36, e.y),
+              text: String(waveBonus),
+              color: PALETTE.CYAN,
+              timer: 56
+            });
+          }
+          return;
+        }
+
+        // Authentic 1981 Galaga Scoring Table!
+        let pts = 50;
+        let showPopup = false;
+        let popupColor = PALETTE.CYAN;
+
+        const isDiving = e.state !== "FORMATION";
+        if (e.type === "boss") {
+          if (!isDiving) {
+            pts = 150;
+          } else {
+            // Count still-alive diving escorts for authentic 400 / 800 / 1600 bonus!
+            const aliveEscorts = e.escortIds.filter((id) => {
+              const esc = this.enemies.find((x) => x.id === id);
+              return esc && esc.alive && esc.state === "DIVING";
+            }).length;
+            if (aliveEscorts >= 2) {
+              pts = 1600;
+              popupColor = PALETTE.YELLOW;
+            } else if (aliveEscorts === 1) {
+              pts = 800;
+              popupColor = PALETTE.CYAN;
+            } else {
+              pts = 400;
+              popupColor = PALETTE.CYAN;
+            }
+            showPopup = true;
+          }
+        } else if (e.type === "butterfly") {
+          pts = isDiving ? 160 : 80;
+        } else if (e.type === "bee") {
+          pts = isDiving ? 100 : 50;
+        } else if (e.type === "bonus") {
+          pts = 160;
+          // Check if all 3 members of the split-transform squadron are destroyed!
+          if (e.splitGroupId) {
+            const leftInGroup = this.enemies.some((x) => x.alive && x.splitGroupId === e.splitGroupId);
+            if (!leftInGroup) {
+              pts = e.splitGroupBonus || 1000;
+              showPopup = true;
+              popupColor = PALETTE.YELLOW;
+            }
+          }
+        } else if (e.type === "captured_rogue") {
+          pts = 1000;
+          showPopup = true;
+          popupColor = PALETTE.YELLOW;
+        }
+
+        this.addScore(pts);
+        if (!this.demoMode) this.audio.playEnemyDestroy(e.type);
+        if (showPopup) {
+          this.popups.push({
+            x: Math.max(24, Math.min(SCREEN_W - 24, e.x + 8)),
+            y: Math.max(32, e.y),
+            text: String(pts),
+            color: popupColor,
+            timer: 54
+          });
+        }
+
+        // Check Captured Fighter Fate when its Boss Galaga is destroyed!
+        if (e.hasCapturedShip) {
+          if (isDiving) {
+            // Boss destroyed while DIVING -> RESCUE & DUAL FIGHTER!
+            this.beginFighterRescue(e);
+          } else {
+            // Boss destroyed while IN FORMATION -> captured ship turns into a rogue enemy diving at player!
+            e.hasCapturedShip = false;
+            p.hasCapturedFighter = false;
+            this.spawnRogueCapturedFighter(e.x, Math.max(20, e.y - 16));
+          }
+        }
+      }
+
+      spawnRogueCapturedFighter(x, y) {
+        const targetX = Math.max(20, Math.min(SCREEN_W - 20, this.playerX + 8));
+        this.enemies.push({
+          id: 90000 + this.frame,
+          type: "captured_rogue",
+          spriteKey: "capturedFighter",
+          row: 0,
+          col: 4,
+          hp: 1,
+          alive: true,
+          state: "DIVING",
+          wave: 9,
+          waveOrder: 0,
+          waveSide: 0,
+          entryDelay: 0,
+          entryT: 1,
+          entryPath: null,
+          entryFired: true,
+          x,
+          y,
+          vx: 0,
+          vy: 0,
+          angle: Math.PI,
+          diveTimer: 0,
+          diveDuration: 112,
+          divePath: [
+            [x + 8, y + 8],
+            [x + (x < 112 ? 32 : -32), 112],
+            [targetX, 200],
+            [targetX, SCREEN_H + 28]
+          ],
+          diveShotsLeft: 2,
+          hasCapturedShip: false,
+          escortIds: [],
+          leaderId: null,
+          escortOffsetX: 0,
+          escortOffsetY: 0,
+          canSplit: false,
+          splitDone: true,
+          splitGroupId: 0,
+          isClone: true,
+          isChallengingEnemy: false,
+          challengingWaveIdx: -1
+        });
+      }
+
+      handlePlayerCollisions() {
+        if (!this.playerAlive) return;
+        const p = this.getCurrentPlayer();
+
+        // Determine hitboxes for left ship (and right ship if Dual Fighter!)
+        const ships = p.dualFighter
+          ? [
+              { side: "left", x1: this.playerX + 2, x2: this.playerX + 14, y1: PLAYER_Y + 3, y2: PLAYER_Y + 14 },
+              { side: "right", x1: this.playerX + 18, x2: this.playerX + 30, y1: PLAYER_Y + 3, y2: PLAYER_Y + 14 }
+            ]
+          : [
+              { side: "single", x1: this.playerX + 2, x2: this.playerX + 14, y1: PLAYER_Y + 3, y2: PLAYER_Y + 14 }
+            ];
+
+        // 1. Enemy bullets vs player
+        for (let bi = this.enemyBullets.length - 1; bi >= 0; bi--) {
+          const b = this.enemyBullets[bi];
+          for (const sh of ships) {
+            if (b.x >= sh.x1 && b.x <= sh.x2 && b.y >= sh.y1 && b.y <= sh.y2) {
+              this.enemyBullets.splice(bi, 1);
+              this.hitPlayerShip(sh.side);
+              return;
+            }
+          }
+        }
+
+        // 2. Diving enemies vs player
+        for (const e of this.enemies) {
+          if (!e.alive || e.state === "WAITING_ENTRY" || e.state === "FORMATION") continue;
+          const ex1 = e.x + 2;
+          const ex2 = e.x + 14;
+          const ey1 = e.y + 2;
+          const ey2 = e.y + 14;
+          for (const sh of ships) {
+            if (ex1 <= sh.x2 && ex2 >= sh.x1 && ey1 <= sh.y2 && ey2 >= sh.y1) {
+              // Enemy also explodes on collision!
+              e.alive = false;
+              this.spawnExplosion(e.x + 8, e.y + 8, false);
+              if (this.tractorBeam && this.tractorBeam.boss === e) {
+                this.tractorBeam = null;
+                this.audio.stopTractorBeam();
+              }
+              this.hitPlayerShip(sh.side);
+              return;
+            }
+          }
+        }
+      }
+
+      hitPlayerShip(hitSide) {
+        const p = this.getCurrentPlayer();
+        if (p.dualFighter) {
+          // Authentic Dual Fighter protection: losing one half drops you to a single fighter seamlessly!
+          const expX = hitSide === "right" ? this.playerX + 24 : this.playerX + 8;
+          this.spawnExplosion(expX, PLAYER_Y + 8, true);
+          if (hitSide === "left") {
+            this.playerX += PLAYER_W;
+          }
+          p.dualFighter = false;
+          if (!this.demoMode) this.audio.playPlayerDeath();
+          return;
+        }
+
+        // Single fighter destroyed
+        this.playerAlive = false;
+        this.playerExploding = true;
+        this.playerExpTimer = 0;
+        this.playerExpX = this.playerX + 8;
+        this.playerExpY = PLAYER_Y + 8;
+        this.tractorBeam = null;
+        if (!this.demoMode) this.audio.playPlayerDeath();
+
+        if (this.demoMode) {
+          this.playerAlive = true;
+          this.playerExploding = false;
+          this.playerX = Math.floor((SCREEN_W - PLAYER_W) / 2);
+          this.enemyBullets = [];
+          return;
+        }
+
+        this.mode = "PLAYER_DEAD";
+        this.modeTimer = 0;
+      }
+
+      stepPlayerDead() {
+        this.modeTimer++;
+        if (this.playerExploding) {
+          this.playerExpTimer++;
+          if (this.playerExpTimer >= 36) {
+            this.playerExploding = false;
+          }
+        }
+
+        // Keep existing enemy bullets clearing and let active divers return to formation
+        this.updateEnemyBullets();
+        this.updatePlayerShots();
+        for (const e of this.enemies) {
+          if (!e.alive) continue;
+          if (e.state === "FORMATION") {
+            e.x = this.getFormationX(e);
+            e.y = this.getFormationY(e);
+          } else if (e.state === "DIVING" || e.state === "TRACTOR" || e.state === "RETURNING") {
+            e.state = "RETURNING";
+            const tx = this.getFormationX(e);
+            const ty = this.getFormationY(e);
+            const dx = tx - e.x;
+            const dy = ty - e.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist <= 2.8) {
+              e.x = tx;
+              e.y = ty;
+              e.angle = 0;
+              e.state = "FORMATION";
+            } else {
+              e.x += (dx / dist) * 2.8;
+              e.y += (dy / dist) * 2.8;
+              e.angle = Math.atan2(dx, -dy);
+            }
+          }
+        }
+
+        const diversStillOut = this.enemies.some((e) => e.alive && e.state !== "FORMATION" && e.state !== "WAITING_ENTRY");
+        if (this.modeTimer >= 115 && !diversStillOut && this.enemyBullets.length === 0) {
+          this.consumeLifeOrEnd();
+        }
+      }
+
+      consumeLifeOrEnd() {
+        const p = this.getCurrentPlayer();
+        p.lives--;
+        if (p.lives <= 0) {
+          p.gameOver = true;
+          // Show authentic Galaga end-of-game accuracy RESULTS screen!
+          this.mode = "RESULTS";
+          this.modeTimer = 0;
+          return;
+        }
+
+        // Switch to other player in 2P mode if alive
+        if (this.numPlayers === 2) {
+          const otherIdx = 1 - this.currentPlayerIdx;
+          if (!this.players[otherIdx].gameOver) {
+            p.savedEnemies = this.enemies;
+            this.currentPlayerIdx = otherIdx;
+            this.beginPlayerStage(false);
+            return;
+          }
+        }
+
+        // Respawn current player safely with brief READY banner
+        this.playerAlive = true;
+        this.playerX = Math.floor((SCREEN_W - PLAYER_W) / 2);
+        this.shots = [];
+        this.enemyBullets = [];
+        this.mode = "STAGE_INTRO";
+        this.modeTimer = 0;
+        this.introDuration = 72;
+      }
+
+      finishPlayerGameOver() {
+        if (this.numPlayers === 2) {
+          const otherIdx = 1 - this.currentPlayerIdx;
+          if (!this.players[otherIdx].gameOver) {
+            this.currentPlayerIdx = otherIdx;
+            this.beginPlayerStage(false);
+            return;
+          }
+        }
+        this.mode = "GAME_OVER";
+        this.modeTimer = 0;
+      }
+
+      // -----------------------------------------------------------------------
+      // Iconic Challenging Stage Simulation & Tally Screen
+      // -----------------------------------------------------------------------
+      stepChallengingPlay() {
+        this.updatePlayerInputAndFire();
+        this.updatePlayerShots();
+
+        const waveDef = this.challengingWaves[this.challengingWaveIdx];
+        if (waveDef) {
+          if (this.challengingWaveTimer === 0) {
+            // Spawn all 8 enemies in this wave
+            this.challengingWaveHits = 0;
+            this.challengingWaveTotal = waveDef.count;
+            for (let i = 0; i < waveDef.count; i++) {
+              const useRight = waveDef.splitSides && (i % 2 === 1);
+              const path = useRight ? waveDef.pathR : waveDef.pathL;
+              const delay = waveDef.splitSides ? Math.floor(i / 2) * waveDef.spacing : i * waveDef.spacing;
+              const spriteKey = (waveDef.altSprite && i % 2 === 1) ? waveDef.altSprite : waveDef.sprite;
+              const start = evalPolylinePath(path, 0);
+              this.enemies.push({
+                id: 50000 + this.challengingWaveIdx * 100 + i,
+                type: spriteKey === "bossGreen" ? "butterfly" : "bonus", // 1-hit in Challenging Stage (authentic!)
+                spriteKey,
+                row: 0,
+                col: i,
+                hp: 1,
+                alive: true,
+                state: "WAITING_ENTRY",
+                entryDelay: delay,
+                diveTimer: 0,
+                diveDuration: waveDef.duration,
+                divePath: path,
+                x: start.x - 8,
+                y: start.y - 8,
+                angle: start.angle,
+                hasCapturedShip: false,
+                escortIds: [],
+                leaderId: null,
+                isChallengingEnemy: true,
+                challengingWaveIdx: this.challengingWaveIdx
+              });
+            }
+          }
+
+          this.challengingWaveTimer++;
+          for (const e of this.enemies) {
+            if (!e.alive || e.challengingWaveIdx !== this.challengingWaveIdx) continue;
+            if (e.state === "WAITING_ENTRY") {
+              if (this.challengingWaveTimer >= e.entryDelay) {
+                e.state = "DIVING";
+                e.diveTimer = 0;
+              }
+            } else if (e.state === "DIVING") {
+              e.diveTimer++;
+              const t = e.diveTimer / e.diveDuration;
+              if (t >= 1.0) {
+                e.alive = false;
+              } else {
+                const pt = evalPolylinePath(e.divePath, t);
+                e.x = pt.x - 8;
+                e.y = pt.y - 8;
+                e.angle = pt.angle;
+              }
+            }
+          }
+
+          const anyLeft = this.enemies.some((e) => e.alive && e.challengingWaveIdx === this.challengingWaveIdx);
+          if (!anyLeft && this.challengingWaveTimer > 20) {
+            this.challengingWaveIdx++;
+            this.challengingWaveTimer = 0;
+            this.enemies = [];
+          }
+        }
+
+        this.handleShotCollisions();
+
+        // All 5 waves finished -> Challenging Stage Results tally!
+        if (this.challengingWaveIdx >= this.challengingWaves.length && this.explosions.length === 0) {
+          this.mode = "CHALLENGING_RESULTS";
+          this.modeTimer = 0;
+          this.challengingTallyShown = 0;
+          this.challengingBonusAwarded = false;
+          if (!this.demoMode) {
+            this.audio.playChallengingResults(this.challengingHits >= 40);
+          }
+        }
+      }
+
+      stepChallengingResults() {
+        this.modeTimer++;
+        // Count up hits with crisp arcade ticks
+        if (this.modeTimer >= 36 && this.challengingTallyShown < this.challengingHits && this.modeTimer % 3 === 0) {
+          this.challengingTallyShown++;
+          if (!this.demoMode) this.audio.playTick();
+        }
+        if (this.challengingTallyShown >= this.challengingHits && !this.challengingBonusAwarded && this.modeTimer >= 72) {
+          this.challengingBonusAwarded = true;
+          const bonus = this.challengingHits >= 40 ? 10000 : this.challengingHits * 100;
+          if (bonus > 0) this.addScore(bonus);
+        }
+        if (this.modeTimer >= 220) {
+          const p = this.getCurrentPlayer();
+          p.stage++;
+          this.beginPlayerStage(false);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Explosions & Floating Score Popups
+      // -----------------------------------------------------------------------
+      spawnExplosion(cx, cy, isPlayer) {
+        this.explosions.push({
+          cx,
+          cy,
+          isPlayer,
+          timer: 0,
+          duration: isPlayer ? 36 : 20
+        });
+      }
+
+      updateExplosionsAndPopups() {
+        for (let i = this.explosions.length - 1; i >= 0; i--) {
+          this.explosions[i].timer++;
+          if (this.explosions[i].timer >= this.explosions[i].duration) {
+            this.explosions.splice(i, 1);
+          }
+        }
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].timer--;
+          if (this.popups[i].timer <= 0) {
+            this.popups.splice(i, 1);
+          }
+        }
+      }
+
+      // =======================================================================
+      // 6. PIXEL-EXACT 224x288 FRAMEBUFFER RENDERER
+      // =======================================================================
+      clearFB() {
+        this.imgData.data.fill(0);
+        // Set full alpha on all pixels (solid black CRT phosphor background)
+        const d = this.imgData.data;
+        for (let i = 3; i < d.length; i += 4) {
+          d[i] = 255;
+        }
+      }
+
+      setPixel(x, y, rgb) {
+        const ix = Math.round(x);
+        const iy = Math.round(y);
+        if (ix < 0 || ix >= SCREEN_W || iy < 0 || iy >= SCREEN_H) return;
+        const idx = (iy * SCREEN_W + ix) * 4;
+        const d = this.imgData.data;
+        d[idx] = rgb[0];
+        d[idx + 1] = rgb[1];
+        d[idx + 2] = rgb[2];
+      }
+
+      fillRect(x, y, w, h, rgb) {
+        const x0 = Math.max(0, Math.round(x));
+        const y0 = Math.max(0, Math.round(y));
+        const x1 = Math.min(SCREEN_W, Math.round(x + w));
+        const y1 = Math.min(SCREEN_H, Math.round(y + h));
+        const d = this.imgData.data;
+        for (let py = y0; py < y1; py++) {
+          let idx = (py * SCREEN_W + x0) * 4;
+          for (let px = x0; px < x1; px++) {
+            d[idx] = rgb[0];
+            d[idx + 1] = rgb[1];
+            d[idx + 2] = rgb[2];
+            idx += 4;
+          }
+        }
+      }
+
+      drawSprite(sprite, ox, oy) {
+        if (!sprite) return;
+        const sx = Math.round(ox);
+        const sy = Math.round(oy);
+        const { w, h, pixels } = sprite;
+        const d = this.imgData.data;
+        for (let y = 0; y < h; y++) {
+          const py = sy + y;
+          if (py < 0 || py >= SCREEN_H) continue;
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            const col = pixels[rowOff + x];
+            if (!col) continue;
+            const px = sx + x;
+            if (px < 0 || px >= SCREEN_W) continue;
+            const idx = (py * SCREEN_W + px) * 4;
+            d[idx] = col[0];
+            d[idx + 1] = col[1];
+            d[idx + 2] = col[2];
+          }
+        }
+      }
+
+      drawText(str, x, y, rgb = PALETTE.WHITE, align = "left") {
+        const s = String(str).toUpperCase();
+        let drawX = Math.round(x);
+        if (align === "center") {
+          drawX = Math.round(x - (s.length * 8) / 2);
+        } else if (align === "right") {
+          drawX = Math.round(x - s.length * 8);
+        }
+        const drawY = Math.round(y);
+        for (let i = 0; i < s.length; i++) {
+          const glyph = FONT_GLYPHS[s[i]] || FONT_GLYPHS[" "];
+          for (let r = 0; r < 8; r++) {
+            const row = glyph[r];
+            for (let c = 0; c < 8; c++) {
+              if (row[c] === "1") {
+                this.setPixel(drawX + i * 8 + c, drawY + r, rgb);
+              }
+            }
+          }
+        }
+      }
+
+      drawGalagaLogo(cx, topY) {
+        // Bold retro multi-color pixel-art "GALAGA" marquee emblem (2x blocky arcade styling)
+        const letters = {
+          G: [
+            ".#####.",
+            "##...##",
+            "##.....",
+            "##..###",
+            "##...##",
+            "##...##",
+            ".#####."
+          ],
+          A: [
+            "..###..",
+            ".##.##.",
+            "##...##",
+            "#######",
+            "##...##",
+            "##...##",
+            "##...##"
+          ],
+          L: [
+            "##.....",
+            "##.....",
+            "##.....",
+            "##.....",
+            "##.....",
+            "##.....",
+            "#######"
+          ]
+        };
+        const word = "GALAGA";
+        const cell = 3;
+        const spacing = 4;
+        const totalW = word.length * (7 * cell) + (word.length - 1) * spacing;
+        let ox = Math.round(cx - totalW / 2);
+
+        for (let li = 0; li < word.length; li++) {
+          const rows = letters[word[li]];
+          for (let r = 0; r < rows.length; r++) {
+            // Iconic Galaga logo vertical gradient: yellow top -> cyan/green/blue center -> red bottom edge!
+            const col = r <= 1 ? PALETTE.YELLOW
+              : (r <= 3 ? PALETTE.CYAN : (r <= 4 ? PALETTE.GREEN : PALETTE.RED));
+            for (let c = 0; c < rows[r].length; c++) {
+              if (rows[r][c] === "#") {
+                // Dark blue shadow drop
+                this.fillRect(ox + c * cell + 1, topY + r * cell + 1, cell, cell, PALETTE.DEEP_BLUE);
+                this.fillRect(ox + c * cell, topY + r * cell, cell, cell, col);
+              }
+            }
+          }
+          ox += 7 * cell + spacing;
+        }
+      }
+
+      drawStars() {
+        for (let i = 0; i < this.stars.length; i++) {
+          const s = this.stars[i];
+          if (((this.frame + s.blinkPhase) % s.blinkRate) < 6) continue; // subtle Namco twinkle
+          this.setPixel(s.x, s.y, s.color);
+        }
+      }
+
+      drawTopHUD() {
+        const p1 = this.players[0];
+        const p2 = this.players[1];
+        const blinkOn = (Math.floor(this.frame / 16) % 2) === 0;
+        const inActiveGame = this.mode !== "ATTRACT_TITLE" && this.mode !== "PUSH_START" && !this.demoMode;
+
+        // 1UP label (blinks on P1 turn)
+        if (!inActiveGame || this.currentPlayerIdx !== 0 || blinkOn) {
+          this.drawText("1UP", 24, 0, PALETTE.RED, "left");
+        }
+        this.drawText("HIGH SCORE", 112, 0, PALETTE.RED, "center");
+
+        if (this.numPlayers === 2 || this.mode === "ATTRACT_TITLE") {
+          if (!inActiveGame || this.currentPlayerIdx !== 1 || blinkOn) {
+            this.drawText("2UP", 196, 0, PALETTE.RED, "right");
+          }
+        }
+
+        // Scores
+        const s1 = p1.score > 0 ? String(p1.score) : "00";
+        this.drawText(s1, 56, 8, PALETTE.WHITE, "right");
+
+        const displayHi = Math.max(DEFAULT_CRT_HISCORE, this.hiScore);
+        this.drawText(String(displayHi), 136, 8, PALETTE.WHITE, "right");
+
+        if (this.numPlayers === 2) {
+          const s2 = p2.score > 0 ? String(p2.score) : "00";
+          this.drawText(s2, 200, 8, PALETTE.WHITE, "right");
+        }
+      }
+
+      drawBottomHUD() {
+        if (this.mode === "ATTRACT_TITLE" || this.mode === "PUSH_START") {
+          this.drawText("CREDIT " + String(this.credits).padStart(2, " "), 12, 276, PALETTE.CYAN, "left");
+          const preset = this.getDifficultyPreset();
+          this.drawText(preset.rankName, 212, 276, PALETTE.GRAY, "right");
+          return;
+        }
+
+        const p = this.getCurrentPlayer();
+        // Reserve fighters on bottom-left (lives - 1 in reserve)
+        const reserves = Math.max(0, Math.min(7, p.lives - (this.playerAlive ? 1 : 0)));
+        for (let i = 0; i < reserves; i++) {
+          this.drawSprite(SPRITES.lifeIcon, 8 + i * 16, 273);
+        }
+
+        // Authentic Galaga Stage Pennant Emblems on bottom-right (50, 30, 20, 10, 5, 1)
+        let rem = Math.max(1, p.stage);
+        const emblems = [];
+        const denom = [
+          [50, SPRITES.flag50, 12],
+          [30, SPRITES.flag30, 11],
+          [20, SPRITES.flag20, 11],
+          [10, SPRITES.flag10, 11],
+          [5, SPRITES.flag5, 10],
+          [1, SPRITES.flag1, 9]
+        ];
+        for (const [val, spr, step] of denom) {
+          while (rem >= val && emblems.length < 10) {
+            emblems.push({ spr, step });
+            rem -= val;
+          }
+        }
+        let fx = SCREEN_W - 10;
+        for (let i = emblems.length - 1; i >= 0; i--) {
+          fx -= emblems[i].step;
+          this.drawSprite(emblems[i].spr, fx, 273);
+        }
+      }
+
+      drawTractorBeam() {
+        const tb = this.tractorBeam;
+        if (!tb || tb.height <= 2) return;
+
+        // Iconic concentric animated cyan/blue/white flaring tractor beam rings!
+        const rings = Math.floor(tb.height / 4);
+        const waveColors = [PALETTE.CYAN, PALETTE.BLUE, PALETTE.WHITE, PALETTE.CYAN, PALETTE.DEEP_BLUE];
+        for (let r = 0; r < rings; r++) {
+          const ry = tb.y + r * 4;
+          const progress = r / Math.max(1, tb.maxHeight / 4);
+          const halfW = Math.round(5 + progress * 21);
+          const col = waveColors[(r + Math.floor(this.frame / 3)) % waveColors.length];
+          // Draw slightly arched wave band
+          this.fillRect(tb.x - halfW, ry, halfW * 2, 2, col);
+          // Hollow shimmer gaps for authentic arcade scan look
+          if ((r + Math.floor(this.frame / 4)) % 3 === 0) {
+            this.fillRect(tb.x - Math.floor(halfW * 0.45), ry, Math.floor(halfW * 0.9), 1, PALETTE.WHITE);
+          }
+        }
+      }
+
+      drawActiveWorld() {
+        const p = this.getCurrentPlayer();
+        const wingFrame = Math.floor(this.frame / 18) % 2;
+
+        // Tractor beam behind ships
+        if (this.tractorBeam) {
+          this.drawTractorBeam();
+        }
+
+        // Enemies (plus any captured fighter riding above its Boss Galaga!)
+        for (const e of this.enemies) {
+          if (!e.alive || e.state === "WAITING_ENTRY") continue;
+          const spr = getRotatedSprite(e.spriteKey, wingFrame, e.angle);
+          this.drawSprite(spr, e.x, e.y);
+          if (e.hasCapturedShip) {
+            const capSpr = getRotatedSprite("capturedFighter", 0, e.angle);
+            this.drawSprite(capSpr, e.x, e.y - 16);
+          }
+        }
+
+        // Player Fighter(s)
+        if (this.playerAlive) {
+          this.drawSprite(SPRITES.fighter, this.playerX, PLAYER_Y);
+          if (p.dualFighter) {
+            this.drawSprite(SPRITES.fighter, this.playerX + PLAYER_W, PLAYER_Y);
+          }
+        } else if (this.mode === "PLAYER_CAPTURED" && this.captureState && this.captureState.phase === "LIFTING") {
+          const capKey = this.captureState.y < 206 ? "capturedFighter" : "fighter";
+          const spr = getRotatedSprite(capKey, 0, this.captureState.spinAngle);
+          this.drawSprite(spr, this.captureState.x, this.captureState.y);
+        }
+
+        // Rescued fighter spinning down to dock!
+        if (this.mode === "PLAYER_RESCUE" && this.rescueSeq) {
+          const spr = getRotatedSprite("fighter", 0, this.rescueSeq.spinAngle);
+          this.drawSprite(spr, this.rescueSeq.x, this.rescueSeq.y);
+        }
+
+        // Player Missiles (classic white/red/blue Galaga double-tipped bolts)
+        for (const s of this.shots) {
+          this.fillRect(s.x, s.y, 2, 2, PALETTE.WHITE);
+          this.fillRect(s.x, s.y + 2, 2, 4, PALETTE.RED);
+          this.fillRect(s.x, s.y + 6, 2, 2, PALETTE.BLUE);
+        }
+
+        // Enemy Bolts (classic yellow/red/white dart)
+        for (const b of this.enemyBullets) {
+          this.fillRect(b.x - 1, b.y - 2, 2, 2, PALETTE.RED);
+          this.fillRect(b.x - 1, b.y, 2, 3, PALETTE.WHITE);
+          this.fillRect(b.x - 1, b.y + 3, 2, 1, PALETTE.YELLOW);
+        }
+
+        // Explosions
+        for (const ex of this.explosions) {
+          const frames = ex.isPlayer ? SPRITES.playerExp : SPRITES.enemyExp;
+          const fi = Math.min(frames.length - 1, Math.floor((ex.timer / ex.duration) * frames.length));
+          const spr = frames[fi];
+          this.drawSprite(spr, ex.cx - spr.w / 2, ex.cy - spr.h / 2);
+        }
+        if (this.playerExploding) {
+          const frames = SPRITES.playerExp;
+          const fi = Math.min(frames.length - 1, Math.floor((this.playerExpTimer / 36) * frames.length));
+          const spr = frames[fi];
+          this.drawSprite(spr, this.playerExpX - spr.w / 2, this.playerExpY - spr.h / 2);
+        }
+
+        // Floating Score Popups (400, 800, 1600, 1000, 2000, 3000, 1UP)
+        for (const pop of this.popups) {
+          this.drawText(pop.text, pop.x, pop.y, pop.color, "center");
+        }
+      }
+
+      drawAttractTitle() {
+        const wingFrame = Math.floor(this.frame / 20) % 2;
+        this.drawGalagaLogo(112, 36);
+
+        this.drawText("- SCORE ADVANCE TABLE -", 112, 74, PALETTE.CYAN, "center");
+
+        // Authentic Galaga Score Table
+        const rows = [
+          { spr: SPRITES.bossGreen[wingFrame], text: "150 / 400 / 1600", col: PALETTE.GREEN, y: 94 },
+          { spr: SPRITES.butterfly[wingFrame], text: " 80 / 160", col: PALETTE.RED, y: 118 },
+          { spr: SPRITES.bee[wingFrame], text: " 50 / 100", col: PALETTE.YELLOW, y: 142 },
+          { spr: SPRITES.galaxian[wingFrame], text: "BONUS 1000-3000", col: PALETTE.CYAN, y: 166 }
+        ];
+        for (const r of rows) {
+          this.drawSprite(r.spr, 34, r.y);
+          this.drawText(r.text, 58, r.y + 4, r.col, "left");
+        }
+
+        // Difficulty badge on attract screen
+        const preset = this.getDifficultyPreset();
+        const diffCol = preset.id === "easy" ? PALETTE.GREEN
+          : (preset.id === "hard" ? PALETTE.ORANGE : (preset.id === "very_hard" ? PALETTE.RED : PALETTE.YELLOW));
+        this.drawText("DIFFICULTY: " + preset.label, 112, 198, diffCol, "center");
+
+        // Blinking Start prompt
+        if ((Math.floor(this.frame / 26) % 2) === 0) {
+          this.drawText("PRESS 1P OR 2P START", 112, 222, PALETTE.WHITE, "center");
+        }
+        this.drawText("© 1981 NAMCO LTD.", 112, 246, PALETTE.YELLOW, "center");
+        this.drawText("ALL RIGHTS RESERVED", 112, 258, PALETTE.GRAY, "center");
+      }
+
+      drawPushStart() {
+        this.drawGalagaLogo(112, 46);
+        this.drawText("PUSH START BUTTON", 112, 108, PALETTE.CYAN, "center");
+        this.drawText(this.credits >= 2 ? "1 OR 2 PLAYERS" : "1 PLAYER ONLY", 112, 130, PALETTE.YELLOW, "center");
+        const bonusTxt = this.bonusRule === "none" ? "NO BONUS FIGHTER"
+          : (this.bonusRule === "30k_100k" ? "1ST BONUS FOR 30000 PTS" : "1ST BONUS FOR 20000 PTS");
+        this.drawText(bonusTxt, 112, 160, PALETTE.WHITE, "center");
+        const preset = this.getDifficultyPreset();
+        this.drawText("DIFFICULTY: " + preset.label, 112, 186, PALETTE.GREEN, "center");
+        this.drawText("© 1981 NAMCO LTD.", 112, 232, PALETTE.YELLOW, "center");
+      }
+
+      drawChallengingResults() {
+        const isPerfect = this.challengingHits >= 40;
+        if (isPerfect && this.challengingBonusAwarded && (Math.floor(this.frame / 10) % 2) === 0) {
+          this.drawText("PERFECT !", 112, 102, PALETTE.RED, "center");
+        }
+        this.drawText("NUMBER OF HITS", 32, 128, PALETTE.CYAN, "left");
+        this.drawText(String(this.challengingTallyShown).padStart(2, " "), 190, 128, PALETTE.WHITE, "right");
+
+        if (this.challengingBonusAwarded) {
+          if (isPerfect) {
+            this.drawText("SPECIAL BONUS", 112, 154, PALETTE.YELLOW, "center");
+            this.drawText("10000 PTS", 112, 170, PALETTE.YELLOW, "center");
+          } else {
+            this.drawText("BONUS", 32, 154, PALETTE.CYAN, "left");
+            this.drawText(String(this.challengingHits * 100), 190, 154, PALETTE.YELLOW, "right");
+          }
+        }
+      }
+
+      drawEndResults() {
+        const p = this.getCurrentPlayer();
+        const ratio = p.shotsFired > 0 ? ((p.hits / p.shotsFired) * 100).toFixed(1) : "0.0";
+        this.drawText("- RESULTS -", 112, 92, PALETTE.RED, "center");
+        this.drawText("SHOTS FIRED", 24, 124, PALETTE.YELLOW, "left");
+        this.drawText(String(p.shotsFired), 200, 124, PALETTE.WHITE, "right");
+        this.drawText("NUMBER OF HITS", 24, 146, PALETTE.YELLOW, "left");
+        this.drawText(String(p.hits), 200, 146, PALETTE.WHITE, "right");
+        this.drawText("HIT-MISS RATIO", 24, 168, PALETTE.CYAN, "left");
+        this.drawText(ratio + "%", 200, 168, PALETTE.WHITE, "right");
+      }
+
+      render() {
+        this.clearFB();
+        this.drawStars();
+        this.drawTopHUD();
+        this.drawBottomHUD();
+
+        const p = this.getCurrentPlayer();
+
+        if (this.mode === "ATTRACT_TITLE") {
+          this.drawAttractTitle();
+        } else if (this.mode === "PUSH_START") {
+          this.drawPushStart();
+        } else if (this.mode === "CHALLENGING_RESULTS") {
+          this.drawActiveWorld();
+          this.drawChallengingResults();
+        } else if (this.mode === "RESULTS") {
+          this.drawEndResults();
+        } else {
+          this.drawActiveWorld();
+
+          if (this.mode === "STAGE_INTRO") {
+            const pLabel = this.numPlayers === 2 ? ("PLAYER " + (this.currentPlayerIdx + 1)) : "PLAYER 1";
+            if (this.modeTimer < 68) {
+              this.drawText(pLabel, 112, 124, PALETTE.CYAN, "center");
+              this.drawText("STAGE " + p.stage, 112, 142, PALETTE.CYAN, "center");
+            } else {
+              this.drawText("READY", 112, 134, PALETTE.CYAN, "center");
+            }
+          } else if (this.mode === "CHALLENGING_INTRO") {
+            this.drawText("CHALLENGING STAGE", 112, 132, PALETTE.CYAN, "center");
+          } else if (this.mode === "PLAYER_CAPTURED") {
+            this.drawText("FIGHTER CAPTURED", 112, 132, PALETTE.RED, "center");
+          } else if (this.mode === "PLAYER_RESCUE") {
+            if ((Math.floor(this.frame / 10) % 2) === 0) {
+              this.drawText("DUAL FIGHTER!", 112, 126, PALETTE.YELLOW, "center");
+            }
+          } else if (this.mode === "GAME_OVER") {
+            this.drawText("GAME OVER", 112, 134, PALETTE.RED, "center");
+          } else if (this.mode === "ATTRACT_DEMO") {
+            if ((Math.floor(this.frame / 28) % 2) === 0) {
+              this.drawText("GAME OVER", 112, 128, PALETTE.RED, "center");
+              this.drawText("PUSH 1P OR 2P START", 112, 148, PALETTE.CYAN, "center");
+            }
+          }
+        }
+
+        if (this.paused) {
+          this.fillRect(58, 124, 108, 28, PALETTE.BG);
+          this.drawText("PAUSED", 112, 134, PALETTE.YELLOW, "center");
+        }
+
+        // Blit crisp 224x288 framebuffer -> 672x864 CRT canvas
+        this.fbCtx.putImageData(this.imgData, 0, 0);
+        this.ctx.imageSmoothingEnabled = false;
+        this.ctx.drawImage(this.fb, 0, 0, SCREEN_W, SCREEN_H, 0, 0, SCREEN_W * SCALE, SCREEN_H * SCALE);
+      }
+    }
+
+    // =========================================================================
+    // 7. CABINET CONTROLS, FULLSCREEN, DIP SWITCHES & 60HZ LOOP WIRING
+    // =========================================================================
+    const canvas = document.getElementById("screen");
+    const cabinetEl = document.getElementById("cabinet");
+    const scanlineEl = document.getElementById("crt-scanlines");
+    const dipPanel = document.getElementById("dip-panel");
+
+    const btnCoin = document.getElementById("btn-coin");
+    const btn1P = document.getElementById("btn-1p");
+    const btn2P = document.getElementById("btn-2p");
+    const btnDifficulty = document.getElementById("btn-difficulty");
+    const btnPause = document.getElementById("btn-pause");
+    const btnMute = document.getElementById("btn-mute");
+    const btnDip = document.getElementById("btn-dip");
+    const btnDipClose = document.getElementById("btn-dip-close");
+    const btnFullscreen = document.getElementById("btn-fullscreen");
+    const btnFsExit = document.getElementById("btn-fs-exit");
+    const btnResetCabinet = document.getElementById("btn-reset-cabinet");
+    const btnResetHi = document.getElementById("btn-reset-hi");
+
+    const dipDifficulty = document.getElementById("dip-difficulty");
+    const dipLives = document.getElementById("dip-lives");
+    const dipBonus = document.getElementById("dip-bonus");
+    const dipFire = document.getElementById("dip-fire");
+    const dipScanlines = document.getElementById("dip-scanlines");
+
+    const audio = new GalagaAudio();
+    const engine = new GalagaEngine(canvas, audio);
+
+    let nativeFsEnteredAt = 0;
+
+    function isNativeFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function isFullscreenActive() {
+      return isNativeFullscreen() || (document.body && document.body.classList.contains("is-theater"));
+    }
+
+    function enterFullscreen() {
+      if (document.body && document.body.classList) {
+        document.body.classList.add("is-theater");
+      }
+      toggleDip(false);
+      try {
+        const req = cabinetEl && (cabinetEl.requestFullscreen || cabinetEl.webkitRequestFullscreen);
+        if (typeof req === "function") {
+          const res = req.call(cabinetEl);
+          if (res && typeof res.catch === "function") res.catch(() => {});
+        }
+      } catch {}
+      syncUI();
+    }
+
+    function exitFullscreen() {
+      nativeFsEnteredAt = 0;
+      if (document.body && document.body.classList) {
+        document.body.classList.remove("is-theater");
+      }
+      if (isNativeFullscreen()) {
+        try {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (typeof ex === "function") {
+            const res = ex.call(document);
+            if (res && typeof res.catch === "function") res.catch(() => {});
+          }
+        } catch {}
+      }
+      syncUI();
+    }
+
+    function handleFullscreenChange() {
+      if (isNativeFullscreen()) {
+        nativeFsEnteredAt = Date.now();
+      } else if (nativeFsEnteredAt > 0) {
+        const elapsed = Date.now() - nativeFsEnteredAt;
+        nativeFsEnteredAt = 0;
+        if (elapsed >= 500 && document.body && document.body.classList) {
+          document.body.classList.remove("is-theater");
+        }
+      }
+      syncUI();
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreenActive()) exitFullscreen();
+      else enterFullscreen();
+    }
+
+    function syncUI() {
+      if (btnDifficulty) {
+        const preset = engine.getDifficultyPreset();
+        btnDifficulty.textContent = "DIFF: " + preset.shortLabel;
+        btnDifficulty.classList.toggle("is-diff-easy", preset.id === "easy");
+        btnDifficulty.classList.toggle("is-diff-hard", preset.id === "hard");
+        btnDifficulty.classList.toggle("is-diff-very-hard", preset.id === "very_hard");
+      }
+      if (dipDifficulty) {
+        dipDifficulty.value = engine.difficulty;
+      }
+      if (btnPause) {
+        btnPause.textContent = engine.paused ? "RESUME" : "PAUSE";
+        btnPause.classList.toggle("is-active", engine.paused);
+      }
+      if (btnMute) {
+        btnMute.textContent = audio.muted ? "SOUND: OFF" : "SOUND: ON";
+        btnMute.classList.toggle("is-active", audio.muted);
+      }
+      if (btnFullscreen) {
+        const fs = isFullscreenActive();
+        btnFullscreen.textContent = fs ? "EXIT" : "FULL";
+        btnFullscreen.setAttribute("aria-pressed", String(fs));
+        btnFullscreen.classList.toggle("is-active", fs);
+      }
+      if (scanlineEl) {
+        scanlineEl.classList.toggle("is-off", !engine.scanlines);
+      }
+    }
+
+    function toggleDip(force) {
+      if (!dipPanel || !btnDip) return;
+      const next = typeof force === "boolean" ? force : !dipPanel.classList.contains("is-open");
+      dipPanel.classList.toggle("is-open", next);
+      btnDip.setAttribute("aria-expanded", String(next));
+      btnDip.classList.toggle("is-active", next);
+    }
+
+    function bindClick(el, handler) {
+      if (!el) return;
+      el.addEventListener("click", (e) => {
+        audio.ensure();
+        handler(e);
+        if (typeof el.blur === "function") el.blur();
+        syncUI();
+        engine.render();
+      });
+    }
+
+    bindClick(btnCoin, () => engine.insertCoin());
+    bindClick(btn1P, () => engine.startGame(1));
+    bindClick(btn2P, () => engine.startGame(2));
+    bindClick(btnDifficulty, () => engine.cycleDifficulty());
+    bindClick(btnPause, () => engine.togglePause());
+    bindClick(btnMute, () => audio.setMuted(!audio.muted));
+    bindClick(btnDip, () => toggleDip());
+    bindClick(btnDipClose, () => toggleDip(false));
+    bindClick(btnFullscreen, () => toggleFullscreen());
+    bindClick(btnFsExit, () => exitFullscreen());
+    bindClick(btnResetCabinet, () => {
+      engine.resetCabinet();
+      toggleDip(false);
+    });
+    bindClick(btnResetHi, () => engine.resetHiScore());
+
+    if (canvas && typeof canvas.addEventListener === "function") {
+      canvas.addEventListener("dblclick", () => toggleFullscreen());
+    }
+
+    if (typeof document.addEventListener === "function") {
+      document.addEventListener("fullscreenchange", handleFullscreenChange);
+      document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) audio.stopTractorBeam();
+      });
+    }
+
+    if (dipDifficulty) {
+      dipDifficulty.addEventListener("change", () => {
+        engine.setDifficulty(dipDifficulty.value);
+        dipDifficulty.blur();
+        syncUI();
+        engine.render();
+      });
+    }
+    if (dipLives) {
+      dipLives.addEventListener("change", () => {
+        engine.startingLives = parseInt(dipLives.value, 10) || 3;
+        dipLives.blur();
+      });
+    }
+    if (dipBonus) {
+      dipBonus.addEventListener("change", () => {
+        engine.bonusRule = dipBonus.value || "20k_70k";
+        dipBonus.blur();
+        engine.render();
+      });
+    }
+    if (dipFire) {
+      dipFire.addEventListener("change", () => {
+        engine.fireChip = dipFire.value === "rapid" ? "rapid" : "standard";
+        dipFire.blur();
+      });
+    }
+    if (dipScanlines) {
+      dipScanlines.addEventListener("change", () => {
+        engine.scanlines = dipScanlines.value === "on";
+        dipScanlines.blur();
+        syncUI();
+      });
+    }
+
+    function setTouchBind(id, keyName, isFire = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const down = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        audio.ensure();
+        engine.inputs[keyName] = true;
+        if (isFire) engine.fireBuffer = 4;
+        el.classList.add("is-pressed");
+      };
+      const up = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        engine.inputs[keyName] = false;
+        el.classList.remove("is-pressed");
+      };
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("pointerleave", up);
+    }
+
+    setTouchBind("touch-left", "left", false);
+    setTouchBind("touch-right", "right", false);
+    setTouchBind("touch-fire", "fire", true);
+
+    window.addEventListener("keydown", (e) => {
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      const code = e.code;
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(code)) {
+        if (e.preventDefault) e.preventDefault();
+      }
+      audio.ensure();
+
+      if (code === "ArrowLeft" || code === "KeyA") {
+        engine.inputs.left = true;
+      } else if (code === "ArrowRight" || code === "KeyD") {
+        engine.inputs.right = true;
+      } else if (code === "Space" || code === "ArrowUp" || code === "KeyZ" || code === "KeyW") {
+        if (!e.repeat) engine.fireBuffer = 4;
+        engine.inputs.fire = true;
+      } else if ((code === "Digit5" || code === "KeyC") && !e.repeat) {
+        engine.insertCoin();
+      } else if ((code === "Digit1" || code === "Enter") && !e.repeat) {
+        if (
+          engine.mode === "ATTRACT_TITLE" ||
+          engine.mode === "ATTRACT_DEMO" ||
+          engine.mode === "PUSH_START" ||
+          engine.mode === "GAME_OVER"
+        ) {
+          engine.startGame(1);
+        }
+      } else if (code === "Digit2" && !e.repeat) {
+        if (
+          engine.mode === "ATTRACT_TITLE" ||
+          engine.mode === "ATTRACT_DEMO" ||
+          engine.mode === "PUSH_START" ||
+          engine.mode === "GAME_OVER"
+        ) {
+          engine.startGame(2);
+        }
+      } else if (code === "KeyP" && !e.repeat) {
+        engine.togglePause();
+        syncUI();
+      } else if (code === "KeyM" && !e.repeat) {
+        audio.setMuted(!audio.muted);
+        syncUI();
+      } else if (code === "KeyF" && !e.repeat) {
+        toggleFullscreen();
+      } else if (code === "Escape") {
+        toggleDip(false);
+        if (isFullscreenActive()) exitFullscreen();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const code = e.code;
+      if (code === "ArrowLeft" || code === "KeyA") {
+        engine.inputs.left = false;
+      } else if (code === "ArrowRight" || code === "KeyD") {
+        engine.inputs.right = false;
+      } else if (code === "Space" || code === "ArrowUp" || code === "KeyZ" || code === "KeyW") {
+        engine.inputs.fire = false;
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      engine.inputs.left = false;
+      engine.inputs.right = false;
+      engine.inputs.fire = false;
+      audio.stopTractorBeam();
+    });
+
+    window.__GALAGA__ = {
+      engine,
+      audio,
+      CONSTANTS: {
+        SCREEN_W,
+        SCREEN_H,
+        SCALE,
+        PLAYER_Y,
+        PLAYER_W,
+        PLAYER_H,
+        PLAYER_MIN_X,
+        PLAYER_MAX_X,
+        PLAYER_SHOT_SPEED,
+        FORMATION_COLS,
+        FORMATION_COL_STEP,
+        FORMATION_ROW_STEP,
+        FORMATION_TOP_Y,
+        STORAGE_KEY,
+        DIFFICULTY_STORAGE_KEY,
+        DIFFICULTY_ORDER,
+        DIFFICULTY_PRESETS,
+        PALETTE
+      },
+      SPRITES,
+      FONT_GLYPHS,
+      toggleFullscreen,
+      exitFullscreen,
+      isFullscreenActive
+    };
+
+    syncUI();
+    engine.render();
+
+    if (!window.__GALAGA_NO_RAF__ && typeof requestAnimationFrame === "function") {
+      const STEP_MS = 1000 / 60;
+      let lastTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+      let accumulator = 0;
+
+      const loop = (now) => {
+        const dt = Math.min(100, Math.max(0, now - lastTime));
+        lastTime = now;
+        accumulator += dt;
+        while (accumulator >= STEP_MS) {
+          engine.stepFrame();
+          accumulator -= STEP_MS;
+        }
+        engine.render();
+        requestAnimationFrame(loop);
+      };
+
+      requestAnimationFrame(loop);
+    }
+  })();
+  </script>
+</body>
+</html>

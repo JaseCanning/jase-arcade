@@ -43,6 +43,19 @@ window.ARCADE_CONFIG = {
       controls: "Arrows / A-D Move · Space Fire · F Fullscreen"
     },
     {
+      id: "galaga",
+      title: "GALAGA",
+      year: "1981",
+      maker: "NAMCO / MIDWAY",
+      players: "1-2P",
+      path: "./games/galaga/index.html",
+      hiScoreKey: "galaga_1981_hi_score_v1",
+      scoreWrap: 10000000,
+      badge: "CABINET #03",
+      description: "Hardware-faithful 1981 sequel to Galaxian with 224x288 vertical CRT, 5-wave entry choreography, Boss Galaga tractor beam & Dual Fighter rescue, Challenging Stages, accuracy results, and Easy/Normal/Hard/Very Hard difficulty.",
+      controls: "Arrows / A-D Move · Space Fire · F Fullscreen"
+    },
+    {
       id: "defender",
       title: "DEFENDER",
       year: "1981",
@@ -51,7 +64,7 @@ window.ARCADE_CONFIG = {
       path: "./games/defender/index.html",
       hiScoreKey: "defender_1981_hi_score_v1",
       scoreWrap: 1000000,
-      badge: "CABINET #03",
+      badge: "CABINET #04",
       description: "Hardware-faithful 1981 horizontal CRT replica with wraparound planet scanner, multicolored streak laser, all 6 enemy classes, humanoid rescues, smart bombs, hyperspace, and Easy/Normal/Hard difficulty.",
       controls: "Arrows / WASD Fly · Space Laser · B Bomb · H Hyper"
     },
@@ -64,7 +77,7 @@ window.ARCADE_CONFIG = {
       path: "./games/outrun/index.html",
       hiScoreKey: "outrun_1986_hi_score_v1",
       scoreWrap: 100000000,
-      badge: "CABINET #04",
+      badge: "CABINET #05",
       description: "Hardware-faithful 1986 Sega Super-Scaler replica with 15 branching stages, dual-road forks, 5 Goal endings, FM car radio music selector, LO/HI gearbox, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD Drive · Space/Shift Gear LO/HI · F Fullscreen"
     },
@@ -77,7 +90,7 @@ window.ARCADE_CONFIG = {
       path: "./games/pacman/index.html",
       hiScoreKey: "pacman_1980_hi_score_v1",
       scoreWrap: 1000000,
-      badge: "CABINET #05",
+      badge: "CABINET #06",
       description: "Hardware-faithful 1980 vertical CRT replica with exact 244-pellet maze, Blinky/Pinky/Inky/Clyde ghost AI (Cruise Elroy & UP-overflow bug), 3 coffee-break intermissions, Namco WSG audio, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD Steer · 1/2 Start · P Pause · F Fullscreen"
     },
@@ -90,7 +103,7 @@ window.ARCADE_CONFIG = {
       path: "./games/asteroids/index.html",
       hiScoreKey: "asteroids_1979_hi_score_v1",
       scoreWrap: 1000000,
-      badge: "CABINET #06",
+      badge: "CABINET #07",
       description: "Hardware-faithful 1979 DVG monochrome vector CRT replica with phosphor bloom, exact 4 asteroid shapes, Newtonian thrust & drag, hyperspace, Large & Small saucers, 3-initial high-score table, accelerating heartbeat synth, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD Rotate & Thrust · Space Fire · H / Shift Hyper"
     }

@@ -1,0 +1,3409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Asteroids (1979 Arcade Replica)</title>
+  <meta name="description" content="Hardware-faithful 1979 Atari Asteroids arcade replica featuring 1024x768 DVG monochrome vector CRT with phosphor bloom, authentic 4 asteroid vector shapes, Newtonian thrust &amp; drag, hyperspace, Large &amp; Small saucers, 3-initial high-score table, discrete analog Web Audio synth, and 4-tier difficulty selector." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23040507'/%3E%3Cpolygon points='8,2 13,13 8,10.5 3,13' fill='none' stroke='%23eef6ff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #0b0d10;
+      color: #e6ebe8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px 18px;
+      gap: 10px;
+    }
+
+    .cabinet-shell {
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(180deg, #1b1e24 0%, #12151a 100%);
+      border: 1px solid #2b303a;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .marquee-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid #252932;
+      margin-bottom: 10px;
+    }
+
+    .marquee-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-arcade-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #dbe2df;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .back-arcade-link:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .marquee-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: #eef6ff;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(170, 218, 255, 0.45);
+    }
+
+    .marquee-meta {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #8f99a6;
+      white-space: nowrap;
+    }
+
+    .crt-bezel {
+      position: relative;
+      background: #050608;
+      border-radius: 10px;
+      padding: 10px;
+      border: 2px solid #22262e;
+      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.96);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .crt-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 736px;
+      aspect-ratio: 4 / 3;
+      max-height: min(72vh, 552px);
+      margin: 0 auto;
+      background: #000000;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #14171c, inset 0 0 32px rgba(160, 210, 255, 0.04);
+      touch-action: none;
+    }
+
+    #screen {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+    }
+
+    /* Authentic X-Y vector CRT glass reflection & soft vignette (no raster scanlines) */
+    .crt-glass {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 48%, transparent 62%, rgba(0, 0, 0, 0.42) 100%),
+        linear-gradient(135deg, rgba(210, 232, 255, 0.03) 0%, transparent 38%, transparent 100%);
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .crt-glass.is-off {
+      opacity: 0;
+    }
+
+    .control-deck {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arcade-btn {
+      appearance: none;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #e6ebe8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+
+    .arcade-btn:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(1px);
+    }
+
+    .arcade-btn.is-coin {
+      background: #2b2214;
+      border-color: #6b4f21;
+      color: #ffd37a;
+    }
+
+    .arcade-btn.is-coin:hover {
+      background: #3a2d18;
+    }
+
+    .arcade-btn.is-start {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-start:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-active {
+      background: #2f3847;
+      border-color: #6f7c91;
+      color: #ffffff;
+    }
+
+    .arcade-btn.is-diff-easy {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-diff-easy:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-diff-hard {
+      background: #2e1d14;
+      border-color: #704024;
+      color: #ffab70;
+    }
+
+    .arcade-btn.is-diff-hard:hover {
+      background: #3d261a;
+    }
+
+    .arcade-btn.is-diff-very-hard {
+      background: #33131b;
+      border-color: #82293e;
+      color: #ff7e9c;
+    }
+
+    .arcade-btn.is-diff-very-hard:hover {
+      background: #451924;
+    }
+
+    .arcade-btn.is-danger {
+      background: #2e1518;
+      border-color: #6b2b32;
+      color: #ff99a2;
+    }
+
+    .arcade-btn.is-danger:hover {
+      background: #3d1c20;
+    }
+
+    .dip-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: #14171d;
+      border: 1px solid #2c313b;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .dip-panel.is-open {
+      display: flex;
+    }
+
+    .dip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #242933;
+      padding-bottom: 6px;
+      color: #cdd5de;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .dip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dip-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dip-row.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .dip-label {
+      color: #9aa3b0;
+      font-size: 12px;
+    }
+
+    .dip-select {
+      appearance: none;
+      background: #1d2129;
+      color: #e6ebe8;
+      border: 1px solid #353b47;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #242933;
+    }
+
+    /* Authentic Atari 5-button cabinet deck for touch devices */
+    .touch-deck {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      touch-action: none;
+    }
+
+    .touch-rotate-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .touch-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .touch-action-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .touch-btn {
+      appearance: none;
+      background: #1e222a;
+      border: 1px solid #39414f;
+      color: #eef3f0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 9px;
+      min-width: 60px;
+      min-height: 48px;
+      padding: 8px 10px;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: 0.06em;
+    }
+
+    .touch-btn:active,
+    .touch-btn.is-pressed {
+      background: #2f3847;
+      border-color: #9ecbff;
+      color: #ffffff;
+      transform: translateY(1px);
+    }
+
+    .touch-rotate {
+      min-width: 64px;
+      min-height: 58px;
+      font-size: 18px;
+    }
+
+    .touch-fire {
+      min-width: 138px;
+      min-height: 48px;
+      background: #163020;
+      border-color: #2f7348;
+      color: #7effa6;
+      letter-spacing: 0.12em;
+    }
+
+    .touch-fire:active,
+    .touch-fire.is-pressed {
+      background: #204930;
+    }
+
+    .touch-thrust {
+      min-width: 72px;
+      background: #192638;
+      border-color: #365a85;
+      color: #9ed0ff;
+    }
+
+    .touch-hyper {
+      min-width: 66px;
+      background: #251a36;
+      border-color: #5b408a;
+      color: #cbb8ff;
+    }
+
+    .key-legend {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #22262e;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: #8c96a4;
+    }
+
+    .key-cap {
+      display: inline-block;
+      padding: 1px 5px;
+      background: #1c2028;
+      border: 1px solid #323844;
+      border-radius: 4px;
+      color: #d6dde5;
+      font-size: 12px;
+    }
+
+    .fs-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+      appearance: none;
+      border: 1px solid #3c4352;
+      background: rgba(16, 19, 24, 0.85);
+      color: #d6dde5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .fs-exit-btn:hover {
+      opacity: 1;
+      background: rgba(32, 37, 46, 0.96);
+    }
+
+    body.is-theater {
+      overflow: hidden;
+      padding: 0;
+      background: #000000;
+    }
+
+    #cabinet:fullscreen,
+    #cabinet:-webkit-full-screen,
+    body.is-theater #cabinet {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #cabinet:fullscreen .marquee-bar,
+    #cabinet:-webkit-full-screen .marquee-bar,
+    body.is-theater #cabinet .marquee-bar,
+    #cabinet:fullscreen .control-deck,
+    #cabinet:-webkit-full-screen .control-deck,
+    body.is-theater #cabinet .control-deck,
+    #cabinet:fullscreen .dip-panel,
+    #cabinet:-webkit-full-screen .dip-panel,
+    body.is-theater #cabinet .dip-panel,
+    #cabinet:fullscreen .key-legend,
+    #cabinet:-webkit-full-screen .key-legend,
+    body.is-theater #cabinet .key-legend {
+      display: none;
+    }
+
+    #cabinet:fullscreen .fs-exit-btn,
+    #cabinet:-webkit-full-screen .fs-exit-btn,
+    body.is-theater #cabinet .fs-exit-btn {
+      display: inline-flex;
+    }
+
+    #cabinet:fullscreen .crt-bezel,
+    #cabinet:-webkit-full-screen .crt-bezel,
+    body.is-theater #cabinet .crt-bezel {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+    }
+
+    #cabinet:fullscreen .crt-viewport,
+    #cabinet:-webkit-full-screen .crt-viewport,
+    body.is-theater #cabinet .crt-viewport {
+      width: min(calc(100vw - 16px), calc((100dvh - 16px) * 4 / 3));
+      height: min(calc(100dvh - 16px), calc((100vw - 16px) * 3 / 4));
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+      .touch-deck {
+        display: flex;
+      }
+      .key-legend {
+        display: none;
+      }
+      #cabinet:fullscreen .touch-deck,
+      #cabinet:-webkit-full-screen .touch-deck,
+      body.is-theater #cabinet .touch-deck {
+        display: flex;
+        width: 100%;
+        max-width: 560px;
+        padding: 8px 12px 12px;
+        margin-top: 0;
+      }
+      #cabinet:fullscreen .crt-viewport,
+      #cabinet:-webkit-full-screen .crt-viewport,
+      body.is-theater #cabinet .crt-viewport {
+        width: min(calc(100vw - 16px), calc((100dvh - 128px) * 4 / 3));
+        height: min(calc(100dvh - 128px), calc((100vw - 16px) * 3 / 4));
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 6px;
+      }
+      .cabinet-shell {
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .crt-bezel {
+        padding: 6px;
+      }
+      .dip-grid {
+        grid-template-columns: 1fr;
+      }
+      .arcade-btn {
+        padding: 6px 8px;
+      }
+      .marquee-title {
+        font-size: 13px;
+        letter-spacing: 0.12em;
+      }
+      .marquee-meta {
+        font-size: 10px;
+      }
+      .back-arcade-link {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="cabinet" class="cabinet-shell" aria-label="Asteroids Arcade Cabinet">
+    <header class="marquee-bar">
+      <div class="marquee-left">
+        <a id="btn-back-arcade" href="../../index.html" class="back-arcade-link">&larr; ARCADE</a>
+        <h1 class="marquee-title">Asteroids</h1>
+      </div>
+      <span class="marquee-meta">ATARI 1979 &middot; DVG VECTOR</span>
+    </header>
+
+    <section class="crt-bezel" aria-label="Vector CRT Arcade Screen">
+      <div id="crt-viewport" class="crt-viewport">
+        <canvas id="screen" width="1024" height="768" aria-label="Asteroids vector game screen"></canvas>
+        <div id="crt-glass" class="crt-glass" aria-hidden="true"></div>
+      </div>
+      <button id="btn-fs-exit" type="button" class="fs-exit-btn" aria-label="Exit Fullscreen">EXIT [ESC]</button>
+    </section>
+
+    <nav class="control-deck" aria-label="Cabinet Controls">
+      <div class="btn-group">
+        <button id="btn-coin" type="button" class="arcade-btn is-coin">COIN</button>
+        <button id="btn-1p" type="button" class="arcade-btn is-start">1P START</button>
+        <button id="btn-2p" type="button" class="arcade-btn is-start">2P START</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-difficulty" type="button" class="arcade-btn" title="Cycle Difficulty (Easy / Normal / Hard / Very Hard)">DIFF: NORMAL</button>
+        <button id="btn-pause" type="button" class="arcade-btn">PAUSE</button>
+        <button id="btn-mute" type="button" class="arcade-btn">SOUND: ON</button>
+        <button id="btn-dip" type="button" class="arcade-btn" aria-expanded="false" aria-controls="dip-panel">DIP</button>
+        <button id="btn-fullscreen" type="button" class="arcade-btn" aria-pressed="false" title="Toggle Fullscreen (F)">FULL</button>
+      </div>
+    </nav>
+
+    <section id="dip-panel" class="dip-panel" aria-label="DIP Switch Settings">
+      <div class="dip-header">
+        <span>CABINET DIP SWITCHES (ATARI PCB)</span>
+        <button id="btn-dip-close" type="button" class="arcade-btn">CLOSE</button>
+      </div>
+      <div class="dip-grid">
+        <div class="dip-row is-full">
+          <label for="dip-difficulty" class="dip-label">Difficulty (Rock Speed, Wave Density, Saucers &amp; Hyperspace)</label>
+          <select id="dip-difficulty" class="dip-select">
+            <option value="easy">Easy (Casual — Slower Rocks, Safer Hyperspace, 5 Shots)</option>
+            <option value="normal" selected>Normal (1979 Arcade — Exact Atari ROM Spec)</option>
+            <option value="hard">Hard (Arcade Pro — Faster Rocks, Sharper Small Saucers)</option>
+            <option value="very_hard">Very Hard (Master — Dense Waves, Relentless Aimed Saucers)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-lives" class="dip-label">Starting Ships</label>
+          <select id="dip-lives" class="dip-select">
+            <option value="3" selected>3 Ships (1979 Arcade)</option>
+            <option value="4">4 Ships (Factory DIP)</option>
+            <option value="5">5 Ships</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-bonus" class="dip-label">Bonus Ship Every</label>
+          <select id="dip-bonus" class="dip-select">
+            <option value="10000" selected>10,000 Points (Arcade)</option>
+            <option value="20000">20,000 Points</option>
+            <option value="0">None</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-fire-mode" class="dip-label">Fire Trigger Mode</label>
+          <select id="dip-fire-mode" class="dip-select">
+            <option value="repeat" selected>Tap + Hold Repeat (4-Shot Cap)</option>
+            <option value="manual">Manual Tap Only (1979 Button)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-phosphor" class="dip-label">Vector CRT Phosphor</label>
+          <select id="dip-phosphor" class="dip-select">
+            <option value="bloom" selected>Bloom + Persistence (Quadrascan)</option>
+            <option value="crisp">Crisp Vector (No Persistence)</option>
+          </select>
+        </div>
+      </div>
+      <div class="dip-actions">
+        <button id="btn-reset-cabinet" type="button" class="arcade-btn is-danger">RESET CABINET</button>
+        <button id="btn-reset-hi" type="button" class="arcade-btn">RESET HI-SCORES</button>
+      </div>
+    </section>
+
+    <div class="touch-deck" aria-label="Touch Controls">
+      <div class="touch-rotate-group">
+        <button id="touch-left" type="button" class="touch-btn touch-rotate" aria-label="Rotate Left">&#9664;</button>
+        <button id="touch-right" type="button" class="touch-btn touch-rotate" aria-label="Rotate Right">&#9654;</button>
+      </div>
+      <div class="touch-actions">
+        <div class="touch-action-row">
+          <button id="touch-thrust" type="button" class="touch-btn touch-thrust" aria-label="Thrust">THRUST</button>
+          <button id="touch-hyper" type="button" class="touch-btn touch-hyper" aria-label="Hyperspace">HYPER</button>
+        </div>
+        <button id="touch-fire" type="button" class="touch-btn touch-fire" aria-label="Fire">FIRE</button>
+      </div>
+    </div>
+
+    <footer class="key-legend" aria-label="Keyboard Controls">
+      <span><span class="key-cap">&larr;</span><span class="key-cap">&rarr;</span> / <span class="key-cap">A</span><span class="key-cap">D</span> Rotate &middot; <span class="key-cap">&uarr;</span>/<span class="key-cap">W</span> Thrust</span>
+      <span><span class="key-cap">Space</span>/<span class="key-cap">Z</span> Fire &middot; <span class="key-cap">&darr;</span>/<span class="key-cap">S</span>/<span class="key-cap">H</span>/<span class="key-cap">Shift</span> Hyperspace</span>
+      <span><span class="key-cap">5</span> Coin &middot; <span class="key-cap">1</span>/<span class="key-cap">2</span> Start &middot; <span class="key-cap">P</span> Pause &middot; <span class="key-cap">M</span> Mute &middot; <span class="key-cap">F</span> Full</span>
+    </footer>
+  </main>
+
+  <script src="../../arcade-config.js"></script>
+  <script src="../../gate.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. 1979 ATARI ASTEROIDS DVG HARDWARE CONSTANTS & DIFFICULTY PRESETS
+    // =========================================================================
+    // Original Atari DVG (Digital Vector Generator) visible space: 1024 x 768 (4:3)
+    const SCREEN_W = 1024;
+    const SCREEN_H = 768;
+
+    const STORAGE_KEY = "asteroids_1979_hi_score_v1";
+    const HIGH_TABLE_STORAGE_KEY = "asteroids_1979_high_table_v1";
+    const DIFFICULTY_STORAGE_KEY = "asteroids_1979_difficulty_v1";
+    const DIFFICULTY_ORDER = ["easy", "normal", "hard", "very_hard"];
+
+    const SCORE_TABLE = {
+      LARGE_ROCK: 20,
+      MEDIUM_ROCK: 50,
+      SMALL_ROCK: 100,
+      LARGE_SAUCER: 200,
+      SMALL_SAUCER: 1000
+    };
+
+    // Authentic 1979 Atari ship physics (60 Hz tick)
+    const SHIP_ROTATE_SPEED = (Math.PI * 2) / 86; // ~251 deg/s (authentic 6502 rotation rate)
+    const SHIP_THRUST_ACCEL = 0.145;              // px / frame^2
+    const SHIP_DRAG = 0.992;                      // Atari ROM subtracts ~vel/128 each tick
+    const SHIP_MAX_SPEED = 8.4;                   // px / frame cap
+    const SHIP_RADIUS = 13;                       // Collision radius in DVG units
+    const RESPAWN_SAFE_RADIUS = 132;              // Clear zone around center (512, 384)
+
+    const PLAYER_SHOT_SPEED = 11.4;               // Bullet speed in DVG units/frame
+    const PLAYER_SHOT_LIFE = 58;                  // ~660 DVG units travel (~0.65 screen width)
+    const SAUCER_SHOT_LIFE = 56;
+    const HYPERSPACE_HIDE_FRAMES = 22;
+    const SHIP_DEATH_FRAMES = 108;
+    const WAVE_PAUSE_FRAMES = 105;
+
+    // 4-tier difficulty selector presets
+    const DIFFICULTY_PRESETS = {
+      easy: {
+        id: "easy",
+        label: "EASY",
+        shortLabel: "EASY",
+        rockSpeedScale: 0.78,
+        waveRocks: [3, 4, 6, 8, 9],
+        maxPlayerShots: 5,
+        saucerIntervalBase: 1120,
+        saucerIntervalMin: 560,
+        saucerSpeedScale: 0.82,
+        saucerFireCooldown: 58,
+        saucerShotSpeed: 6.4,
+        smallSaucerOnlyScore: 60000,
+        smallSaucerMinScore: 10000,
+        smallSaucerSpreadBase: 0.28,
+        smallSaucerSpreadMin: 0.10,
+        maxSaucerShots: 1,
+        hyperspaceFailBase: 0.04,
+        hyperspaceFailPerRock: 0.004,
+        hitboxScale: 0.90,
+        heartbeatMinFrames: 16
+      },
+      normal: {
+        id: "normal",
+        label: "NORMAL",
+        shortLabel: "NORMAL",
+        // Exact 1979 Atari Asteroids ROM specification:
+        // Waves: 4 -> 6 -> 8 -> 10 -> 11 large rocks; 4 max bullets;
+        // Small-saucer-only above 40,000 pts; ~15% hyperspace malfunction risk.
+        rockSpeedScale: 1.0,
+        waveRocks: [4, 6, 8, 10, 11],
+        maxPlayerShots: 4,
+        saucerIntervalBase: 860,
+        saucerIntervalMin: 360,
+        saucerSpeedScale: 1.0,
+        saucerFireCooldown: 44,
+        saucerShotSpeed: 7.8,
+        smallSaucerOnlyScore: 40000,
+        smallSaucerMinScore: 2000,
+        smallSaucerSpreadBase: 0.20,
+        smallSaucerSpreadMin: 0.035,
+        maxSaucerShots: 2,
+        hyperspaceFailBase: 0.11,
+        hyperspaceFailPerRock: 0.009,
+        hitboxScale: 1.0,
+        heartbeatMinFrames: 11
+      },
+      hard: {
+        id: "hard",
+        label: "HARD",
+        shortLabel: "HARD",
+        rockSpeedScale: 1.18,
+        waveRocks: [5, 7, 9, 11, 12],
+        maxPlayerShots: 4,
+        saucerIntervalBase: 660,
+        saucerIntervalMin: 270,
+        saucerSpeedScale: 1.15,
+        saucerFireCooldown: 34,
+        saucerShotSpeed: 9.0,
+        smallSaucerOnlyScore: 20000,
+        smallSaucerMinScore: 0,
+        smallSaucerSpreadBase: 0.12,
+        smallSaucerSpreadMin: 0.02,
+        maxSaucerShots: 2,
+        hyperspaceFailBase: 0.18,
+        hyperspaceFailPerRock: 0.012,
+        hitboxScale: 1.04,
+        heartbeatMinFrames: 9
+      },
+      very_hard: {
+        id: "very_hard",
+        label: "VERY HARD",
+        shortLabel: "V.HARD",
+        rockSpeedScale: 1.34,
+        waveRocks: [6, 8, 10, 12, 14],
+        maxPlayerShots: 4,
+        saucerIntervalBase: 510,
+        saucerIntervalMin: 200,
+        saucerSpeedScale: 1.28,
+        saucerFireCooldown: 27,
+        saucerShotSpeed: 10.2,
+        smallSaucerOnlyScore: 10000,
+        smallSaucerMinScore: 0,
+        smallSaucerSpreadBase: 0.075,
+        smallSaucerSpreadMin: 0.01,
+        maxSaucerShots: 2,
+        hyperspaceFailBase: 0.25,
+        hyperspaceFailPerRock: 0.014,
+        hitboxScale: 1.06,
+        heartbeatMinFrames: 8
+      }
+    };
+
+    // Authentic 1979 Atari Asteroids 4 Asteroid Vector Shapes (normalized to ~[-1, +1] radius)
+    // Drawn directly from the 1979 Atari DVG ROM shape definitions
+    const ASTEROID_SHAPES = [
+      // Shape 0: Classic notched-top asymmetric boulder
+      [
+        [ 0.00, -0.50], [ 0.50, -1.00], [ 1.00, -0.50], [ 0.75,  0.00],
+        [ 1.00,  0.50], [ 0.25,  1.00], [-0.50,  1.00], [-1.00,  0.50],
+        [-1.00, -0.50], [-0.50, -1.00]
+      ],
+      // Shape 1: Jagged pinched boulder
+      [
+        [ 0.50, -1.00], [ 1.00, -0.50], [ 0.50, -0.25], [ 1.00,  0.25],
+        [ 0.50,  1.00], [-0.25,  0.75], [-0.50,  1.00], [-1.00,  0.25],
+        [-0.75, -0.25], [-1.00, -0.50], [-0.50, -1.00], [ 0.00, -0.75]
+      ],
+      // Shape 2: Deep V-cleft rock (iconic "Pac-notch" asteroid)
+      [
+        [-0.50, -1.00], [ 0.50, -1.00], [ 1.00, -0.25], [ 1.00,  0.25],
+        [ 0.25,  1.00], [-0.25,  1.00], [-0.25,  0.25], [-0.75,  1.00],
+        [-1.00,  0.25], [-0.50,  0.00], [-1.00, -0.25]
+      ],
+      // Shape 3: Angular craggy shard rock
+      [
+        [-0.25, -1.00], [ 0.50, -1.00], [ 1.00, -0.50], [ 0.25, -0.25],
+        [ 1.00,  0.25], [ 0.50,  1.00], [ 0.00,  0.75], [-0.50,  1.00],
+        [-1.00,  0.50], [-0.75,  0.00], [-1.00, -0.50]
+      ]
+    ];
+
+    // Asteroid size classes (radius in 1024x768 DVG units, base speed range, score)
+    const ASTEROID_TIERS = {
+      2: { name: "LARGE",  radius: 44, minSpeed: 1.05, maxSpeed: 2.05, score: SCORE_TABLE.LARGE_ROCK },
+      1: { name: "MEDIUM", radius: 22, minSpeed: 1.65, maxSpeed: 3.15, score: SCORE_TABLE.MEDIUM_ROCK },
+      0: { name: "SMALL",  radius: 11, minSpeed: 2.35, maxSpeed: 4.35, score: SCORE_TABLE.SMALL_ROCK }
+    };
+
+    // Ship vector vertices (facing angle 0 = right / +X)
+    // Classic Atari sharp dart with indented tail crossbar
+    const SHIP_VERTICES = [
+      [ 18,  0],  // Nose
+      [-13, -11], // Left wing tip
+      [ -8,  -6], // Left inner notch
+      [ -8,   6], // Right inner notch
+      [-13,  11]  // Right wing tip
+    ];
+
+    // Saucer vector geometry (unit scale; Large = 1.0, Small = 0.54)
+    const SAUCER_RADIUS_LARGE = 24;
+    const SAUCER_RADIUS_SMALL = 13;
+
+    // Authentic 1979 Atari cold-boot RAM starts with an empty Top-10 table
+    const DEFAULT_HIGH_SCORES = [];
+
+    // =========================================================================
+    // 2. AUTHENTIC ATARI DVG VECTOR STROKE FONT (0-9, A-Z, ©, punctuation)
+    // =========================================================================
+    // Each glyph is defined in a 4x6 unit cell (x: 0..4, y: 0..6, y grows down)
+    // as an array of polylines: [[[x0,y0],[x1,y1],...], ...]
+    const DVG_FONT = {
+      "0": [[[0,0],[4,0],[4,6],[0,6],[0,0]], [[0,6],[4,0]]],
+      "1": [[[2,0],[2,6]]],
+      "2": [[[0,0],[4,0],[4,3],[0,3],[0,6],[4,6]]],
+      "3": [[[0,0],[4,0],[4,6],[0,6]], [[1,3],[4,3]]],
+      "4": [[[0,0],[0,3],[4,3]], [[4,0],[4,6]]],
+      "5": [[[4,0],[0,0],[0,3],[4,3],[4,6],[0,6]]],
+      "6": [[[4,0],[0,0],[0,6],[4,6],[4,3],[0,3]]],
+      "7": [[[0,0],[4,0],[4,6]]],
+      "8": [[[0,0],[4,0],[4,6],[0,6],[0,0]], [[0,3],[4,3]]],
+      "9": [[[4,6],[4,0],[0,0],[0,3],[4,3]]],
+
+      "A": [[[0,6],[0,2],[2,0],[4,2],[4,6]], [[0,4],[4,4]]],
+      "B": [[[0,6],[0,0],[3,0],[4,1],[4,2],[3,3],[0,3]], [[3,3],[4,4],[4,5],[3,6],[0,6]]],
+      "C": [[[4,0],[0,0],[0,6],[4,6]]],
+      "D": [[[0,0],[0,6],[2.5,6],[4,4.5],[4,1.5],[2.5,0],[0,0]]],
+      "E": [[[4,0],[0,0],[0,6],[4,6]], [[0,3],[3,3]]],
+      "F": [[[4,0],[0,0],[0,6]], [[0,3],[3,3]]],
+      "G": [[[4,1],[3,0],[1,0],[0,1],[0,5],[1,6],[3,6],[4,5],[4,3],[2,3]]],
+      "H": [[[0,0],[0,6]], [[4,0],[4,6]], [[0,3],[4,3]]],
+      "I": [[[0.5,0],[3.5,0]], [[2,0],[2,6]], [[0.5,6],[3.5,6]]],
+      "J": [[[4,0],[4,5],[3,6],[1,6],[0,5],[0,4]]],
+      "K": [[[0,0],[0,6]], [[4,0],[0,3],[4,6]]],
+      "L": [[[0,0],[0,6],[4,6]]],
+      "M": [[[0,6],[0,0],[2,3],[4,0],[4,6]]],
+      "N": [[[0,6],[0,0],[4,6],[4,0]]],
+      "O": [[[0,0],[4,0],[4,6],[0,6],[0,0]]],
+      "P": [[[0,6],[0,0],[4,0],[4,3],[0,3]]],
+      "Q": [[[0,0],[4,0],[4,5],[3,6],[0,6],[0,0]], [[2.5,4],[4,6]]],
+      "R": [[[0,6],[0,0],[4,0],[4,3],[0,3]], [[2,3],[4,6]]],
+      "S": [[[4,0],[0,0],[0,3],[4,3],[4,6],[0,6]]],
+      "T": [[[0,0],[4,0]], [[2,0],[2,6]]],
+      "U": [[[0,0],[0,5],[1,6],[3,6],[4,5],[4,0]]],
+      "V": [[[0,0],[2,6],[4,0]]],
+      "W": [[[0,0],[0,6],[2,3.5],[4,6],[4,0]]],
+      "X": [[[0,0],[4,6]], [[4,0],[0,6]]],
+      "Y": [[[0,0],[2,3],[4,0]], [[2,3],[2,6]]],
+      "Z": [[[0,0],[4,0],[0,6],[4,6]]],
+
+      "-": [[[0.5,3],[3.5,3]]],
+      ":": [[[2,1.5],[2,2.1]], [[2,4.2],[2,4.8]]],
+      ".": [[[1.8,5.6],[2.2,5.6]]],
+      ",": [[[2.2,5.2],[1.4,6.4]]],
+      "/": [[[0,6],[4,0]]],
+      "!": [[[2,0],[2,4]], [[2,5.5],[2,6]]],
+      "_": [[[0,6.4],[4,6.4]]],
+      "(": [[[3,0],[1.5,1.5],[1.5,4.5],[3,6]]],
+      ")": [[[1,0],[2.5,1.5],[2.5,4.5],[1,6]]],
+      "@": [ // Copyright © symbol in Atari vector style
+        [[1,0],[3,0],[4,1],[4,5],[3,6],[1,6],[0,5],[0,1],[1,0]],
+        [[2.9,2],[1.6,2],[1.2,2.5],[1.2,3.5],[1.6,4],[2.9,4]]
+      ],
+      " ": []
+    };
+
+    // =========================================================================
+    // 3. 1979 ATARI DISCRETE ANALOG AUDIO SYNTHESIZER (WEB AUDIO API)
+    // =========================================================================
+    class AsteroidsAudio {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.noiseBuffer = null;
+        this.muted = false;
+
+        // Continuous thrust node state
+        this.thrustGain = null;
+        this.thrustSource = null;
+        this.thrustActive = false;
+
+        // Continuous saucer siren state
+        this.saucerOsc = null;
+        this.saucerLfo = null;
+        this.saucerLfoGain = null;
+        this.saucerGain = null;
+        this.saucerMode = null; // null | "large" | "small"
+      }
+
+      ensure() {
+        if (this.ctx) {
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return true;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        try {
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0 : 0.34;
+          this.masterGain.connect(this.ctx.destination);
+
+          // Pre-build 2-second LFSR-flavored noise buffer for explosions & thrust
+          const sr = this.ctx.sampleRate;
+          const len = sr * 2;
+          const buf = this.ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          // 15-bit LFSR mimicking Atari's discrete shift-register noise generator
+          let lfsr = 0x5A3F;
+          for (let i = 0; i < len; i++) {
+            const bit = ((lfsr >> 0) ^ (lfsr >> 1)) & 1;
+            lfsr = (lfsr >> 1) | (bit << 14);
+            data[i] = (lfsr & 1) ? 0.85 : -0.85;
+          }
+          this.noiseBuffer = buf;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      setMuted(flag) {
+        this.muted = Boolean(flag);
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.34, this.ctx.currentTime, 0.015);
+        }
+        if (this.muted) {
+          this.stopContinuous();
+        }
+      }
+
+      stopContinuous() {
+        this.setThrust(false);
+        this.setSaucerSiren(null);
+      }
+
+      // Authentic Atari alternating low-frequency heartbeat thump
+      playThump(isHigh) {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = "triangle";
+        const baseFreq = isHigh ? 96 : 80;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + 0.085);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(240, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.42, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        osc.stop(now + 0.105);
+      }
+
+      // Iconic Atari Asteroids player laser "pew"
+      playFire() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(1420, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.115);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        osc.stop(now + 0.125);
+      }
+
+      // Distinct higher-pitched saucer laser shot
+      playSaucerFire() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "square";
+        osc.frequency.setValueAtTime(1880, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        osc.stop(now + 0.10);
+      }
+
+      // Atari LFSR-clocked explosion (tier: 2=Large, 1=Medium, 0=Small, 3=Ship)
+      playExplosion(tier) {
+        if (this.muted || !this.ensure() || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        // Authentic clocked-LFSR playback rates produce distinct crunch pitches!
+        const specs = {
+          3: { rate: 0.18, cutoff: 260, dur: 0.92, vol: 0.46 }, // Ship explosion
+          2: { rate: 0.24, cutoff: 320, dur: 0.56, vol: 0.36 }, // Large asteroid / Large saucer
+          1: { rate: 0.42, cutoff: 580, dur: 0.36, vol: 0.30 }, // Medium asteroid
+          0: { rate: 0.78, cutoff: 1050, dur: 0.20, vol: 0.26 } // Small asteroid / Small saucer
+        };
+        const sp = specs[tier] || specs[1];
+
+        src.playbackRate.setValueAtTime(sp.rate, now);
+        src.playbackRate.exponentialRampToValueAtTime(sp.rate * 0.65, now + sp.dur);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(sp.cutoff, now);
+        filter.Q.value = 1.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(sp.vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + sp.dur);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        src.start(now, Math.random() * 0.7, sp.dur + 0.04);
+      }
+
+      // Continuous low-rumble rocket engine roar while thrusting
+      setThrust(active) {
+        if (this.muted) active = false;
+        if (active === this.thrustActive) return;
+        this.thrustActive = active;
+
+        if (!active) {
+          if (this.thrustGain && this.ctx) {
+            const now = this.ctx.currentTime;
+            this.thrustGain.gain.cancelScheduledValues(now);
+            this.thrustGain.gain.setTargetAtTime(0.0001, now, 0.025);
+          }
+          if (this.thrustSource) {
+            const oldSrc = this.thrustSource;
+            this.thrustSource = null;
+            setTimeout(() => {
+              try { oldSrc.stop(); } catch {}
+            }, 90);
+          }
+          return;
+        }
+
+        if (!this.ensure() || !this.noiseBuffer) {
+          this.thrustActive = false;
+          return;
+        }
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+        src.playbackRate.value = 0.22;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 165;
+        filter.Q.value = 0.9;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.04);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        src.start(now);
+
+        this.thrustSource = src;
+        this.thrustGain = gain;
+      }
+
+      // Iconic Atari warbling UFO siren (mode: null | "large" | "small")
+      setSaucerSiren(mode) {
+        if (this.muted) mode = null;
+        if (mode === this.saucerMode) return;
+        this.saucerMode = mode;
+
+        if (this.saucerOsc) {
+          try { this.saucerOsc.stop(); } catch {}
+          this.saucerOsc = null;
+        }
+        if (this.saucerLfo) {
+          try { this.saucerLfo.stop(); } catch {}
+          this.saucerLfo = null;
+        }
+        this.saucerLfoGain = null;
+        this.saucerGain = null;
+
+        if (!mode) return;
+        if (!this.ensure()) {
+          this.saucerMode = null;
+          return;
+        }
+
+        const now = this.ctx.currentTime;
+        const isSmall = mode === "small";
+
+        const osc = this.ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isSmall ? 900 : 440, now);
+
+        const lfo = this.ctx.createOscillator();
+        lfo.type = "sine";
+        lfo.frequency.setValueAtTime(isSmall ? 9.4 : 5.4, now);
+
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.setValueAtTime(isSmall ? 140 : 75, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(isSmall ? 0.16 : 0.18, now + 0.05);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        lfo.start(now);
+
+        this.saucerOsc = osc;
+        this.saucerLfo = lfo;
+        this.saucerLfoGain = lfoGain;
+        this.saucerGain = gain;
+      }
+
+      // Authentic Atari rapid pulsing high-pitch extra-life chime
+      playExtraLife() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        for (let i = 0; i < 6; i++) {
+          const t = now + i * 0.095;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(1280, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.072);
+        }
+      }
+
+      // Hyperspace warp vanish/re-entry sound
+      playHyperspace() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(1480, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.24);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      }
+
+      playCoin() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(988, now);
+        osc.frequency.setValueAtTime(1319, now + 0.06);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+
+      playInitialBeep() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+    }
+
+    // =========================================================================
+    // 4. UTILITY HELPERS (TOROIDAL WRAP & DETERMINISTIC / MATH HELPERS)
+    // =========================================================================
+    function wrapX(x) {
+      if (x < 0) return x + SCREEN_W;
+      if (x >= SCREEN_W) return x - SCREEN_W;
+      return x;
+    }
+
+    function wrapY(y) {
+      if (y < 0) return y + SCREEN_H;
+      if (y >= SCREEN_H) return y - SCREEN_H;
+      return y;
+    }
+
+    // Shortest toroidal distance squared between two points on 1024x768 wraparound space
+    function wrappedDistSq(x1, y1, x2, y2) {
+      let dx = Math.abs(x1 - x2);
+      let dy = Math.abs(y1 - y2);
+      if (dx > SCREEN_W * 0.5) dx = SCREEN_W - dx;
+      if (dy > SCREEN_H * 0.5) dy = SCREEN_H - dy;
+      return dx * dx + dy * dy;
+    }
+
+    // Shortest signed toroidal delta from (x1, y1) to (x2, y2)
+    function wrappedDelta(x1, y1, x2, y2) {
+      let dx = x2 - x1;
+      let dy = y2 - y1;
+      if (dx > SCREEN_W * 0.5) dx -= SCREEN_W;
+      else if (dx < -SCREEN_W * 0.5) dx += SCREEN_W;
+      if (dy > SCREEN_H * 0.5) dy -= SCREEN_H;
+      else if (dy < -SCREEN_H * 0.5) dy += SCREEN_H;
+      return { dx, dy };
+    }
+
+    // =========================================================================
+    // 5. CORE 1979 ATARI ASTEROIDS GAME ENGINE
+    // =========================================================================
+    class AsteroidsEngine {
+      constructor(canvas, audio) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.audio = audio;
+
+        // DIP switch settings
+        this.dipLives = 3;
+        this.dipBonus = 10000;
+        this.dipFireMode = "repeat"; // "repeat" | "manual"
+        this.phosphorMode = "bloom"; // "bloom" | "crisp"
+
+        // Difficulty
+        this.difficulty = this.loadDifficulty();
+
+        // Credits & players
+        this.credits = 0;
+        this.numPlayers = 1;
+        this.activePlayerIdx = 0;
+        this.players = [this.createPlayerSlot(0), this.createPlayerSlot(1)];
+
+        // High score table & top score
+        this.highScores = this.loadHighScores();
+        this.hiScore = this.computeTopScore();
+
+        // Game state machine:
+        // "ATTRACT" | "PLAYER_BANNER" | "PLAYING" | "GAME_OVER" | "HIGH_SCORE_ENTRY"
+        this.mode = "ATTRACT";
+        this.paused = false;
+        this.tick = 0;
+        this.modeTimer = 0;
+        this.attractPage = 0; // 0: playfield + PUSH START, 1: HIGH SCORES table
+        this.attractTimer = 0;
+
+        // World entities (for currently active player or attract mode)
+        this.ship = this.createShip();
+        this.asteroids = [];
+        this.bullets = [];
+        this.saucer = null;
+        this.saucerBullets = [];
+        this.particles = [];
+        this.shipDebris = [];
+
+        // Timers
+        this.wavePauseTimer = 0;
+        this.saucerSpawnTimer = 0;
+        this.heartbeatTimer = 0;
+        this.heartbeatDelay = 58;
+        this.heartbeatHigh = true;
+        this.waveElapsedFrames = 0;
+
+        // High-score 3-initial entry state
+        this.entryPlayerIdx = 0;
+        this.entryScore = 0;
+        this.entryChars = [0, 0, 0]; // indices into INITIAL_ALPHABET
+        this.entryCursor = 0;
+        this.entryRepeatTimer = 0;
+        this.entryQueue = []; // supports both P1 & P2 qualifying in 2P mode
+
+        // Input state
+        this.inputs = {
+          left: false,
+          right: false,
+          thrust: false,
+          fire: false,
+          hyper: false
+        };
+        this.fireLatch = false;
+        this.fireHoldTimer = 0;
+        this.hyperLatch = false;
+
+        // First-frame clear flag for phosphor persistence buffer
+        this.needsHardClear = true;
+
+        this.initAttractField();
+      }
+
+      getPreset() {
+        return DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.normal;
+      }
+
+      loadDifficulty() {
+        try {
+          const saved = window.localStorage.getItem(DIFFICULTY_STORAGE_KEY);
+          if (saved && DIFFICULTY_PRESETS[saved]) return saved;
+        } catch {}
+        return "normal";
+      }
+
+      setDifficulty(diffId) {
+        if (!DIFFICULTY_PRESETS[diffId]) return;
+        this.difficulty = diffId;
+        try {
+          window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, diffId);
+        } catch {}
+      }
+
+      cycleDifficulty() {
+        const idx = DIFFICULTY_ORDER.indexOf(this.difficulty);
+        const next = DIFFICULTY_ORDER[(idx + 1) % DIFFICULTY_ORDER.length];
+        this.setDifficulty(next);
+        return next;
+      }
+
+      loadHighScores() {
+        let list = null;
+        try {
+          const raw = window.localStorage.getItem(HIGH_TABLE_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              list = parsed
+                .filter((e) => e && typeof e.score === "number" && Number.isFinite(e.score))
+                .map((e) => ({
+                  initials: String(e.initials || "AAA").toUpperCase().slice(0, 3).padEnd(3, " "),
+                  score: Math.max(0, Math.floor(e.score))
+                }))
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 10);
+            }
+          }
+        } catch {}
+
+        if (!list || list.length === 0) {
+          list = DEFAULT_HIGH_SCORES.map((e) => ({ ...e }));
+        }
+
+        // Also reconcile against single hi-score key used by the arcade hub
+        try {
+          const hubScore = parseInt(window.localStorage.getItem(STORAGE_KEY), 10);
+          if (Number.isFinite(hubScore) && hubScore > 0) {
+            if (!list.some((e) => e.score >= hubScore)) {
+              list.unshift({ initials: "ACE", score: hubScore });
+              list = list.slice(0, 10);
+            }
+          }
+        } catch {}
+
+        return list;
+      }
+
+      computeTopScore() {
+        let top = 0;
+        for (let i = 0; i < this.highScores.length; i++) {
+          if (this.highScores[i].score > top) top = this.highScores[i].score;
+        }
+        try {
+          const hubScore = parseInt(window.localStorage.getItem(STORAGE_KEY), 10);
+          if (Number.isFinite(hubScore) && hubScore > top) top = hubScore;
+        } catch {}
+        return top;
+      }
+
+      saveHighScores() {
+        this.highScores.sort((a, b) => b.score - a.score);
+        this.highScores = this.highScores.slice(0, 10);
+        this.hiScore = Math.max(this.hiScore, this.highScores[0] ? this.highScores[0].score : 0);
+        try {
+          window.localStorage.setItem(HIGH_TABLE_STORAGE_KEY, JSON.stringify(this.highScores));
+          window.localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+        } catch {}
+      }
+
+      saveHiScoreOnly() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+        } catch {}
+      }
+
+      resetHiScore() {
+        this.highScores = [];
+        this.hiScore = 0;
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+          window.localStorage.removeItem(HIGH_TABLE_STORAGE_KEY);
+        } catch {}
+      }
+
+      createPlayerSlot(idx) {
+        return {
+          index: idx,
+          score: 0,
+          lives: this.dipLives,
+          nextBonusScore: this.dipBonus > 0 ? this.dipBonus : Infinity,
+          wave: 0,
+          asteroids: null, // saved field for 2P alternating turns
+          waveElapsedFrames: 0,
+          saucerSpawnTimer: 0
+        };
+      }
+
+      createShip() {
+        return {
+          x: SCREEN_W * 0.5,
+          y: SCREEN_H * 0.5,
+          vx: 0,
+          vy: 0,
+          angle: -Math.PI * 0.5, // Facing straight up (authentic Atari spawn orientation)
+          alive: false,
+          respawnWaiting: false,
+          respawnDelay: 0,
+          deathTimer: 0,
+          hyperTimer: 0,
+          hyperReentryFlash: 0,
+          thrusting: false
+        };
+      }
+
+      createAsteroid(x, y, tier, speedScaleOverride) {
+        const preset = this.getPreset();
+        const spec = ASTEROID_TIERS[tier];
+        const speedScale = speedScaleOverride !== undefined ? speedScaleOverride : preset.rockSpeedScale;
+        const speed = (spec.minSpeed + Math.random() * (spec.maxSpeed - spec.minSpeed)) * speedScale;
+        const dir = Math.random() * Math.PI * 2;
+        const shapeIdx = Math.floor(Math.random() * ASTEROID_SHAPES.length);
+        // Authentic 1979 Atari asteroids have fixed orientation (do not rotate in flight)
+        const fixedAngle = (Math.floor(Math.random() * 16) * Math.PI * 2) / 16;
+        const flipX = Math.random() < 0.5 ? 1 : -1;
+
+        const baseVerts = ASTEROID_SHAPES[shapeIdx];
+        const cosA = Math.cos(fixedAngle);
+        const sinA = Math.sin(fixedAngle);
+        const verts = baseVerts.map(([vx, vy]) => {
+          const rx = vx * flipX * spec.radius;
+          const ry = vy * spec.radius;
+          return [
+            rx * cosA - ry * sinA,
+            rx * sinA + ry * cosA
+          ];
+        });
+
+        return {
+          x: wrapX(x),
+          y: wrapY(y),
+          vx: Math.cos(dir) * speed,
+          vy: Math.sin(dir) * speed,
+          tier,
+          radius: spec.radius,
+          shapeIdx,
+          verts
+        };
+      }
+
+      spawnWaveAsteroids(waveNum, isAttract) {
+        const preset = this.getPreset();
+        const table = preset.waveRocks;
+        const count = isAttract
+          ? 7
+          : table[Math.min(Math.max(0, waveNum - 1), table.length - 1)];
+
+        const rocks = [];
+        for (let i = 0; i < count; i++) {
+          // Spawn along outer screen edges, safely away from center
+          let x, y;
+          if (Math.random() < 0.5) {
+            x = Math.random() < 0.5 ? Math.random() * 110 : SCREEN_W - Math.random() * 110;
+            y = Math.random() * SCREEN_H;
+          } else {
+            x = Math.random() * SCREEN_W;
+            y = Math.random() < 0.5 ? Math.random() * 95 : SCREEN_H - Math.random() * 95;
+          }
+          // Ensure safe distance from center spawn
+          if (!isAttract && wrappedDistSq(x, y, SCREEN_W * 0.5, SCREEN_H * 0.5) < 210 * 210) {
+            x = wrapX(x + 260);
+          }
+          const rock = this.createAsteroid(x, y, isAttract && i >= 5 ? 1 : 2, isAttract ? 0.85 : undefined);
+          rocks.push(rock);
+        }
+        return rocks;
+      }
+
+      initAttractField() {
+        this.audio.stopContinuous();
+        this.asteroids = this.spawnWaveAsteroids(1, true);
+        this.bullets = [];
+        this.saucer = null;
+        this.saucerBullets = [];
+        this.particles = [];
+        this.shipDebris = [];
+        this.ship = this.createShip();
+        this.saucerSpawnTimer = 300;
+        this.attractPage = 0;
+        this.attractTimer = 0;
+        this.needsHardClear = true;
+      }
+
+      insertCoin() {
+        if (this.credits < 99) this.credits++;
+        this.audio.playCoin();
+      }
+
+      startGame(playerCount) {
+        const count = playerCount === 2 ? 2 : 1;
+        // Arcade-friendly: if no credits inserted yet, auto-credit like the other cabinets
+        if (this.credits < count) {
+          this.credits = 0;
+        } else {
+          this.credits -= count;
+        }
+
+        this.numPlayers = count;
+        this.activePlayerIdx = 0;
+        this.players = [this.createPlayerSlot(0), this.createPlayerSlot(1)];
+        this.paused = false;
+        this.audio.stopContinuous();
+
+        this.bullets = [];
+        this.saucer = null;
+        this.saucerBullets = [];
+        this.particles = [];
+        this.shipDebris = [];
+        this.entryQueue = [];
+
+        this.beginPlayerTurn(0, true);
+        this.needsHardClear = true;
+      }
+
+      beginPlayerTurn(playerIdx, isFreshStart) {
+        this.activePlayerIdx = playerIdx;
+        const p = this.players[playerIdx];
+
+        this.bullets = [];
+        this.saucer = null;
+        this.saucerBullets = [];
+        this.particles = [];
+        this.shipDebris = [];
+        this.audio.stopContinuous();
+
+        if (p.asteroids && p.asteroids.length > 0) {
+          this.asteroids = p.asteroids;
+          p.asteroids = null;
+          this.waveElapsedFrames = p.waveElapsedFrames || 0;
+          this.saucerSpawnTimer = Math.max(240, p.saucerSpawnTimer || this.computeSaucerDelay());
+        } else {
+          p.wave = Math.max(1, p.wave + 1);
+          this.asteroids = this.spawnWaveAsteroids(p.wave, false);
+          this.waveElapsedFrames = 0;
+          this.saucerSpawnTimer = this.computeSaucerDelay();
+        }
+
+        this.ship = this.createShip();
+        this.ship.respawnWaiting = true;
+        this.ship.respawnDelay = 0;
+        this.wavePauseTimer = 0;
+        this.heartbeatDelay = 58;
+        this.heartbeatTimer = 30;
+        this.heartbeatHigh = true;
+
+        this.mode = "PLAYER_BANNER";
+        this.modeTimer = isFreshStart && this.numPlayers === 1 ? 85 : 105;
+      }
+
+      computeSaucerDelay() {
+        const preset = this.getPreset();
+        const p = this.players[this.activePlayerIdx];
+        const waveFactor = Math.max(0, (p ? p.wave : 1) - 1);
+        const reduced = preset.saucerIntervalBase - waveFactor * 55;
+        return Math.max(preset.saucerIntervalMin, reduced) + Math.floor(Math.random() * 160);
+      }
+
+      resetCabinet() {
+        this.paused = false;
+        this.credits = 0;
+        this.numPlayers = 1;
+        this.activePlayerIdx = 0;
+        this.players = [this.createPlayerSlot(0), this.createPlayerSlot(1)];
+        this.mode = "ATTRACT";
+        this.initAttractField();
+      }
+
+      togglePause() {
+        if (this.mode !== "PLAYING" && this.mode !== "PLAYER_BANNER") return;
+        this.paused = !this.paused;
+        if (this.paused) {
+          this.audio.stopContinuous();
+        }
+      }
+
+      addScore(points) {
+        const p = this.players[this.activePlayerIdx];
+        if (!p) return;
+        p.score += points;
+
+        // Extra life award every 10,000 / 20,000 pts
+        if (this.dipBonus > 0 && p.score >= p.nextBonusScore) {
+          p.lives = Math.min(12, p.lives + 1);
+          p.nextBonusScore += this.dipBonus;
+          this.audio.playExtraLife();
+        }
+
+        if (p.score > this.hiScore) {
+          this.hiScore = p.score;
+          this.saveHiScoreOnly();
+        }
+      }
+
+      spawnExplosionParticles(x, y, count, maxSpeed, maxLife) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.7 + Math.random() * maxSpeed;
+          const life = Math.floor(maxLife * (0.55 + Math.random() * 0.45));
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life,
+            maxLife: life
+          });
+        }
+      }
+
+      spawnShipDebris(ship) {
+        // Break ship outline into 5 spinning drifting vector line segments (authentic 1979 Atari effect)
+        const cosA = Math.cos(ship.angle);
+        const sinA = Math.sin(ship.angle);
+        const worldPts = SHIP_VERTICES.map(([lx, ly]) => [
+          ship.x + lx * cosA - ly * sinA,
+          ship.y + lx * sinA + ly * cosA
+        ]);
+        const segPairs = [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 0]
+        ];
+        for (let i = 0; i < segPairs.length; i++) {
+          const [a, b] = segPairs[i];
+          const mx = (worldPts[a][0] + worldPts[b][0]) * 0.5;
+          const my = (worldPts[a][1] + worldPts[b][1]) * 0.5;
+          const dx = worldPts[b][0] - worldPts[a][0];
+          const dy = worldPts[b][1] - worldPts[a][1];
+          const len = Math.hypot(dx, dy) * 0.5;
+          const segAngle = Math.atan2(dy, dx);
+          const ejectAng = Math.atan2(my - ship.y, mx - ship.x) + (Math.random() - 0.5) * 0.6;
+          const ejectSpd = 0.8 + Math.random() * 1.6;
+          this.shipDebris.push({
+            x: mx,
+            y: my,
+            vx: ship.vx * 0.25 + Math.cos(ejectAng) * ejectSpd,
+            vy: ship.vy * 0.25 + Math.sin(ejectAng) * ejectSpd,
+            angle: segAngle,
+            vAngle: (Math.random() - 0.5) * 0.14,
+            halfLen: len,
+            life: 75 + Math.floor(Math.random() * 26),
+            maxLife: 100
+          });
+        }
+      }
+
+      destroyShip() {
+        if (!this.ship.alive) return;
+        this.ship.alive = false;
+        this.ship.thrusting = false;
+        this.ship.hyperTimer = 0;
+        this.ship.deathTimer = SHIP_DEATH_FRAMES;
+        this.audio.setThrust(false);
+        this.audio.playExplosion(3);
+        this.spawnShipDebris(this.ship);
+        this.spawnExplosionParticles(this.ship.x, this.ship.y, 10, 2.8, 42);
+
+        const p = this.players[this.activePlayerIdx];
+        p.lives = Math.max(0, p.lives - 1);
+      }
+
+      isCenterSafeForSpawn() {
+        const cx = SCREEN_W * 0.5;
+        const cy = SCREEN_H * 0.5;
+        const safeSq = RESPAWN_SAFE_RADIUS * RESPAWN_SAFE_RADIUS;
+
+        for (let i = 0; i < this.asteroids.length; i++) {
+          const a = this.asteroids[i];
+          const r = RESPAWN_SAFE_RADIUS + a.radius;
+          if (wrappedDistSq(cx, cy, a.x, a.y) < r * r) return false;
+        }
+        if (this.saucer) {
+          if (wrappedDistSq(cx, cy, this.saucer.x, this.saucer.y) < safeSq * 1.4) return false;
+        }
+        for (let i = 0; i < this.saucerBullets.length; i++) {
+          const b = this.saucerBullets[i];
+          if (wrappedDistSq(cx, cy, b.x, b.y) < safeSq) return false;
+        }
+        return true;
+      }
+
+      triggerHyperspace() {
+        if (!this.ship.alive || this.ship.hyperTimer > 0) return;
+        this.ship.alive = false;
+        this.ship.thrusting = false;
+        this.ship.hyperTimer = HYPERSPACE_HIDE_FRAMES;
+        this.audio.setThrust(false);
+        this.audio.playHyperspace();
+        this.spawnExplosionParticles(this.ship.x, this.ship.y, 7, 2.2, 16);
+      }
+
+      completeHyperspaceReentry() {
+        const preset = this.getPreset();
+        // Random position kept slightly inside screen margins (authentic Atari)
+        this.ship.x = 72 + Math.random() * (SCREEN_W - 144);
+        this.ship.y = 72 + Math.random() * (SCREEN_H - 144);
+        this.ship.vx = 0;
+        this.ship.vy = 0;
+        this.ship.alive = true;
+        this.ship.hyperReentryFlash = 10;
+
+        // Authentic 1979 Atari hyperspace malfunction probability scales with asteroid count
+        const failProb = Math.min(
+          0.45,
+          preset.hyperspaceFailBase + this.asteroids.length * preset.hyperspaceFailPerRock
+        );
+        if (Math.random() < failProb) {
+          this.destroyShip();
+        }
+      }
+
+      firePlayerShot() {
+        const preset = this.getPreset();
+        if (!this.ship.alive || this.bullets.length >= preset.maxPlayerShots) return false;
+        const cosA = Math.cos(this.ship.angle);
+        const sinA = Math.sin(this.ship.angle);
+        // Spawn right at ship nose; bullet inherits partial ship velocity like Atari ROM
+        const bx = wrapX(this.ship.x + cosA * 18);
+        const by = wrapY(this.ship.y + sinA * 18);
+        this.bullets.push({
+          x: bx,
+          y: by,
+          vx: cosA * PLAYER_SHOT_SPEED + this.ship.vx * 0.35,
+          vy: sinA * PLAYER_SHOT_SPEED + this.ship.vy * 0.35,
+          life: PLAYER_SHOT_LIFE
+        });
+        this.audio.playFire();
+        return true;
+      }
+
+      spawnSaucer(isAttract) {
+        const preset = this.getPreset();
+        const p = this.players[this.activePlayerIdx];
+        const score = isAttract ? 0 : (p ? p.score : 0);
+
+        let isSmall = false;
+        if (!isAttract) {
+          if (score >= preset.smallSaucerOnlyScore) {
+            isSmall = true;
+          } else if (score >= preset.smallSaucerMinScore) {
+            // Probability of Small Saucer grows smoothly as score approaches threshold
+            const frac = Math.min(1, (score - preset.smallSaucerMinScore) / Math.max(1, preset.smallSaucerOnlyScore - preset.smallSaucerMinScore));
+            const smallChance = 0.22 + frac * 0.65;
+            isSmall = Math.random() < smallChance;
+          }
+        } else {
+          isSmall = Math.random() < 0.35;
+        }
+
+        const fromLeft = Math.random() < 0.5;
+        const speed = (isSmall ? 3.2 : 2.35) * (isAttract ? 0.9 : preset.saucerSpeedScale);
+        const y = 96 + Math.random() * (SCREEN_H - 192);
+
+        this.saucer = {
+          x: fromLeft ? 2 : SCREEN_W - 2,
+          y,
+          vx: fromLeft ? speed : -speed,
+          vy: 0,
+          speed,
+          isSmall,
+          radius: isSmall ? SAUCER_RADIUS_SMALL : SAUCER_RADIUS_LARGE,
+          dirTimer: 45 + Math.floor(Math.random() * 55),
+          fireTimer: isAttract ? 65 : Math.max(24, Math.floor(preset.saucerFireCooldown * 0.85))
+        };
+
+        if (!isAttract) {
+          this.audio.setSaucerSiren(isSmall ? "small" : "large");
+        }
+      }
+
+      fireSaucerShot(isAttract) {
+        if (!this.saucer) return;
+        const preset = this.getPreset();
+        if (this.saucerBullets.length >= (isAttract ? 1 : preset.maxSaucerShots)) return;
+
+        let ang;
+        if (this.saucer.isSmall && !isAttract && this.ship.alive) {
+          // Authentic Small Saucer aimed fire: accuracy sharpens as player score rises
+          const p = this.players[this.activePlayerIdx];
+          const score = p ? p.score : 0;
+          const accuracyProgress = Math.min(1, score / 45000);
+          const spread =
+            preset.smallSaucerSpreadBase -
+            (preset.smallSaucerSpreadBase - preset.smallSaucerSpreadMin) * accuracyProgress;
+
+          // Target ship directly (on Hard/Very Hard also accounts for wraparound shortest path)
+          let dx, dy;
+          if (this.difficulty === "hard" || this.difficulty === "very_hard") {
+            const d = wrappedDelta(this.saucer.x, this.saucer.y, this.ship.x, this.ship.y);
+            dx = d.dx;
+            dy = d.dy;
+            // Subtle lead on Very Hard
+            if (this.difficulty === "very_hard") {
+              const t = Math.min(24, Math.hypot(dx, dy) / preset.saucerShotSpeed);
+              dx += this.ship.vx * t * 0.45;
+              dy += this.ship.vy * t * 0.45;
+            }
+          } else {
+            dx = this.ship.x - this.saucer.x;
+            dy = this.ship.y - this.saucer.y;
+          }
+          ang = Math.atan2(dy, dx) + (Math.random() - 0.5) * 2 * spread;
+        } else {
+          // Large Saucer fires purely randomly (authentic 1979 Atari behavior)
+          ang = Math.random() * Math.PI * 2;
+        }
+
+        const spd = isAttract ? 6.5 : preset.saucerShotSpeed;
+        const ox = Math.cos(ang) * (this.saucer.radius + 4);
+        const oy = Math.sin(ang) * (this.saucer.radius + 4);
+        this.saucerBullets.push({
+          x: wrapX(this.saucer.x + ox),
+          y: wrapY(this.saucer.y + oy),
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: SAUCER_SHOT_LIFE
+        });
+
+        if (!isAttract) {
+          this.audio.playSaucerFire();
+        }
+      }
+
+      splitAsteroid(index, awardPoints) {
+        const rock = this.asteroids[index];
+        if (!rock) return;
+        this.asteroids.splice(index, 1);
+
+        const tierSpec = ASTEROID_TIERS[rock.tier];
+        if (awardPoints) {
+          this.addScore(tierSpec.score);
+        }
+
+        const isAttract = this.mode === "ATTRACT";
+        if (!isAttract) {
+          this.audio.playExplosion(rock.tier);
+        }
+        this.spawnExplosionParticles(
+          rock.x,
+          rock.y,
+          rock.tier === 2 ? 12 : rock.tier === 1 ? 9 : 7,
+          rock.tier === 2 ? 2.9 : 2.3,
+          rock.tier === 2 ? 36 : 28
+        );
+
+        // Split into 2 smaller asteroids unless already Small (tier 0)
+        if (rock.tier > 0) {
+          const nextTier = rock.tier - 1;
+          for (let k = 0; k < 2; k++) {
+            const child = this.createAsteroid(
+              rock.x + (Math.random() - 0.5) * 10,
+              rock.y + (Math.random() - 0.5) * 10,
+              nextTier,
+              isAttract ? 0.85 : undefined
+            );
+            this.asteroids.push(child);
+          }
+        }
+      }
+
+      destroySaucer(awardPoints) {
+        if (!this.saucer) return;
+        const s = this.saucer;
+        this.saucer = null;
+        this.audio.setSaucerSiren(null);
+
+        if (awardPoints) {
+          this.addScore(s.isSmall ? SCORE_TABLE.SMALL_SAUCER : SCORE_TABLE.LARGE_SAUCER);
+        }
+        if (this.mode !== "ATTRACT") {
+          this.audio.playExplosion(s.isSmall ? 0 : 2);
+        }
+        this.spawnExplosionParticles(s.x, s.y, s.isSmall ? 12 : 16, 3.2, 40);
+        this.saucerSpawnTimer = this.mode === "ATTRACT" ? 360 : this.computeSaucerDelay();
+      }
+
+      // Check if a player's score qualifies for Top 10 high score entry
+      qualifiesForHighScore(score) {
+        if (score <= 0) return false;
+        if (this.highScores.length < 10) return true;
+        return score > this.highScores[this.highScores.length - 1].score;
+      }
+
+      startNextHighScoreEntry() {
+        if (this.entryQueue.length === 0) {
+          this.mode = "ATTRACT";
+          this.initAttractField();
+          this.attractPage = 1; // Show updated high score table right away
+          this.attractTimer = 0;
+          return;
+        }
+        const next = this.entryQueue.shift();
+        this.entryPlayerIdx = next.playerIdx;
+        this.entryScore = next.score;
+        this.entryChars = [0, 0, 0]; // "AAA"
+        this.entryCursor = 0;
+        this.entryRepeatTimer = 0;
+        this.mode = "HIGH_SCORE_ENTRY";
+      }
+
+      // Called from keyboard or classic rotate/fire inputs during HIGH_SCORE_ENTRY
+      handleHighScoreCharInput(char) {
+        if (this.mode !== "HIGH_SCORE_ENTRY") return;
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+        const upper = char.toUpperCase();
+        const idx = alphabet.indexOf(upper);
+        if (idx === -1) return;
+        this.entryChars[this.entryCursor] = idx;
+        this.audio.playInitialBeep();
+        if (this.entryCursor < 2) {
+          this.entryCursor++;
+        } else {
+          this.commitHighScoreEntry();
+        }
+      }
+
+      handleHighScoreBackspace() {
+        if (this.mode !== "HIGH_SCORE_ENTRY") return;
+        if (this.entryCursor > 0) {
+          this.entryCursor--;
+          this.audio.playInitialBeep();
+        }
+      }
+
+      handleHighScoreStepLetter(delta) {
+        if (this.mode !== "HIGH_SCORE_ENTRY") return;
+        const len = 27; // A-Z + space
+        this.entryChars[this.entryCursor] = (this.entryChars[this.entryCursor] + delta + len) % len;
+        this.audio.playInitialBeep();
+      }
+
+      handleHighScoreConfirm() {
+        if (this.mode !== "HIGH_SCORE_ENTRY") return;
+        this.audio.playInitialBeep();
+        if (this.entryCursor < 2) {
+          this.entryCursor++;
+        } else {
+          this.commitHighScoreEntry();
+        }
+      }
+
+      commitHighScoreEntry() {
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+        const initials = this.entryChars.map((i) => alphabet[i] || " ").join("");
+        this.highScores.push({ initials, score: this.entryScore });
+        this.saveHighScores();
+        this.startNextHighScoreEntry();
+      }
+
+      stepFrame() {
+        if (this.paused) return;
+        this.tick++;
+
+        if (this.mode === "ATTRACT") {
+          this.stepAttract();
+          return;
+        }
+
+        if (this.mode === "HIGH_SCORE_ENTRY") {
+          this.stepEntitiesPassive();
+          return;
+        }
+
+        if (this.mode === "GAME_OVER") {
+          this.stepEntitiesPassive();
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            // Queue qualifying players for authentic 3-initial entry
+            this.entryQueue = [];
+            for (let i = 0; i < this.numPlayers; i++) {
+              if (this.qualifiesForHighScore(this.players[i].score)) {
+                this.entryQueue.push({ playerIdx: i, score: this.players[i].score });
+              }
+            }
+            this.startNextHighScoreEntry();
+          }
+          return;
+        }
+
+        if (this.mode === "PLAYER_BANNER") {
+          this.stepAsteroids();
+          this.stepParticles();
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this.mode = "PLAYING";
+          }
+          return;
+        }
+
+        // PLAYING mode
+        this.stepPlaying();
+      }
+
+      stepAttract() {
+        this.attractTimer++;
+        // Alternate between Playfield/PUSH START (7.5s) and HIGH SCORES table (6.5s)
+        const dur = this.attractPage === 0 ? 450 : 390;
+        if (this.attractTimer >= dur) {
+          this.attractTimer = 0;
+          this.attractPage ^= 1;
+        }
+
+        this.stepAsteroids();
+        this.stepParticles();
+
+        // Occasional attract saucer cruising through space (silent!)
+        if (!this.saucer) {
+          this.saucerSpawnTimer--;
+          if (this.saucerSpawnTimer <= 0) {
+            this.spawnSaucer(true);
+          }
+        } else {
+          this.stepSaucer(true);
+        }
+
+        this.stepSaucerBullets(true);
+        this.resolveSaucerAsteroidCollisions(true);
+
+        // Replenish attract asteroids if saucer shots cleared them out
+        if (this.asteroids.length < 4) {
+          this.asteroids.push(this.createAsteroid(
+            Math.random() < 0.5 ? 10 : SCREEN_W - 10,
+            Math.random() * SCREEN_H,
+            2,
+            0.85
+          ));
+        }
+      }
+
+      stepEntitiesPassive() {
+        this.stepAsteroids();
+        this.stepParticles();
+        this.stepShipDebris();
+        if (this.saucer) this.stepSaucer(true);
+        this.stepSaucerBullets(true);
+      }
+
+      stepPlaying() {
+        const preset = this.getPreset();
+        const p = this.players[this.activePlayerIdx];
+        this.waveElapsedFrames++;
+
+        // 1. Handle ship respawn / death / hyperspace / live controls
+        if (this.ship.hyperTimer > 0) {
+          this.ship.hyperTimer--;
+          if (this.ship.hyperTimer === 0) {
+            this.completeHyperspaceReentry();
+          }
+        } else if (this.ship.alive) {
+          // Rotation
+          if (this.inputs.left) this.ship.angle -= SHIP_ROTATE_SPEED;
+          if (this.inputs.right) this.ship.angle += SHIP_ROTATE_SPEED;
+
+          // Thrust + Newtonian inertia with authentic Atari drag
+          this.ship.thrusting = this.inputs.thrust;
+          if (this.ship.thrusting) {
+            this.ship.vx += Math.cos(this.ship.angle) * SHIP_THRUST_ACCEL;
+            this.ship.vy += Math.sin(this.ship.angle) * SHIP_THRUST_ACCEL;
+            const spd = Math.hypot(this.ship.vx, this.ship.vy);
+            if (spd > SHIP_MAX_SPEED) {
+              const s = SHIP_MAX_SPEED / spd;
+              this.ship.vx *= s;
+              this.ship.vy *= s;
+            }
+          }
+          this.ship.vx *= SHIP_DRAG;
+          this.ship.vy *= SHIP_DRAG;
+          if (Math.abs(this.ship.vx) < 0.01) this.ship.vx = 0;
+          if (Math.abs(this.ship.vy) < 0.01) this.ship.vy = 0;
+
+          this.ship.x = wrapX(this.ship.x + this.ship.vx);
+          this.ship.y = wrapY(this.ship.y + this.ship.vy);
+
+          if (this.ship.hyperReentryFlash > 0) this.ship.hyperReentryFlash--;
+
+          this.audio.setThrust(this.ship.thrusting);
+
+          // Fire handling
+          if (this.inputs.fire) {
+            if (!this.fireLatch) {
+              this.firePlayerShot();
+              this.fireLatch = true;
+              this.fireHoldTimer = 10; // Comfortable ~6 shots/s if held in repeat mode
+            } else if (this.dipFireMode === "repeat") {
+              this.fireHoldTimer--;
+              if (this.fireHoldTimer <= 0) {
+                this.firePlayerShot();
+                this.fireHoldTimer = 9;
+              }
+            }
+          } else {
+            this.fireLatch = false;
+            this.fireHoldTimer = 0;
+          }
+
+          // Hyperspace handling (edge-triggered)
+          if (this.inputs.hyper) {
+            if (!this.hyperLatch) {
+              this.hyperLatch = true;
+              this.triggerHyperspace();
+            }
+          } else {
+            this.hyperLatch = false;
+          }
+        } else if (this.ship.deathTimer > 0) {
+          this.ship.deathTimer--;
+          if (this.ship.deathTimer === 0) {
+            this.handlePostDeathTransition();
+            if (this.mode !== "PLAYING") return;
+          }
+        } else if (this.ship.respawnWaiting) {
+          if (this.ship.respawnDelay > 0) {
+            this.ship.respawnDelay--;
+          } else if (this.isCenterSafeForSpawn()) {
+            this.ship.x = SCREEN_W * 0.5;
+            this.ship.y = SCREEN_H * 0.5;
+            this.ship.vx = 0;
+            this.ship.vy = 0;
+            this.ship.angle = -Math.PI * 0.5;
+            this.ship.alive = true;
+            this.ship.respawnWaiting = false;
+            this.fireLatch = this.inputs.fire;
+            this.hyperLatch = this.inputs.hyper;
+          }
+        }
+
+        // 2. Step asteroids, bullets, saucer, particles, debris
+        this.stepAsteroids();
+        this.stepPlayerBullets();
+        this.stepParticles();
+        this.stepShipDebris();
+
+        // Saucer spawning & behavior
+        if (!this.saucer) {
+          if (this.wavePauseTimer === 0 && (this.asteroids.length > 0)) {
+            this.saucerSpawnTimer--;
+            // Anti-lurking acceleration when few rocks remain
+            if (this.asteroids.length <= 2 && this.saucerSpawnTimer > 210) {
+              this.saucerSpawnTimer--;
+            }
+            if (this.saucerSpawnTimer <= 0) {
+              this.spawnSaucer(false);
+            }
+          }
+        } else {
+          this.stepSaucer(false);
+        }
+
+        this.stepSaucerBullets(false);
+
+        // 3. Collisions
+        this.resolvePlayerBulletCollisions();
+        this.resolveSaucerAsteroidCollisions(false);
+        this.resolveShipCollisions();
+
+        // 4. Wave completion check (must clear all asteroids AND saucer)
+        if (this.asteroids.length === 0 && !this.saucer) {
+          if (this.wavePauseTimer === 0) {
+            this.wavePauseTimer = WAVE_PAUSE_FRAMES;
+          } else {
+            this.wavePauseTimer--;
+            if (this.wavePauseTimer === 0) {
+              p.wave++;
+              this.asteroids = this.spawnWaveAsteroids(p.wave, false);
+              this.waveElapsedFrames = 0;
+              this.heartbeatDelay = 58;
+              this.heartbeatTimer = 36;
+              this.saucerSpawnTimer = this.computeSaucerDelay();
+            }
+          }
+        }
+
+        // 5. Authentic accelerating heartbeat thump (only while ship is alive & rocks exist)
+        if (this.ship.alive && this.asteroids.length > 0 && this.wavePauseTimer === 0) {
+          // Atari heartbeat speeds up steadily over wave duration
+          const timeAccel = Math.floor(this.waveElapsedFrames / 78);
+          const targetDelay = Math.max(preset.heartbeatMinFrames, 56 - timeAccel);
+          this.heartbeatDelay = targetDelay;
+          this.heartbeatTimer--;
+          if (this.heartbeatTimer <= 0) {
+            this.audio.playThump(this.heartbeatHigh);
+            this.heartbeatHigh = !this.heartbeatHigh;
+            this.heartbeatTimer = this.heartbeatDelay;
+          }
+        }
+      }
+
+      handlePostDeathTransition() {
+        const curr = this.players[this.activePlayerIdx];
+
+        if (this.numPlayers === 2) {
+          const otherIdx = 1 - this.activePlayerIdx;
+          const other = this.players[otherIdx];
+
+          if (other.lives > 0) {
+            // Save current player's wave state if they still have lives
+            if (curr.lives > 0) {
+              curr.asteroids = this.asteroids;
+              curr.waveElapsedFrames = this.waveElapsedFrames;
+              curr.saucerSpawnTimer = this.saucerSpawnTimer;
+            }
+            this.beginPlayerTurn(otherIdx, false);
+            return;
+          }
+        }
+
+        if (curr.lives > 0) {
+          this.ship.respawnWaiting = true;
+          this.ship.respawnDelay = 12;
+          return;
+        }
+
+        // All players out of lives -> GAME OVER
+        this.audio.stopContinuous();
+        this.mode = "GAME_OVER";
+        this.modeTimer = 180;
+      }
+
+      stepAsteroids() {
+        for (let i = 0; i < this.asteroids.length; i++) {
+          const a = this.asteroids[i];
+          a.x = wrapX(a.x + a.vx);
+          a.y = wrapY(a.y + a.vy);
+        }
+      }
+
+      stepPlayerBullets() {
+        for (let i = this.bullets.length - 1; i >= 0; i--) {
+          const b = this.bullets[i];
+          b.x = wrapX(b.x + b.vx);
+          b.y = wrapY(b.y + b.vy);
+          b.life--;
+          if (b.life <= 0) {
+            this.bullets.splice(i, 1);
+          }
+        }
+      }
+
+      stepSaucer(isAttract) {
+        const s = this.saucer;
+        if (!s) return;
+        const preset = this.getPreset();
+
+        s.dirTimer--;
+        if (s.dirTimer <= 0) {
+          s.dirTimer = 50 + Math.floor(Math.random() * 65);
+          const pick = Math.random();
+          if (pick < 0.36) s.vy = 0;
+          else if (pick < 0.68) s.vy = -s.speed * 0.72;
+          else s.vy = s.speed * 0.72;
+        }
+
+        s.x += s.vx;
+        s.y = wrapY(s.y + s.vy);
+
+        // Saucers exit upon crossing opposite horizontal edge (do NOT wrap horizontally!)
+        if (s.x < -s.radius - 8 || s.x > SCREEN_W + s.radius + 8) {
+          this.saucer = null;
+          this.audio.setSaucerSiren(null);
+          this.saucerSpawnTimer = isAttract ? 340 : this.computeSaucerDelay();
+          return;
+        }
+
+        // Saucer firing
+        s.fireTimer--;
+        if (s.fireTimer <= 0) {
+          this.fireSaucerShot(isAttract);
+          s.fireTimer = isAttract
+            ? 75
+            : Math.max(20, preset.saucerFireCooldown + Math.floor((Math.random() - 0.5) * 14));
+        }
+      }
+
+      stepSaucerBullets(isAttract) {
+        for (let i = this.saucerBullets.length - 1; i >= 0; i--) {
+          const b = this.saucerBullets[i];
+          b.x = wrapX(b.x + b.vx);
+          b.y = wrapY(b.y + b.vy);
+          b.life--;
+          if (b.life <= 0) {
+            this.saucerBullets.splice(i, 1);
+            continue;
+          }
+
+          // Saucer bullets destroy asteroids too (no points awarded to player)
+          for (let j = this.asteroids.length - 1; j >= 0; j--) {
+            const a = this.asteroids[j];
+            const hitR = a.radius + 2;
+            if (wrappedDistSq(b.x, b.y, a.x, a.y) <= hitR * hitR) {
+              this.saucerBullets.splice(i, 1);
+              this.splitAsteroid(j, false);
+              break;
+            }
+          }
+        }
+      }
+
+      stepParticles() {
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x = wrapX(pt.x + pt.vx);
+          pt.y = wrapY(pt.y + pt.vy);
+          pt.vx *= 0.985;
+          pt.vy *= 0.985;
+          pt.life--;
+          if (pt.life <= 0) {
+            this.particles.splice(i, 1);
+          }
+        }
+      }
+
+      stepShipDebris() {
+        for (let i = this.shipDebris.length - 1; i >= 0; i--) {
+          const d = this.shipDebris[i];
+          d.x = wrapX(d.x + d.vx);
+          d.y = wrapY(d.y + d.vy);
+          d.angle += d.vAngle;
+          d.life--;
+          if (d.life <= 0) {
+            this.shipDebris.splice(i, 1);
+          }
+        }
+      }
+
+      resolvePlayerBulletCollisions() {
+        for (let i = this.bullets.length - 1; i >= 0; i--) {
+          const b = this.bullets[i];
+          let hit = false;
+
+          // Check saucer hit first
+          if (this.saucer) {
+            const hitR = this.saucer.radius + 4;
+            if (wrappedDistSq(b.x, b.y, this.saucer.x, this.saucer.y) <= hitR * hitR) {
+              this.bullets.splice(i, 1);
+              this.destroySaucer(true);
+              continue;
+            }
+          }
+
+          // Check asteroid hits
+          for (let j = this.asteroids.length - 1; j >= 0; j--) {
+            const a = this.asteroids[j];
+            const hitR = a.radius + 3;
+            if (wrappedDistSq(b.x, b.y, a.x, a.y) <= hitR * hitR) {
+              this.bullets.splice(i, 1);
+              this.splitAsteroid(j, true);
+              hit = true;
+              break;
+            }
+          }
+          if (hit) continue;
+        }
+      }
+
+      resolveSaucerAsteroidCollisions(isAttract) {
+        if (!this.saucer) return;
+        for (let j = this.asteroids.length - 1; j >= 0; j--) {
+          const a = this.asteroids[j];
+          const r = a.radius + this.saucer.radius * 0.85;
+          if (wrappedDistSq(this.saucer.x, this.saucer.y, a.x, a.y) <= r * r) {
+            this.splitAsteroid(j, false);
+            this.destroySaucer(false);
+            return;
+          }
+        }
+      }
+
+      resolveShipCollisions() {
+        if (!this.ship.alive) return;
+        const preset = this.getPreset();
+        const shipR = SHIP_RADIUS * preset.hitboxScale;
+
+        // 1. Ship vs Asteroids
+        for (let i = this.asteroids.length - 1; i >= 0; i--) {
+          const a = this.asteroids[i];
+          const r = a.radius * 0.86 + shipR;
+          if (wrappedDistSq(this.ship.x, this.ship.y, a.x, a.y) <= r * r) {
+            // Original Atari awards points for the asteroid you crash into AND splits it
+            this.splitAsteroid(i, true);
+            this.destroyShip();
+            return;
+          }
+        }
+
+        // 2. Ship vs Saucer
+        if (this.saucer) {
+          const r = this.saucer.radius * 0.88 + shipR;
+          if (wrappedDistSq(this.ship.x, this.ship.y, this.saucer.x, this.saucer.y) <= r * r) {
+            this.destroySaucer(true);
+            this.destroyShip();
+            return;
+          }
+        }
+
+        // 3. Ship vs Saucer bullets
+        for (let i = this.saucerBullets.length - 1; i >= 0; i--) {
+          const b = this.saucerBullets[i];
+          const r = shipR + 3;
+          if (wrappedDistSq(this.ship.x, this.ship.y, b.x, b.y) <= r * r) {
+            this.saucerBullets.splice(i, 1);
+            this.destroyShip();
+            return;
+          }
+        }
+      }
+
+      // =========================================================================
+      // 6. DVG MONOCHROME VECTOR CRT RENDERER (WITH PHOSPHOR BLOOM & PERSISTENCE)
+      // =========================================================================
+      render() {
+        const ctx = this.ctx;
+        const useBloom = this.phosphorMode === "bloom";
+
+        ctx.save();
+        if (this.needsHardClear || !useBloom) {
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+          this.needsHardClear = false;
+        } else {
+          // Authentic subtle P4 phosphor trail persistence decay
+          ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
+          ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+        }
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (useBloom) {
+          ctx.shadowColor = "rgba(165, 218, 255, 0.78)";
+          ctx.shadowBlur = 7;
+        } else {
+          ctx.shadowBlur = 0;
+        }
+
+        // Draw world entities
+        this.drawAsteroids(ctx);
+        if (this.saucer) this.drawSaucer(ctx, this.saucer);
+        this.drawBullets(ctx);
+        this.drawParticles(ctx);
+        this.drawShipDebris(ctx);
+
+        if ((this.mode === "PLAYING" || this.mode === "PLAYER_BANNER") && this.ship.alive) {
+          this.drawShip(ctx, this.ship.x, this.ship.y, this.ship.angle, this.ship.thrusting, 1.0);
+        }
+
+        // Top HUD (scores, high score, reserve ships, difficulty indicator)
+        this.drawHUD(ctx);
+
+        // Mode overlays
+        if (this.mode === "ATTRACT") {
+          this.drawAttractOverlay(ctx);
+        } else if (this.mode === "PLAYER_BANNER") {
+          const label = "PLAYER " + (this.activePlayerIdx + 1);
+          this.drawVectorText(ctx, label, SCREEN_W * 0.5, SCREEN_H * 0.36, 4.4, "center", 1.0);
+          if (this.players[this.activePlayerIdx].wave === 1) {
+            this.drawVectorText(
+              ctx,
+              "DIFFICULTY: " + this.getPreset().label,
+              SCREEN_W * 0.5,
+              SCREEN_H * 0.43,
+              2.3,
+              "center",
+              0.72
+            );
+          }
+        } else if (this.mode === "GAME_OVER") {
+          this.drawVectorText(ctx, "GAME OVER", SCREEN_W * 0.5, SCREEN_H * 0.44, 5.2, "center", 1.0);
+        } else if (this.mode === "HIGH_SCORE_ENTRY") {
+          this.drawHighScoreEntryOverlay(ctx);
+        }
+
+        if (this.paused) {
+          this.drawVectorText(ctx, "PAUSED", SCREEN_W * 0.5, SCREEN_H * 0.47, 5.0, "center", 1.0);
+          this.drawVectorText(ctx, "PRESS P TO RESUME", SCREEN_W * 0.5, SCREEN_H * 0.54, 2.4, "center", 0.78);
+        }
+
+        ctx.restore();
+      }
+
+      // Draw a closed/open vector polyline with seamless wraparound ghosting near edges
+      strokeWrappedPolygon(ctx, cx, cy, verts, margin, lineWidth, alpha) {
+        ctx.strokeStyle = `rgba(238, 246, 255, ${alpha})`;
+        ctx.lineWidth = lineWidth;
+
+        const offsetsX = [0];
+        const offsetsY = [0];
+        if (cx < margin) offsetsX.push(SCREEN_W);
+        else if (cx > SCREEN_W - margin) offsetsX.push(-SCREEN_W);
+        if (cy < margin) offsetsY.push(SCREEN_H);
+        else if (cy > SCREEN_H - margin) offsetsY.push(-SCREEN_H);
+
+        for (let ix = 0; ix < offsetsX.length; ix++) {
+          for (let iy = 0; iy < offsetsY.length; iy++) {
+            const ox = cx + offsetsX[ix];
+            const oy = cy + offsetsY[iy];
+            ctx.beginPath();
+            ctx.moveTo(ox + verts[0][0], oy + verts[0][1]);
+            for (let k = 1; k < verts.length; k++) {
+              ctx.lineTo(ox + verts[k][0], oy + verts[k][1]);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      }
+
+      drawAsteroids(ctx) {
+        const dim = this.mode === "ATTRACT" && this.attractPage === 1 ? 0.42 : 0.92;
+        for (let i = 0; i < this.asteroids.length; i++) {
+          const a = this.asteroids[i];
+          this.strokeWrappedPolygon(ctx, a.x, a.y, a.verts, a.radius + 6, 1.85, dim);
+        }
+      }
+
+      drawShip(ctx, x, y, angle, thrusting, scale, alphaOverride) {
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const alpha = alphaOverride !== undefined ? alphaOverride : 1.0;
+
+        const offsetsX = [0];
+        const offsetsY = [0];
+        if (scale >= 1) {
+          const margin = 28;
+          if (x < margin) offsetsX.push(SCREEN_W);
+          else if (x > SCREEN_W - margin) offsetsX.push(-SCREEN_W);
+          if (y < margin) offsetsY.push(SCREEN_H);
+          else if (y > SCREEN_H - margin) offsetsY.push(-SCREEN_H);
+        }
+
+        for (let ix = 0; ix < offsetsX.length; ix++) {
+          for (let iy = 0; iy < offsetsY.length; iy++) {
+            const ox = x + offsetsX[ix];
+            const oy = y + offsetsY[iy];
+            const tx = (lx, ly) => ox + (lx * cosA - ly * sinA) * scale;
+            const ty = (lx, ly) => oy + (lx * sinA + ly * cosA) * scale;
+
+            ctx.strokeStyle = `rgba(244, 250, 255, ${alpha})`;
+            ctx.lineWidth = scale >= 1 ? 2.0 : 1.5;
+
+            // Outer delta wings (Nose -> Left Wing -> Inner Notch -> Right Wing -> Nose)
+            ctx.beginPath();
+            ctx.moveTo(tx(18, 0), ty(18, 0));
+            ctx.lineTo(tx(-13, -11), ty(-13, -11));
+            ctx.lineTo(tx(-8, -6), ty(-8, -6));
+            ctx.lineTo(tx(-8, 6), ty(-8, 6));
+            ctx.lineTo(tx(-13, 11), ty(-13, 11));
+            ctx.closePath();
+            ctx.stroke();
+
+            // Authentic flickering triangular thruster flame (alternates every 2 frames)
+            if (thrusting && ((this.tick >> 1) & 1) === 0) {
+              const flameLen = 19 + (this.tick % 4) * 2.2;
+              ctx.beginPath();
+              ctx.moveTo(tx(-8, -4.5), ty(-8, -4.5));
+              ctx.lineTo(tx(-flameLen, 0), ty(-flameLen, 0));
+              ctx.lineTo(tx(-8, 4.5), ty(-8, 4.5));
+              ctx.stroke();
+            }
+
+            // Brief hyperspace re-entry flash ring
+            if (scale >= 1 && this.ship.hyperReentryFlash > 0) {
+              const r = 16 + (10 - this.ship.hyperReentryFlash) * 2.4;
+              ctx.strokeStyle = `rgba(210, 238, 255, ${this.ship.hyperReentryFlash / 14})`;
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(ox, oy, r, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      drawSaucer(ctx, s) {
+        const sc = s.isSmall ? 0.56 : 1.0;
+        const dim = this.mode === "ATTRACT" && this.attractPage === 1 ? 0.45 : 0.98;
+        ctx.strokeStyle = `rgba(242, 250, 255, ${dim})`;
+        ctx.lineWidth = 1.9;
+
+        const offsetsY = [0];
+        if (s.y < 24) offsetsY.push(SCREEN_H);
+        else if (s.y > SCREEN_H - 24) offsetsY.push(-SCREEN_H);
+
+        for (let iy = 0; iy < offsetsY.length; iy++) {
+          const sy = s.y + offsetsY[iy];
+          const px = (dx) => s.x + dx * sc;
+          const py = (dy) => sy + dy * sc;
+
+          // Classic Atari double-trapezoid saucer silhouette with cockpit dome & equator belt
+          ctx.beginPath();
+          // Lower hull
+          ctx.moveTo(px(-24), py(2));
+          ctx.lineTo(px(-14), py(10));
+          ctx.lineTo(px(14), py(10));
+          ctx.lineTo(px(24), py(2));
+          // Equator belt
+          ctx.lineTo(px(-24), py(2));
+          // Upper hull
+          ctx.moveTo(px(-24), py(2));
+          ctx.lineTo(px(-11), py(-6));
+          ctx.lineTo(px(11), py(-6));
+          ctx.lineTo(px(24), py(2));
+          // Cockpit dome
+          ctx.moveTo(px(-11), py(-6));
+          ctx.lineTo(px(-6), py(-13));
+          ctx.lineTo(px(6), py(-13));
+          ctx.lineTo(px(11), py(-6));
+          ctx.stroke();
+        }
+      }
+
+      drawBullets(ctx) {
+        // Real vector monitors dwell on bullet dots so they glow intense bright white
+        ctx.fillStyle = "#ffffff";
+        for (let i = 0; i < this.bullets.length; i++) {
+          const b = this.bullets[i];
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#eaf6ff";
+        for (let i = 0; i < this.saucerBullets.length; i++) {
+          const b = this.saucerBullets[i];
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      drawParticles(ctx) {
+        for (let i = 0; i < this.particles.length; i++) {
+          const pt = this.particles[i];
+          const a = Math.max(0.15, pt.life / pt.maxLife);
+          ctx.fillStyle = `rgba(236, 246, 255, ${a})`;
+          ctx.fillRect(pt.x - 1.3, pt.y - 1.3, 2.6, 2.6);
+        }
+      }
+
+      drawShipDebris(ctx) {
+        for (let i = 0; i < this.shipDebris.length; i++) {
+          const d = this.shipDebris[i];
+          const a = Math.max(0.12, d.life / d.maxLife);
+          const dx = Math.cos(d.angle) * d.halfLen;
+          const dy = Math.sin(d.angle) * d.halfLen;
+          ctx.strokeStyle = `rgba(238, 246, 255, ${a})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(d.x - dx, d.y - dy);
+          ctx.lineTo(d.x + dx, d.y + dy);
+          ctx.stroke();
+        }
+      }
+
+      drawVectorText(ctx, text, x, y, scale, align, alpha) {
+        const str = String(text).toUpperCase();
+        const charW = 4 * scale;
+        const spacing = 2.2 * scale;
+        const step = charW + spacing;
+        const totalW = str.length > 0 ? str.length * step - spacing : 0;
+
+        let startX = x;
+        if (align === "center") startX = x - totalW * 0.5;
+        else if (align === "right") startX = x - totalW;
+
+        ctx.strokeStyle = `rgba(238, 246, 255, ${alpha !== undefined ? alpha : 0.96})`;
+        ctx.lineWidth = Math.max(1.3, Math.min(2.4, scale * 0.52));
+
+        for (let i = 0; i < str.length; i++) {
+          const glyph = DVG_FONT[str[i]];
+          if (!glyph) continue;
+          const gx = startX + i * step;
+          for (let s = 0; s < glyph.length; s++) {
+            const poly = glyph[s];
+            if (poly.length < 2) continue;
+            ctx.beginPath();
+            ctx.moveTo(gx + poly[0][0] * scale, y + poly[0][1] * scale);
+            for (let p = 1; p < poly.length; p++) {
+              ctx.lineTo(gx + poly[p][0] * scale, y + poly[p][1] * scale);
+            }
+            ctx.stroke();
+          }
+        }
+      }
+
+      formatScore(score) {
+        return String(Math.floor(score)).padStart(2, "0");
+      }
+
+      drawHUD(ctx) {
+        // Authentic 1979 Atari top bar layout:
+        // Left: Player 1 Score + reserve ships directly below
+        // Center: High Score (smaller digits)
+        // Right: Player 2 Score + reserve ships (when 2P active or in attract)
+        const p1 = this.players[0];
+        const p2 = this.players[1];
+
+        const blinkActive = ((this.tick >> 4) & 1) === 0;
+        const isPlayingOrBanner = this.mode === "PLAYING" || this.mode === "PLAYER_BANNER";
+
+        // Player 1 score (top-left)
+        const p1Alpha = isPlayingOrBanner && this.activePlayerIdx === 0 && !blinkActive ? 0.65 : 0.98;
+        this.drawVectorText(ctx, this.formatScore(p1.score), 165, 26, 4.2, "right", p1Alpha);
+
+        // High Score (top-center)
+        this.drawVectorText(ctx, this.formatScore(this.hiScore), SCREEN_W * 0.5, 28, 3.0, "center", 0.85);
+
+        // Player 2 score (top-right, visible during 2P game or if P2 scored)
+        if (this.numPlayers === 2 || p2.score > 0 || this.mode === "ATTRACT") {
+          const p2Alpha =
+            this.mode === "ATTRACT"
+              ? 0.65
+              : isPlayingOrBanner && this.activePlayerIdx === 1 && !blinkActive
+                ? 0.65
+                : 0.98;
+          this.drawVectorText(ctx, this.formatScore(p2.score), SCREEN_W - 72, 26, 4.2, "right", p2Alpha);
+        }
+
+        // Reserve ships icons under score (authentic upright mini vector ships)
+        if (this.mode !== "ATTRACT") {
+          const drawLivesRow = (lives, startX, dir) => {
+            const shown = Math.min(8, Math.max(0, lives));
+            for (let i = 0; i < shown; i++) {
+              this.drawShip(ctx, startX + i * 22 * dir, 76, -Math.PI * 0.5, false, 0.62, 0.9);
+            }
+          };
+          drawLivesRow(p1.lives, 84, 1);
+          if (this.numPlayers === 2) {
+            drawLivesRow(p2.lives, SCREEN_W - 84, -1);
+          }
+        }
+      }
+
+      drawAttractOverlay(ctx) {
+        const blink = ((this.tick >> 4) & 1) === 0;
+
+        if (this.attractPage === 0) {
+          // Authentic Atari Asteroids attract screen
+          this.drawVectorText(ctx, "ASTEROIDS", SCREEN_W * 0.5, 178, 6.8, "center", 0.96);
+          if (blink) {
+            const prompt = this.credits > 0 ? "PUSH START" : "PUSH START OR INSERT COIN";
+            this.drawVectorText(ctx, prompt, SCREEN_W * 0.5, 290, 3.4, "center", 0.98);
+          }
+          this.drawVectorText(ctx, "1 COIN 1 PLAY", SCREEN_W * 0.5, 598, 2.8, "center", 0.82);
+        } else if (this.highScores.length > 0) {
+          // Authentic Top-10 High Scores Page
+          this.drawVectorText(ctx, "HIGH SCORES", SCREEN_W * 0.5, 114, 4.6, "center", 0.98);
+          const count = Math.min(10, this.highScores.length);
+          for (let i = 0; i < count; i++) {
+            const entry = this.highScores[i];
+            const rowY = 176 + i * 38;
+            const rank = String(i + 1).padStart(2, " ") + ".";
+            const sc = String(entry.score).padStart(6, " ");
+            this.drawVectorText(ctx, rank, 340, rowY, 3.0, "right", 0.92);
+            this.drawVectorText(ctx, sc, 545, rowY, 3.0, "right", 0.96);
+            this.drawVectorText(ctx, entry.initials, 610, rowY, 3.0, "left", 0.96);
+          }
+          if (blink) {
+            this.drawVectorText(ctx, "PUSH START", SCREEN_W * 0.5, 588, 3.0, "center", 0.92);
+          }
+        } else {
+          // Cold-boot scoring table when no high scores have been recorded yet
+          this.drawVectorText(ctx, "SCORING", SCREEN_W * 0.5, 148, 4.4, "center", 0.98);
+          this.drawVectorText(ctx, "LARGE ASTEROID     20 PTS", SCREEN_W * 0.5, 232, 2.7, "center", 0.9);
+          this.drawVectorText(ctx, "MEDIUM ASTEROID    50 PTS", SCREEN_W * 0.5, 280, 2.7, "center", 0.9);
+          this.drawVectorText(ctx, "SMALL ASTEROID    100 PTS", SCREEN_W * 0.5, 328, 2.7, "center", 0.9);
+          this.drawVectorText(ctx, "LARGE SAUCER      200 PTS", SCREEN_W * 0.5, 376, 2.7, "center", 0.9);
+          this.drawVectorText(ctx, "SMALL SAUCER     1000 PTS", SCREEN_W * 0.5, 424, 2.7, "center", 0.96);
+          this.drawVectorText(ctx, "BONUS SHIP EVERY 10000", SCREEN_W * 0.5, 492, 2.3, "center", 0.78);
+          if (blink) {
+            this.drawVectorText(ctx, "PUSH START", SCREEN_W * 0.5, 578, 3.0, "center", 0.92);
+          }
+        }
+
+        // Subtle difficulty & credits readout + authentic copyright footer
+        const preset = this.getPreset();
+        const creditStr = this.credits > 0 ? "CREDITS " + this.credits : "FREE PLAY READY";
+        this.drawVectorText(
+          ctx,
+          "DIFFICULTY: " + preset.label + "  -  " + creditStr,
+          SCREEN_W * 0.5,
+          652,
+          2.1,
+          "center",
+          0.66
+        );
+        this.drawVectorText(ctx, "@ 1979 ATARI INC", SCREEN_W * 0.5, 712, 2.5, "center", 0.85);
+      }
+
+      drawHighScoreEntryOverlay(ctx) {
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+        const blink = ((this.tick >> 3) & 1) === 0;
+
+        this.drawVectorText(
+          ctx,
+          "PLAYER " + (this.entryPlayerIdx + 1),
+          SCREEN_W * 0.5,
+          148,
+          4.0,
+          "center",
+          0.98
+        );
+        this.drawVectorText(
+          ctx,
+          "YOUR SCORE IS ONE OF THE TEN BEST",
+          SCREEN_W * 0.5,
+          216,
+          2.6,
+          "center",
+          0.92
+        );
+        this.drawVectorText(
+          ctx,
+          "PLEASE ENTER YOUR INITIALS",
+          SCREEN_W * 0.5,
+          258,
+          2.6,
+          "center",
+          0.92
+        );
+        this.drawVectorText(
+          ctx,
+          "ROTATE OR TYPE LETTERS",
+          SCREEN_W * 0.5,
+          312,
+          2.1,
+          "center",
+          0.74
+        );
+        this.drawVectorText(
+          ctx,
+          "PUSH FIRE OR ENTER TO CONFIRM",
+          SCREEN_W * 0.5,
+          346,
+          2.1,
+          "center",
+          0.74
+        );
+
+        // Draw 3 large vector initial slots with underlines
+        for (let i = 0; i < 3; i++) {
+          const cx = SCREEN_W * 0.5 + (i - 1) * 78;
+          const ch = alphabet[this.entryChars[i]] || " ";
+          const isCurrent = i === this.entryCursor;
+          if (!isCurrent || blink) {
+            this.drawVectorText(ctx, ch, cx, 430, 7.2, "center", 1.0);
+          }
+          // Underline slot
+          ctx.strokeStyle = isCurrent ? "rgba(255, 255, 255, 1)" : "rgba(238, 246, 255, 0.55)";
+          ctx.lineWidth = isCurrent ? 2.6 : 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 20, 488);
+          ctx.lineTo(cx + 20, 488);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. CABINET DOM WIRING, KEYBOARD / TOUCH INPUTS & MAIN 60HZ LOOP
+    // =========================================================================
+    const cabinetEl = document.getElementById("cabinet");
+    const canvasEl = document.getElementById("screen");
+    const crtGlassEl = document.getElementById("crt-glass");
+
+    const btnCoin = document.getElementById("btn-coin");
+    const btn1p = document.getElementById("btn-1p");
+    const btn2p = document.getElementById("btn-2p");
+    const btnDifficulty = document.getElementById("btn-difficulty");
+    const btnPause = document.getElementById("btn-pause");
+    const btnMute = document.getElementById("btn-mute");
+    const btnDip = document.getElementById("btn-dip");
+    const btnDipClose = document.getElementById("btn-dip-close");
+    const dipPanel = document.getElementById("dip-panel");
+    const btnFullscreen = document.getElementById("btn-fullscreen");
+    const btnFsExit = document.getElementById("btn-fs-exit");
+    const btnResetCabinet = document.getElementById("btn-reset-cabinet");
+    const btnResetHi = document.getElementById("btn-reset-hi");
+
+    const dipDifficulty = document.getElementById("dip-difficulty");
+    const dipLives = document.getElementById("dip-lives");
+    const dipBonus = document.getElementById("dip-bonus");
+    const dipFireMode = document.getElementById("dip-fire-mode");
+    const dipPhosphor = document.getElementById("dip-phosphor");
+
+    const audio = new AsteroidsAudio();
+    const engine = new AsteroidsEngine(canvasEl, audio);
+
+    function isNativeFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function isFullscreenActive() {
+      return isNativeFullscreen() || document.body.classList.contains("is-theater");
+    }
+
+    function syncFullscreenUI() {
+      const active = isFullscreenActive();
+      if (btnFullscreen) {
+        btnFullscreen.classList.toggle("is-active", active);
+        btnFullscreen.setAttribute("aria-pressed", String(active));
+        btnFullscreen.textContent = active ? "EXIT" : "FULL";
+      }
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreenActive()) {
+        exitFullscreen();
+        return;
+      }
+      if (cabinetEl && typeof cabinetEl.requestFullscreen === "function") {
+        cabinetEl.requestFullscreen().catch(() => {
+          document.body.classList.add("is-theater");
+          syncFullscreenUI();
+        });
+      } else if (cabinetEl && typeof cabinetEl.webkitRequestFullscreen === "function") {
+        try {
+          cabinetEl.webkitRequestFullscreen();
+        } catch {
+          document.body.classList.add("is-theater");
+        }
+        syncFullscreenUI();
+      } else {
+        document.body.classList.add("is-theater");
+        syncFullscreenUI();
+      }
+    }
+
+    function exitFullscreen() {
+      document.body.classList.remove("is-theater");
+      if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitFullscreenElement && typeof document.webkitExitFullscreen === "function") {
+        try { document.webkitExitFullscreen(); } catch {}
+      }
+      syncFullscreenUI();
+    }
+
+    document.addEventListener("fullscreenchange", syncFullscreenUI);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+
+    function toggleDip(forceState) {
+      if (!dipPanel || !btnDip) return;
+      const next = typeof forceState === "boolean" ? forceState : !dipPanel.classList.contains("is-open");
+      dipPanel.classList.toggle("is-open", next);
+      btnDip.classList.toggle("is-active", next);
+      btnDip.setAttribute("aria-expanded", String(next));
+    }
+
+    function syncUI() {
+      const preset = engine.getPreset();
+      if (btnDifficulty) {
+        btnDifficulty.textContent = "DIFF: " + preset.shortLabel;
+        btnDifficulty.classList.remove("is-diff-easy", "is-diff-hard", "is-diff-very-hard");
+        if (preset.id === "easy") btnDifficulty.classList.add("is-diff-easy");
+        else if (preset.id === "hard") btnDifficulty.classList.add("is-diff-hard");
+        else if (preset.id === "very_hard") btnDifficulty.classList.add("is-diff-very-hard");
+      }
+      if (dipDifficulty) dipDifficulty.value = engine.difficulty;
+      if (dipLives) dipLives.value = String(engine.dipLives);
+      if (dipBonus) dipBonus.value = String(engine.dipBonus);
+      if (dipFireMode) dipFireMode.value = engine.dipFireMode;
+      if (dipPhosphor) dipPhosphor.value = engine.phosphorMode;
+
+      if (btnPause) {
+        btnPause.textContent = engine.paused ? "RESUME" : "PAUSE";
+        btnPause.classList.toggle("is-active", engine.paused);
+      }
+      if (btnMute) {
+        btnMute.textContent = audio.muted ? "SOUND: OFF" : "SOUND: ON";
+        btnMute.classList.toggle("is-active", audio.muted);
+      }
+      if (crtGlassEl) {
+        crtGlassEl.classList.toggle("is-off", engine.phosphorMode !== "bloom");
+      }
+      syncFullscreenUI();
+    }
+
+    // Button listeners
+    if (btnCoin) {
+      btnCoin.addEventListener("click", () => {
+        audio.ensure();
+        engine.insertCoin();
+        btnCoin.blur();
+        syncUI();
+      });
+    }
+    if (btn1p) {
+      btn1p.addEventListener("click", () => {
+        audio.ensure();
+        engine.startGame(1);
+        btn1p.blur();
+        syncUI();
+      });
+    }
+    if (btn2p) {
+      btn2p.addEventListener("click", () => {
+        audio.ensure();
+        engine.startGame(2);
+        btn2p.blur();
+        syncUI();
+      });
+    }
+    if (btnDifficulty) {
+      btnDifficulty.addEventListener("click", () => {
+        engine.cycleDifficulty();
+        btnDifficulty.blur();
+        syncUI();
+        engine.render();
+      });
+    }
+    if (btnPause) {
+      btnPause.addEventListener("click", () => {
+        engine.togglePause();
+        btnPause.blur();
+        syncUI();
+        engine.render();
+      });
+    }
+    if (btnMute) {
+      btnMute.addEventListener("click", () => {
+        audio.setMuted(!audio.muted);
+        btnMute.blur();
+        syncUI();
+      });
+    }
+    if (btnDip) {
+      btnDip.addEventListener("click", () => {
+        toggleDip();
+        btnDip.blur();
+      });
+    }
+    if (btnDipClose) {
+      btnDipClose.addEventListener("click", () => {
+        toggleDip(false);
+        btnDipClose.blur();
+      });
+    }
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener("click", () => {
+        toggleFullscreen();
+        btnFullscreen.blur();
+      });
+    }
+    if (btnFsExit) {
+      btnFsExit.addEventListener("click", () => {
+        exitFullscreen();
+        btnFsExit.blur();
+      });
+    }
+    if (btnResetCabinet) {
+      btnResetCabinet.addEventListener("click", () => {
+        engine.resetCabinet();
+        toggleDip(false);
+        btnResetCabinet.blur();
+        syncUI();
+        engine.render();
+      });
+    }
+    if (btnResetHi) {
+      btnResetHi.addEventListener("click", () => {
+        engine.resetHiScore();
+        btnResetHi.blur();
+        engine.render();
+      });
+    }
+
+    if (dipDifficulty) {
+      dipDifficulty.addEventListener("change", () => {
+        engine.setDifficulty(dipDifficulty.value);
+        dipDifficulty.blur();
+        syncUI();
+        engine.render();
+      });
+    }
+    if (dipLives) {
+      dipLives.addEventListener("change", () => {
+        const v = parseInt(dipLives.value, 10);
+        if ([3, 4, 5].includes(v)) engine.dipLives = v;
+        dipLives.blur();
+      });
+    }
+    if (dipBonus) {
+      dipBonus.addEventListener("change", () => {
+        const v = parseInt(dipBonus.value, 10);
+        if ([0, 10000, 20000].includes(v)) engine.dipBonus = v;
+        dipBonus.blur();
+      });
+    }
+    if (dipFireMode) {
+      dipFireMode.addEventListener("change", () => {
+        engine.dipFireMode = dipFireMode.value === "manual" ? "manual" : "repeat";
+        dipFireMode.blur();
+      });
+    }
+    if (dipPhosphor) {
+      dipPhosphor.addEventListener("change", () => {
+        engine.phosphorMode = dipPhosphor.value === "crisp" ? "crisp" : "bloom";
+        engine.needsHardClear = true;
+        dipPhosphor.blur();
+        syncUI();
+        engine.render();
+      });
+    }
+
+    // Touch controls (Atari 5-button layout)
+    function bindTouchButton(id, inputName, entryAction) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const down = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        audio.ensure();
+        if (engine.mode === "HIGH_SCORE_ENTRY" && entryAction) {
+          entryAction();
+        } else {
+          engine.inputs[inputName] = true;
+        }
+        el.classList.add("is-pressed");
+      };
+      const up = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        engine.inputs[inputName] = false;
+        el.classList.remove("is-pressed");
+      };
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("pointerleave", up);
+    }
+
+    bindTouchButton("touch-left", "left", () => engine.handleHighScoreStepLetter(-1));
+    bindTouchButton("touch-right", "right", () => engine.handleHighScoreStepLetter(1));
+    bindTouchButton("touch-thrust", "thrust", () => engine.handleHighScoreConfirm());
+    bindTouchButton("touch-fire", "fire", () => engine.handleHighScoreConfirm());
+    bindTouchButton("touch-hyper", "hyper", () => engine.handleHighScoreConfirm());
+
+    // Keyboard controls
+    window.addEventListener("keydown", (e) => {
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      const code = e.code;
+
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code)) {
+        if (e.preventDefault) e.preventDefault();
+      }
+      audio.ensure();
+
+      // Dedicated High-Score 3-initial entry handling
+      if (engine.mode === "HIGH_SCORE_ENTRY") {
+        if (code === "ArrowLeft" && !e.repeat) {
+          engine.handleHighScoreStepLetter(-1);
+        } else if (code === "ArrowRight" && !e.repeat) {
+          engine.handleHighScoreStepLetter(1);
+        } else if (code === "Backspace" && !e.repeat) {
+          engine.handleHighScoreBackspace();
+        } else if ((code === "Enter" || code === "Space" || code === "ShiftLeft" || code === "ShiftRight") && !e.repeat) {
+          engine.handleHighScoreConfirm();
+        } else if (e.key && e.key.length === 1 && /^[a-zA-Z]$/.test(e.key) && !e.repeat) {
+          engine.handleHighScoreCharInput(e.key);
+        } else if (code === "Escape") {
+          toggleDip(false);
+          if (isFullscreenActive()) exitFullscreen();
+        }
+        return;
+      }
+
+      if (code === "ArrowLeft" || code === "KeyA") {
+        engine.inputs.left = true;
+      } else if (code === "ArrowRight" || code === "KeyD") {
+        engine.inputs.right = true;
+      } else if (code === "ArrowUp" || code === "KeyW") {
+        engine.inputs.thrust = true;
+      } else if (code === "Space" || code === "KeyZ" || code === "KeyX") {
+        engine.inputs.fire = true;
+      } else if (code === "ArrowDown" || code === "KeyS" || code === "KeyH" || code === "ShiftLeft" || code === "ShiftRight") {
+        engine.inputs.hyper = true;
+      } else if ((code === "Digit5" || code === "KeyC") && !e.repeat) {
+        engine.insertCoin();
+      } else if ((code === "Digit1" || code === "Enter") && !e.repeat) {
+        if (engine.mode === "ATTRACT" || engine.mode === "GAME_OVER") {
+          engine.startGame(1);
+          syncUI();
+        }
+      } else if (code === "Digit2" && !e.repeat) {
+        if (engine.mode === "ATTRACT" || engine.mode === "GAME_OVER") {
+          engine.startGame(2);
+          syncUI();
+        }
+      } else if (code === "KeyP" && !e.repeat) {
+        engine.togglePause();
+        syncUI();
+      } else if (code === "KeyM" && !e.repeat) {
+        audio.setMuted(!audio.muted);
+        syncUI();
+      } else if (code === "KeyF" && !e.repeat) {
+        toggleFullscreen();
+      } else if (code === "Escape") {
+        toggleDip(false);
+        if (isFullscreenActive()) exitFullscreen();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const code = e.code;
+      if (code === "ArrowLeft" || code === "KeyA") engine.inputs.left = false;
+      else if (code === "ArrowRight" || code === "KeyD") engine.inputs.right = false;
+      else if (code === "ArrowUp" || code === "KeyW") engine.inputs.thrust = false;
+      else if (code === "Space" || code === "KeyZ" || code === "KeyX") engine.inputs.fire = false;
+      else if (code === "ArrowDown" || code === "KeyS" || code === "KeyH" || code === "ShiftLeft" || code === "ShiftRight") {
+        engine.inputs.hyper = false;
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      engine.inputs.left = false;
+      engine.inputs.right = false;
+      engine.inputs.thrust = false;
+      engine.inputs.fire = false;
+      engine.inputs.hyper = false;
+      audio.stopContinuous();
+    });
+
+    // Expose cabinet internals for inspection / automated verification
+    window.__ASTEROIDS__ = {
+      engine,
+      audio,
+      CONSTANTS: {
+        SCREEN_W,
+        SCREEN_H,
+        SCORE_TABLE,
+        ASTEROID_SHAPES,
+        ASTEROID_TIERS,
+        SHIP_VERTICES,
+        STORAGE_KEY,
+        HIGH_TABLE_STORAGE_KEY,
+        DIFFICULTY_STORAGE_KEY,
+        DIFFICULTY_ORDER,
+        DIFFICULTY_PRESETS
+      },
+      DVG_FONT,
+      toggleFullscreen,
+      exitFullscreen,
+      isFullscreenActive
+    };
+
+    syncUI();
+    engine.render();
+
+    if (!window.__ASTEROIDS_NO_RAF__ && typeof requestAnimationFrame === "function") {
+      const STEP_MS = 1000 / 60;
+      let lastTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+      let accumulator = 0;
+
+      const loop = (now) => {
+        const dt = Math.min(100, Math.max(0, now - lastTime));
+        lastTime = now;
+        accumulator += dt;
+        while (accumulator >= STEP_MS) {
+          engine.stepFrame();
+          accumulator -= STEP_MS;
+        }
+        engine.render();
+        requestAnimationFrame(loop);
+      };
+
+      requestAnimationFrame(loop);
+    }
+  })();
+  </script>
+</body>
+</html>

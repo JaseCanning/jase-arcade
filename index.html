@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Jase's Arcade — Classic Cabinet Selector</title>
-  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Pac-Man (1980), Defender (1981), Out Run (1986), and upcoming classic arcade replicas." />
+  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Asteroids (1979), Pac-Man (1980), Defender (1981), Out Run (1986), and upcoming classic arcade replicas." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23050608'/%3E%3Cpath fill='%2338ff5b' d='M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./arcade-config.js"></script>
@@ -732,8 +732,137 @@
       ctx.fillRect(100, 121, 3, 3);
     }
 
+    function drawAsteroidsPreview(canvas, frame) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const W = 112;
+      const H = 128;
+      ctx.save();
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#eef6ff";
+      ctx.lineWidth = 1.1;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(160, 218, 255, 0.75)";
+      ctx.shadowBlur = 3;
+
+      const drawPoly = (pts, cx, cy, scale) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + pts[0][0] * scale, cy + pts[0][1] * scale);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(cx + pts[i][0] * scale, cy + pts[i][1] * scale);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      };
+
+      // Mini top HUD score bars & reserve ship ticks
+      ctx.fillStyle = "#eef6ff";
+      ctx.fillRect(10, 6, 18, 2);
+      ctx.fillRect(48, 6, 16, 1);
+      ctx.fillRect(86, 6, 14, 2);
+      // Reserve mini ships under 1P score
+      for (let i = 0; i < 3; i++) {
+        const sx = 13 + i * 7;
+        ctx.beginPath();
+        ctx.moveTo(sx, 12);
+        ctx.lineTo(sx - 2.2, 17);
+        ctx.lineTo(sx, 15.6);
+        ctx.lineTo(sx + 2.2, 17);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Authentic 1979 Atari jagged asteroid outlines
+      const rockA = [
+        [0, -0.5], [0.5, -1], [1, -0.5], [0.75, 0], [1, 0.5],
+        [0.25, 1], [-0.5, 1], [-1, 0.5], [-1, -0.5], [-0.5, -1]
+      ];
+      const rockB = [
+        [-0.5, -1], [0.5, -1], [1, -0.25], [1, 0.25], [0.25, 1],
+        [-0.25, 1], [-0.25, 0.25], [-0.75, 1], [-1, 0.25], [-0.5, 0], [-1, -0.25]
+      ];
+      const rockC = [
+        [-0.25, -1], [0.5, -1], [1, -0.5], [0.25, -0.25], [1, 0.25],
+        [0.5, 1], [0, 0.75], [-0.5, 1], [-1, 0.5], [-0.75, 0], [-1, -0.5]
+      ];
+
+      const shift = frame === 0 ? 0 : 4;
+      drawPoly(rockA, 24 + shift, 44 - shift * 0.5, 13);
+      drawPoly(rockB, 84 - shift, 38 + shift * 0.5, 11);
+      drawPoly(rockC, 22 - shift * 0.5, 98 + shift * 0.5, 12);
+      drawPoly(rockA, 88 + shift * 0.5, 96 - shift * 0.5, 9);
+      drawPoly(rockC, 66 + shift * 0.5, 108, 6);
+
+      // Iconic Atari Saucer cruising across upper mid-screen
+      const ux = frame === 0 ? 74 : 68;
+      const uy = 62;
+      ctx.beginPath();
+      ctx.moveTo(ux - 10, uy + 1);
+      ctx.lineTo(ux - 6, uy + 4.5);
+      ctx.lineTo(ux + 6, uy + 4.5);
+      ctx.lineTo(ux + 10, uy + 1);
+      ctx.lineTo(ux - 10, uy + 1);
+      ctx.moveTo(ux - 10, uy + 1);
+      ctx.lineTo(ux - 5, uy - 2.5);
+      ctx.lineTo(ux + 5, uy - 2.5);
+      ctx.lineTo(ux + 10, uy + 1);
+      ctx.moveTo(ux - 5, uy - 2.5);
+      ctx.lineTo(ux - 2.5, uy - 5.5);
+      ctx.lineTo(ux + 2.5, uy - 5.5);
+      ctx.lineTo(ux + 5, uy - 2.5);
+      ctx.stroke();
+
+      // Player delta ship aiming up-right with flickering thruster flame
+      const sx = 46;
+      const sy = 76;
+      const ang = -0.78;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const tx = (lx, ly) => sx + (lx * ca - ly * sa);
+      const ty = (lx, ly) => sy + (lx * sa + ly * ca);
+
+      ctx.beginPath();
+      ctx.moveTo(tx(8, 0), ty(8, 0));
+      ctx.lineTo(tx(-6, -5), ty(-6, -5));
+      ctx.lineTo(tx(-3.5, -2.5), ty(-3.5, -2.5));
+      ctx.lineTo(tx(-3.5, 2.5), ty(-3.5, 2.5));
+      ctx.lineTo(tx(-6, 5), ty(-6, 5));
+      ctx.closePath();
+      ctx.stroke();
+
+      if (frame === 1) {
+        ctx.beginPath();
+        ctx.moveTo(tx(-3.5, -2), ty(-3.5, -2));
+        ctx.lineTo(tx(-9.5, 0), ty(-9.5, 0));
+        ctx.lineTo(tx(-3.5, 2), ty(-3.5, 2));
+        ctx.stroke();
+      }
+
+      // Bright vector laser shots & explosion debris dots
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(frame === 0 ? 57 : 63, frame === 0 ? 64 : 58, 2, 2);
+      ctx.fillRect(frame === 0 ? 65 : 70, frame === 0 ? 55 : 50, 2, 2);
+
+      // Particle burst near top-right rock
+      const burst = [
+        [75, 42], [79, 36], [82, 45], [73, 47], [86, 41]
+      ];
+      for (let i = 0; i < burst.length; i++) {
+        ctx.fillRect(burst[i][0] + (frame === 0 ? 0 : (i % 2 ? 2 : -2)), burst[i][1] + (frame === 0 ? 0 : (i % 2 ? -2 : 2)), 1.5, 1.5);
+      }
+
+      ctx.restore();
+    }
+
     function drawGamePreview(id, canvas, frame) {
-      if (id === "pacman") {
+      if (id === "asteroids") {
+        drawAsteroidsPreview(canvas, frame);
+      } else if (id === "pacman") {
         drawPacManPreview(canvas, frame);
       } else if (id === "outrun") {
         drawOutRunPreview(canvas, frame);

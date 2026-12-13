@@ -80,6 +80,19 @@ window.ARCADE_CONFIG = {
       badge: "CABINET #05",
       description: "Hardware-faithful 1980 vertical CRT replica with exact 244-pellet maze, Blinky/Pinky/Inky/Clyde ghost AI (Cruise Elroy & UP-overflow bug), 3 coffee-break intermissions, Namco WSG audio, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD Steer · 1/2 Start · P Pause · F Fullscreen"
+    },
+    {
+      id: "asteroids",
+      title: "ASTEROIDS",
+      year: "1979",
+      maker: "ATARI",
+      players: "1-2P",
+      path: "./games/asteroids/index.html",
+      hiScoreKey: "asteroids_1979_hi_score_v1",
+      scoreWrap: 1000000,
+      badge: "CABINET #06",
+      description: "Hardware-faithful 1979 DVG monochrome vector CRT replica with phosphor bloom, exact 4 asteroid shapes, Newtonian thrust & drag, hyperspace, Large & Small saucers, 3-initial high-score table, accelerating heartbeat synth, and Easy/Normal/Hard/Very Hard difficulty.",
+      controls: "Arrows / WASD Rotate & Thrust · Space Fire · H / Shift Hyper"
     }
   ]
 };

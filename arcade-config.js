@@ -67,6 +67,19 @@ window.ARCADE_CONFIG = {
       badge: "CABINET #04",
       description: "Hardware-faithful 1986 Sega Super-Scaler replica with 15 branching stages, dual-road forks, 5 Goal endings, FM car radio music selector, LO/HI gearbox, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD Drive · Space/Shift Gear LO/HI · F Fullscreen"
+    },
+    {
+      id: "pacman",
+      title: "PAC-MAN",
+      year: "1980",
+      maker: "NAMCO / MIDWAY",
+      players: "1-2P",
+      path: "./games/pacman/index.html",
+      hiScoreKey: "pacman_1980_hi_score_v1",
+      scoreWrap: 1000000,
+      badge: "CABINET #05",
+      description: "Hardware-faithful 1980 vertical CRT replica with exact 244-pellet maze, Blinky/Pinky/Inky/Clyde ghost AI (Cruise Elroy & UP-overflow bug), 3 coffee-break intermissions, Namco WSG audio, and Easy/Normal/Hard/Very Hard difficulty.",
+      controls: "Arrows / WASD Steer · 1/2 Start · P Pause · F Fullscreen"
     }
   ]
 };

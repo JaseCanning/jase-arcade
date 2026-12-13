@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Jase's Arcade — Classic Cabinet Selector</title>
-  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Defender (1981), Out Run (1986), and upcoming classic arcade replicas." />
+  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Pac-Man (1980), Defender (1981), Out Run (1986), and upcoming classic arcade replicas." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23050608'/%3E%3Cpath fill='%2338ff5b' d='M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./arcade-config.js"></script>
@@ -579,8 +579,163 @@
       ctx.fillRect(102, 124, 2, 2);
     }
 
+    function drawPacManPreview(canvas, frame) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const W = 112;
+      const H = 128;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
+
+      // Top HUD bars (1UP / HIGH SCORE / 2UP)
+      ctx.fillStyle = "#dedeff";
+      ctx.fillRect(12, 3, 14, 2);
+      ctx.fillRect(36, 3, 40, 2);
+      ctx.fillRect(86, 3, 14, 2);
+      ctx.fillRect(14, 7, 16, 2);
+      ctx.fillRect(46, 7, 20, 2);
+
+      // Mini classic Pac-Man blue maze walls (y = 14..116)
+      const strokeBox = (x, y, w, h, col = "#2121de") => {
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, w, 1);
+        ctx.fillRect(x, y + h - 1, w, 1);
+        ctx.fillRect(x, y, 1, h);
+        ctx.fillRect(x + w - 1, y, 1, h);
+      };
+
+      // Outer border with side warp tunnel cutouts
+      ctx.fillStyle = "#2121de";
+      ctx.fillRect(4, 14, W - 8, 1);
+      ctx.fillRect(4, 114, W - 8, 1);
+      ctx.fillRect(4, 14, 1, 36);
+      ctx.fillRect(W - 5, 14, 1, 36);
+      ctx.fillRect(4, 74, 1, 41);
+      ctx.fillRect(W - 5, 74, 1, 41);
+      // Tunnel corridors
+      ctx.fillRect(0, 50, 18, 1);
+      ctx.fillRect(0, 58, 18, 1);
+      ctx.fillRect(0, 66, 18, 1);
+      ctx.fillRect(0, 74, 18, 1);
+      ctx.fillRect(W - 18, 50, 18, 1);
+      ctx.fillRect(W - 18, 58, 18, 1);
+      ctx.fillRect(W - 18, 66, 18, 1);
+      ctx.fillRect(W - 18, 74, 18, 1);
+
+      // Upper maze islands
+      strokeBox(12, 22, 16, 9);
+      strokeBox(35, 22, 16, 9);
+      strokeBox(54, 14, 4, 17);
+      strokeBox(61, 22, 16, 9);
+      strokeBox(84, 22, 16, 9);
+      strokeBox(12, 38, 16, 5);
+      strokeBox(42, 38, 28, 5);
+      strokeBox(84, 38, 16, 5);
+
+      // Ghost house + pink gate
+      strokeBox(40, 52, 32, 16);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(52, 52, 8, 2);
+      ctx.fillStyle = "#ffb8de";
+      ctx.fillRect(52, 52, 8, 2);
+
+      // Lower maze islands
+      strokeBox(42, 76, 28, 5);
+      strokeBox(12, 88, 16, 6);
+      strokeBox(35, 88, 16, 6);
+      strokeBox(61, 88, 16, 6);
+      strokeBox(84, 88, 16, 6);
+      strokeBox(12, 101, 34, 5);
+      strokeBox(66, 101, 34, 5);
+
+      // Pellet rows
+      ctx.fillStyle = "#ffb8ae";
+      for (let x = 9; x <= 103; x += 6) {
+        if (x < 50 || x > 62) ctx.fillRect(x, 18, 1, 1);
+        ctx.fillRect(x, 34, 1, 1);
+        ctx.fillRect(x, 110, 1, 1);
+      }
+      for (let y = 24; y <= 104; y += 6) {
+        ctx.fillRect(31, y, 1, 1);
+        ctx.fillRect(80, y, 1, 1);
+      }
+
+      // Blinking power energizers
+      if (frame === 0) {
+        const drawPellet = (px, py) => {
+          ctx.fillStyle = "#ffb8ae";
+          ctx.fillRect(px, py - 1, 3, 5);
+          ctx.fillRect(px - 1, py, 5, 3);
+        };
+        drawPellet(7, 25);
+        drawPellet(102, 25);
+        drawPellet(7, 94);
+        drawPellet(102, 94);
+      }
+
+      // Bonus cherry below ghost house
+      ctx.fillStyle = "#b86820";
+      ctx.fillRect(55, 69, 2, 2);
+      ctx.fillStyle = "#ff0000";
+      ctx.fillRect(53, 71, 3, 3);
+      ctx.fillRect(57, 71, 3, 3);
+
+      // Mini ghost helper (7x7)
+      const drawMiniGhost = (gx, gy, col, frightened) => {
+        ctx.fillStyle = frightened ? "#2121ff" : col;
+        ctx.fillRect(gx + 1, gy, 5, 1);
+        ctx.fillRect(gx, gy + 1, 7, 5);
+        ctx.fillRect(gx, gy + 6, 2, 1);
+        ctx.fillRect(gx + 3, gy + 6, 1, 1);
+        ctx.fillRect(gx + 5, gy + 6, 2, 1);
+        if (frightened) {
+          ctx.fillStyle = "#ffb8ae";
+          ctx.fillRect(gx + 2, gy + 2, 1, 1);
+          ctx.fillRect(gx + 4, gy + 2, 1, 1);
+          ctx.fillRect(gx + 1, gy + 4, 5, 1);
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(gx + 1, gy + 2, 2, 2);
+          ctx.fillRect(gx + 4, gy + 2, 2, 2);
+          ctx.fillStyle = "#2121ff";
+          ctx.fillRect(gx + 1, gy + 3, 1, 1);
+          ctx.fillRect(gx + 4, gy + 3, 1, 1);
+        }
+      };
+
+      // Blinky patrolling above house, Pinky/Inky/Clyde in action
+      drawMiniGhost(frame === 0 ? 52 : 47, 45, "#ff0000", false);
+      drawMiniGhost(frame === 0 ? 45 : 46, 58, "#ffb8ff", false);
+      drawMiniGhost(frame === 0 ? 60 : 59, 58, "#00ffff", false);
+      drawMiniGhost(frame === 0 ? 22 : 18, 80, "#ffb852", true);
+
+      // Iconic Yellow Pac-Man chomping right along bottom corridor
+      const px = frame === 0 ? 46 : 51;
+      const py = 80;
+      ctx.fillStyle = "#ffff00";
+      ctx.fillRect(px + 2, py, 5, 1);
+      ctx.fillRect(px + 1, py + 1, 7, 1);
+      ctx.fillRect(px, py + 2, frame === 0 ? 6 : 8, 1);
+      ctx.fillRect(px, py + 3, frame === 0 ? 4 : 8, 2);
+      ctx.fillRect(px, py + 5, frame === 0 ? 6 : 8, 1);
+      ctx.fillRect(px + 1, py + 6, 7, 1);
+      ctx.fillRect(px + 2, py + 7, 5, 1);
+
+      // Bottom spare lives & cherry fruit indicator
+      ctx.fillStyle = "#ffff00";
+      ctx.fillRect(10, 120, 5, 5);
+      ctx.fillRect(18, 120, 5, 5);
+      ctx.fillStyle = "#ff0000";
+      ctx.fillRect(96, 121, 3, 3);
+      ctx.fillRect(100, 121, 3, 3);
+    }
+
     function drawGamePreview(id, canvas, frame) {
-      if (id === "outrun") {
+      if (id === "pacman") {
+        drawPacManPreview(canvas, frame);
+      } else if (id === "outrun") {
         drawOutRunPreview(canvas, frame);
       } else if (id === "defender") {
         drawDefenderPreview(canvas, frame);

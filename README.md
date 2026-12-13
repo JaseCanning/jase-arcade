@@ -7,6 +7,7 @@ A friends-only retro arcade cabinet hub hosted on GitHub Pages.
   - **Space Invaders (1978)** — hardware-faithful 224×256 1-bit framebuffer, cellophane overlay, 55-alien ripple march, 15-shot UFO scoring table, destructible shields, and synthesized Web Audio.
   - **Galaxian (1979)** — hardware-faithful 224×256 vertical RGB CRT, scrolling twinkling starfield, 46-alien swooping convoy, flagship escort scoring (150–800), and synthesized Web Audio.
   - **Defender (1981)** — hardware-faithful 320×240 horizontal CRT, full-world wraparound scanner, multicolored streak laser, all 6 Williams enemy classes, humanoid abduction & mid-air rescues, smart bombs, hyperspace, and Easy/Normal/Hard difficulty.
+  - **Out Run (1986)** — hardware-faithful 320×224 Sega Super-Scaler CRT, 15 branching stages with live dual-road forks, 5 Goal endings (A–E), FM car radio music selector (Passing Breeze, Magical Sound Shower, Splash Wave), LO/HI gearbox, traffic AI, and Easy/Normal/Hard/Very Hard difficulty.
 
 ## Updating the Passphrase
 

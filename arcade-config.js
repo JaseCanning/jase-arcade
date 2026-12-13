@@ -54,6 +54,19 @@ window.ARCADE_CONFIG = {
       badge: "CABINET #03",
       description: "Hardware-faithful 1981 horizontal CRT replica with wraparound planet scanner, multicolored streak laser, all 6 enemy classes, humanoid rescues, smart bombs, hyperspace, and Easy/Normal/Hard difficulty.",
       controls: "Arrows / WASD Fly · Space Laser · B Bomb · H Hyper"
+    },
+    {
+      id: "outrun",
+      title: "OUT RUN",
+      year: "1986",
+      maker: "SEGA",
+      players: "1P",
+      path: "./games/outrun/index.html",
+      hiScoreKey: "outrun_1986_hi_score_v1",
+      scoreWrap: 100000000,
+      badge: "CABINET #04",
+      description: "Hardware-faithful 1986 Sega Super-Scaler replica with 15 branching stages, dual-road forks, 5 Goal endings, FM car radio music selector, LO/HI gearbox, and Easy/Normal/Hard/Very Hard difficulty.",
+      controls: "Arrows / WASD Drive · Space/Shift Gear LO/HI · F Fullscreen"
     }
   ]
 };

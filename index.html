@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Jase's Arcade — Classic Cabinet Selector</title>
-  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Defender (1981), and upcoming classic arcade replicas." />
+  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Defender (1981), Out Run (1986), and upcoming classic arcade replicas." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23050608'/%3E%3Cpath fill='%2338ff5b' d='M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./arcade-config.js"></script>
@@ -429,8 +429,160 @@
       }
     }
 
+    function drawOutRunPreview(canvas, frame) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const W = 112;
+      const H = 128;
+      const horizonY = 58;
+
+      // Vibrant 1986 Coconut Beach sky gradient + clouds
+      ctx.fillStyle = "#1468d8";
+      ctx.fillRect(0, 0, W, 24);
+      ctx.fillStyle = "#3aa4f8";
+      ctx.fillRect(0, 24, W, 20);
+      ctx.fillStyle = "#9ce6ff";
+      ctx.fillRect(0, 44, W, horizonY - 44);
+
+      // Cumulus clouds shifting with animation frame
+      const cShift = frame === 0 ? 0 : 4;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(14 - cShift, 18, 22, 6);
+      ctx.fillRect(18 - cShift, 15, 14, 4);
+      ctx.fillRect(68 - cShift, 24, 28, 7);
+      ctx.fillRect(74 - cShift, 20, 16, 5);
+
+      // Distant coastal hills + shimmering turquoise ocean
+      ctx.fillStyle = "#2480cc";
+      for (let x = 0; x < W; x += 2) {
+        const mh = Math.floor(6 + Math.sin((x + frame * 3) * 0.08) * 4);
+        ctx.fillRect(x, horizonY - mh - 4, 2, mh + 4);
+      }
+      ctx.fillStyle = "#1888d8";
+      ctx.fillRect(0, horizonY - 5, W, 6);
+      ctx.fillStyle = "#68e0ff";
+      ctx.fillRect(frame === 0 ? 12 : 18, horizonY - 3, 12, 1);
+      ctx.fillRect(frame === 0 ? 74 : 80, horizonY - 2, 14, 1);
+
+      // Mini HUD bars at top (TIME / SCORE / LAP)
+      ctx.fillStyle = "#58f478";
+      ctx.fillRect(6, 5, 12, 2);
+      ctx.fillStyle = "#ffe828";
+      ctx.fillRect(6, 9, 10, 4);
+      ctx.fillStyle = "#ff74d0";
+      ctx.fillRect(46, 5, 20, 2);
+      ctx.fillStyle = "#f8f8f0";
+      ctx.fillRect(42, 9, 28, 3);
+      ctx.fillStyle = "#58e8ff";
+      ctx.fillRect(92, 5, 14, 2);
+      ctx.fillStyle = "#ffe838";
+      ctx.fillRect(88, 9, 18, 2);
+
+      // Pseudo-3D curving Coconut Beach highway with alternating sand & red/white curbs
+      for (let y = horizonY; y < H; y++) {
+        const p = (y - horizonY) / (H - horizonY);
+        const stripe = Math.floor(p * 14 + frame) % 2;
+        ctx.fillStyle = stripe === 0 ? "#f4dc98" : "#e6c878";
+        ctx.fillRect(0, y, W, 1);
+
+        const curveOff = Math.pow(1 - p, 2) * 18;
+        const cx = W / 2 + curveOff;
+        const rw = 4 + p * 44;
+        const cw = Math.max(1, rw * 0.14);
+
+        // Curbs
+        ctx.fillStyle = stripe === 0 ? "#f6f6f6" : "#e82828";
+        ctx.fillRect(Math.round(cx - rw - cw), y, Math.ceil(cw) + 1, 1);
+        ctx.fillRect(Math.round(cx + rw), y, Math.ceil(cw) + 1, 1);
+
+        // Asphalt
+        ctx.fillStyle = stripe === 0 ? "#6a6e7a" : "#606470";
+        ctx.fillRect(Math.round(cx - rw), y, Math.round(rw * 2), 1);
+
+        // Dashed lane lines
+        if (stripe === 0 && rw > 10) {
+          ctx.fillStyle = "#f8f8f0";
+          ctx.fillRect(Math.round(cx - rw * 0.35), y, 1, 1);
+          ctx.fillRect(Math.round(cx + rw * 0.35), y, 1, 1);
+        }
+      }
+
+      // Roadside palm trees rushing past
+      const drawPalm = (px, py, sc, dir) => {
+        ctx.fillStyle = "#8a5a2c";
+        ctx.fillRect(px, py - Math.round(18 * sc), Math.max(2, Math.round(3 * sc)), Math.round(18 * sc));
+        ctx.fillStyle = "#1c8c2c";
+        ctx.fillRect(px - Math.round(8 * sc), py - Math.round(22 * sc), Math.round(18 * sc), Math.max(2, Math.round(5 * sc)));
+        ctx.fillStyle = "#34c844";
+        ctx.fillRect(px - Math.round(10 * sc) + dir, py - Math.round(19 * sc), Math.round(8 * sc), Math.max(2, Math.round(3 * sc)));
+        ctx.fillRect(px + Math.round(3 * sc) + dir, py - Math.round(19 * sc), Math.round(8 * sc), Math.max(2, Math.round(3 * sc)));
+      };
+      drawPalm(frame === 0 ? 12 : 8, frame === 0 ? 96 : 104, frame === 0 ? 1.0 : 1.15, 1);
+      drawPalm(frame === 0 ? 94 : 98, frame === 0 ? 88 : 96, frame === 0 ? 0.9 : 1.05, -1);
+      drawPalm(34, 70, 0.55, 1);
+
+      // Blue Beetle traffic car ahead
+      const ty = frame === 0 ? 78 : 82;
+      ctx.fillStyle = "#3298f8";
+      ctx.fillRect(62, ty, 14, 6);
+      ctx.fillStyle = "#5cb8ff";
+      ctx.fillRect(64, ty - 4, 10, 4);
+      ctx.fillStyle = "#ff2428";
+      ctx.fillRect(63, ty + 2, 2, 2);
+      ctx.fillRect(73, ty + 2, 2, 2);
+
+      // Iconic Red Ferrari Testarossa Convertible + Blonde Passenger
+      const fx = 52;
+      const fy = frame === 0 ? 114 : 113;
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillRect(fx - 17, fy + 2, 34, 3);
+      // Rear tires
+      ctx.fillStyle = "#111317";
+      ctx.fillRect(fx - 16, fy - 4, 6, 7);
+      ctx.fillRect(fx + 10, fy - 4, 6, 7);
+      // Crimson Testarossa body
+      ctx.fillStyle = "#e81c24";
+      ctx.fillRect(fx - 17, fy - 10, 34, 8);
+      ctx.fillStyle = "#ff3038";
+      ctx.fillRect(fx - 14, fy - 12, 28, 3);
+      // Black louvered grille & taillights
+      ctx.fillStyle = "#14161c";
+      ctx.fillRect(fx - 14, fy - 8, 28, 4);
+      ctx.fillStyle = "#ff3838";
+      ctx.fillRect(fx - 14, fy - 8, 5, 2);
+      ctx.fillRect(fx + 9, fy - 8, 5, 2);
+      // Windshield + driver + blonde passenger
+      ctx.fillStyle = "#70d4ff";
+      ctx.fillRect(fx - 9, fy - 16, 18, 4);
+      ctx.fillStyle = "#241c18";
+      ctx.fillRect(fx - 6, fy - 17, 4, 3);
+      ctx.fillStyle = "#ffe438";
+      ctx.fillRect(fx + 2, fy - 17, 6 + frame, 3);
+
+      // Mini bottom-left speed/RPM indicator & bottom-right course pyramid
+      ctx.fillStyle = "#38ff68";
+      ctx.fillRect(5, 118, 12, 2);
+      ctx.fillStyle = "#ffe828";
+      ctx.fillRect(17, 118, 6, 2);
+      ctx.fillStyle = "#58f4ff";
+      ctx.fillRect(5, 122, 14, 3);
+      ctx.fillStyle = "#4aff78";
+      ctx.fillRect(92, 120, 2, 2);
+      ctx.fillStyle = "#ffe838";
+      ctx.fillRect(97, 118, 2, 2);
+      ctx.fillStyle = "#7a8aa0";
+      ctx.fillRect(97, 122, 2, 2);
+      ctx.fillRect(102, 116, 2, 2);
+      ctx.fillRect(102, 120, 2, 2);
+      ctx.fillRect(102, 124, 2, 2);
+    }
+
     function drawGamePreview(id, canvas, frame) {
-      if (id === "defender") {
+      if (id === "outrun") {
+        drawOutRunPreview(canvas, frame);
+      } else if (id === "defender") {
         drawDefenderPreview(canvas, frame);
       } else if (id === "galaxian") {
         drawGalaxianPreview(canvas, frame);

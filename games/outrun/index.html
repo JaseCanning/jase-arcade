@@ -703,7 +703,7 @@
 
     const SEGMENT_LENGTH = 200;
     const RUMBLE_LENGTH = 3;
-    const DRAW_DISTANCE = 135;
+    const DRAW_DISTANCE = 165;
     const CAMERA_HEIGHT = 1000;
     const CAMERA_DEPTH = 0.84;
 
@@ -922,8 +922,8 @@
             curbDark: "#e82828",
             lane: "#f8f8f0"
           },
-          props: ["palm", "palm_r", "umbrella", "surfboard", "billboard_sega", "billboard_outrun"],
-          propDensity: 0.24,
+          props: ["palm", "palm_r", "palm", "palm_r", "umbrella", "surfboard", "billboard_sega", "billboard_outrun"],
+          propDensity: 0.36,
           pattern: [
             { len: 28, curve: 0, hill: 0 },
             { len: 30, curve: 2.2, hill: 14 },
@@ -2639,9 +2639,11 @@
           }
         }
 
-        if (bw >= 34) {
-          const label = arch.label || (isStart ? "START" : (isGoal ? "GOAL" : "CHECKPOINT"));
-          const ts = Math.max(1, Math.min(3, Math.round(bannerH / 10)));
+        const label = arch.label || (isStart ? "START" : (isGoal ? "GOAL" : "CHECKPOINT"));
+        const maxTsByW = Math.floor((bw - 4) / (label.length * 6));
+        const maxTsByH = Math.floor((bannerH - 2) / 7);
+        const ts = Math.min(3, maxTsByW, maxTsByH);
+        if (ts >= 1) {
           drawPixelText(ctx, label, cx, Math.round(topY + (bannerH - 7 * ts) / 2), "#ffe838", ts, "center", "#10141c");
         }
       } else if (arch.kind === "fork_sign") {
@@ -3099,9 +3101,9 @@
 
         // 3. Start Grid on Stage 1 (START Arch, Flagman, Bleachers!)
         if (includeStartGrid && stageIdx === 0) {
-          this.segments[8].arch = { kind: "start", label: "START" };
-          this.segments[8].props.push({ type: "flagman", offset: -1.25, solid: false });
-          for (let i = 2; i <= 14; i += 4) {
+          this.segments[11].arch = { kind: "start", label: "START" };
+          this.segments[11].props.push({ type: "flagman", offset: -1.25, solid: false });
+          for (let i = 4; i <= 18; i += 4) {
             this.segments[i].props.push({ type: "crowd", offset: -1.85, solid: true });
             this.segments[i].props.push({ type: "crowd", offset: 1.85, solid: true });
           }
@@ -3865,8 +3867,8 @@
         const basePercent = (this.posZ % SEGMENT_LENGTH) / SEGMENT_LENGTH;
         const playerY = lerp(baseSeg.y1, baseSeg.y2, basePercent);
 
-        // Horizon vertical pitch shifts subtly with hills
-        const horizonY = Math.round(108 + clamp((baseSeg.y2 - baseSeg.y1) * 0.28, -22, 22));
+        // Align vanishing horizon to SCREEN_H / 2 (112) with subtle hill pitch
+        const horizonY = Math.round(SCREEN_H / 2 + clamp((baseSeg.y2 - baseSeg.y1) * 0.25, -22, 22));
 
         // 1. Sky gradient + Parallax Backdrop
         this.renderSkyAndBackdrop(ctx, pal, horizonY);
@@ -3875,7 +3877,7 @@
         ctx.fillStyle = pal.groundDark;
         ctx.fillRect(0, horizonY, SCREEN_W, SCREEN_H - horizonY);
 
-        // 2. Project visible road segments front-to-back & clip against hill crests
+        // 2. Project visible road segments front-to-back with exact integer scanlines
         const camX = this.playerX * baseSeg.roadW;
         const camY = playerY + CAMERA_HEIGHT;
         const camZ = this.posZ;
@@ -3896,44 +3898,48 @@
           dx += seg.curve;
 
           const clipY = maxY;
-          if (p1.z <= 0 || p2.y >= p1.y || p2.y >= maxY) {
+          if (p1.z <= 0 || p2.z <= 0 || p2.y >= p1.y) {
             projected.push({ seg, p1, p2, clipY, visible: false });
             continue;
           }
 
-          // Render road polygon strip
+          // Snap segment bounds strictly to integer scanlines [y2, y1) with zero overlap below maxY!
+          const y2 = Math.floor(p2.y);
+          const y1 = Math.min(maxY, Math.floor(p1.y));
+          if (y2 >= y1 || y2 >= maxY) {
+            projected.push({ seg, p1, p2, clipY, visible: false });
+            continue;
+          }
+
           const rumbleIdx = Math.floor(seg.index / RUMBLE_LENGTH) % 2;
           const groundCol = rumbleIdx === 0 ? pal.groundLight : pal.groundDark;
           const roadCol = rumbleIdx === 0 ? pal.roadLight : pal.roadDark;
           const curbCol = rumbleIdx === 0 ? pal.curbLight : pal.curbDark;
           const drawLanes = rumbleIdx === 0;
 
-          // Ground stripe across full screen width
+          // Ground stripe strictly within [y2, y1) — never overwrites already-rendered road rows below!
           ctx.fillStyle = groundCol;
-          ctx.fillRect(0, Math.floor(p2.y), SCREEN_W, Math.ceil(p1.y - p2.y) + 1);
+          ctx.fillRect(0, y2, SCREEN_W, y1 - y2);
 
-          // Render single road OR dual diverging fork roads!
-          if (seg.splitOffset > 0.01) {
-            const splitOff1 = seg.splitOffset * p1.w;
-            const splitOff2 = seg.splitOffset * p2.w;
-            // Left branch road
-            this.drawRoadStrip(ctx, p1.x - splitOff1, p1.y, p1.w, p2.x - splitOff2, p2.y, p2.w, roadCol, curbCol, pal.lane, drawLanes, this.currentStage.lanes);
-            // Right branch road
-            this.drawRoadStrip(ctx, p1.x + splitOff1, p1.y, p1.w, p2.x + splitOff2, p2.y, p2.w, roadCol, curbCol, pal.lane, drawLanes, this.currentStage.lanes);
-            // Center fork chevron median island when gap opens
-            if (seg.splitOffset > 0.92 && rumbleIdx === 0) {
-              const mw1 = Math.max(1, (seg.splitOffset - 0.98) * p1.w);
-              const mw2 = Math.max(1, (seg.splitOffset - 0.98) * p2.w);
-              if (mw1 > 2) {
-                this.fillQuad(ctx, p1.x - mw1, p1.y, p1.x + mw1, p1.y, p2.x + mw2, p2.y, p2.x - mw2, p2.y, pal.groundDark);
-              }
+          // Render crisp Sega Super-Scaler integer scanlines for single or dual-branch fork road
+          const spanY = p1.y - p2.y;
+          for (let y = y2; y < y1; y++) {
+            const t = spanY > 0.0001 ? clamp((y + 0.5 - p2.y) / spanY, 0, 1) : 0;
+            const cx = lerp(p2.x, p1.x, t);
+            const w = lerp(p2.w, p1.w, t);
+            if (w < 0.5) continue;
+
+            if (seg.splitOffset > 0.01) {
+              const splitPx = seg.splitOffset * w;
+              this.drawRoadScanline(ctx, cx - splitPx, y, w, roadCol, curbCol, pal.lane, drawLanes, this.currentStage.lanes);
+              this.drawRoadScanline(ctx, cx + splitPx, y, w, roadCol, curbCol, pal.lane, drawLanes, this.currentStage.lanes);
+            } else {
+              this.drawRoadScanline(ctx, cx, y, w, roadCol, curbCol, pal.lane, drawLanes, this.currentStage.lanes);
             }
-          } else {
-            this.drawRoadStrip(ctx, p1.x, p1.y, p1.w, p2.x, p2.y, p2.w, roadCol, curbCol, pal.lane, drawLanes, this.currentStage.lanes);
           }
 
           projected.push({ seg, p1, p2, clipY, visible: true });
-          maxY = p2.y;
+          maxY = y2;
         }
 
         // 3. Draw roadside props, overhead arches, and traffic BACK-TO-FRONT (painter's algorithm)
@@ -3942,9 +3948,10 @@
           const seg = item.seg;
           const p = item.p1;
           const clipY = item.clipY;
-          if (p.z <= 1) continue;
+          if (p.z <= 480) continue;
 
-          const sprScale = p.scale * 135;
+          // Super-Scaler perspective sprite scale matched 1:1 to player Ferrari at dz ~= 940
+          const sprScale = p.scale * 1120;
 
           // Roadside sprites
           for (let i = 0; i < seg.props.length; i++) {
@@ -3954,7 +3961,7 @@
           }
 
           // Overhead arches (START, FORK SIGN, CHECKPOINT, GOAL, STONE ARCH, HIGHWAY SIGN)
-          if (seg.arch) {
+          if (seg.arch && p.z > 540) {
             if (seg.splitOffset > 0.05 && seg.arch.kind === "checkpoint") {
               // Dual Checkpoint Arches — one over Left branch, one over Right branch!
               const splitPx = seg.splitOffset * p.w;
@@ -3971,11 +3978,13 @@
             const carSegIdx = Math.floor(car.z / SEGMENT_LENGTH);
             if (carSegIdx !== seg.index) continue;
             const frac = (car.z % SEGMENT_LENGTH) / SEGMENT_LENGTH;
+            const carZ = lerp(p.z, item.p2.z, frac);
+            if (carZ <= 920) continue;
             const px = lerp(p.x, item.p2.x, frac);
             const py = lerp(p.y, item.p2.y, frac);
             const pw = lerp(p.w, item.p2.w, frac);
-            const pScale = lerp(p.scale, item.p2.scale, frac) * 145;
-            if (py > clipY + 34) continue;
+            const pScale = lerp(p.scale, item.p2.scale, frac) * 1120;
+            if (py > clipY + 48) continue;
             const effX = seg.splitOffset > 0.05
               ? (car.x < 0 ? -seg.splitOffset + car.x * 0.6 : seg.splitOffset + car.x * 0.6)
               : car.x;
@@ -4035,48 +4044,43 @@
 
       projectPoint(worldX, worldY, worldZ, camX, camY, camZ, roadW) {
         const dz = worldZ - camZ;
-        if (dz <= 1) {
-          return { x: SCREEN_W / 2, y: SCREEN_H, w: 0, scale: 0, z: dz };
+        if (dz <= 0.001) {
+          return { x: SCREEN_W / 2, y: SCREEN_H + 100, w: 0, scale: 0, z: dz };
         }
-        const scale = CAMERA_DEPTH / dz;
+        const safeDz = Math.max(1, dz);
+        const scale = CAMERA_DEPTH / safeDz;
         const sx = SCREEN_W / 2 + scale * (worldX - camX) * (SCREEN_W / 2);
         const sy = SCREEN_H / 2 - scale * (worldY - camY) * (SCREEN_H / 2);
         const sw = scale * roadW * (SCREEN_W / 2);
         return { x: sx, y: sy, w: sw, scale, z: dz };
       }
 
-      drawRoadStrip(ctx, x1, y1, w1, x2, y2, w2, roadCol, curbCol, laneCol, drawLanes, laneCount) {
-        // Rumble curbs
-        const r1 = w1 * 0.14;
-        const r2 = w2 * 0.14;
-        this.fillQuad(ctx, x1 - w1 - r1, y1, x1 - w1, y1, x2 - w2, y2, x2 - w2 - r2, y2, curbCol);
-        this.fillQuad(ctx, x1 + w1, y1, x1 + w1 + r1, y1, x2 + w2 + r2, y2, x2 + w2, y2, curbCol);
+      drawRoadScanline(ctx, cx, y, w, roadCol, curbCol, laneCol, drawLanes, laneCount) {
+        const r = Math.max(1, w * 0.14);
+        const leftCurbX = Math.floor(cx - w - r);
+        const leftRoadX = Math.floor(cx - w);
+        const rightRoadX = Math.ceil(cx + w);
+        const rightCurbEnd = Math.ceil(cx + w + r);
 
-        // Asphalt surface
-        this.fillQuad(ctx, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, roadCol);
+        // Rumble curbs
+        ctx.fillStyle = curbCol;
+        ctx.fillRect(leftCurbX, y, Math.max(1, leftRoadX - leftCurbX), 1);
+        ctx.fillRect(rightRoadX, y, Math.max(1, rightCurbEnd - rightRoadX), 1);
+
+        // Asphalt road surface
+        ctx.fillStyle = roadCol;
+        ctx.fillRect(leftRoadX, y, Math.max(1, rightRoadX - leftRoadX), 1);
 
         // Dashed white lane dividers
-        if (drawLanes && laneCount >= 2) {
-          const lw1 = Math.max(1, w1 * 0.032);
-          const lw2 = Math.max(0.5, w2 * 0.032);
+        if (drawLanes && laneCount >= 2 && w >= 6) {
+          const lw = Math.max(1, Math.round(w * 0.055));
+          ctx.fillStyle = laneCol;
           for (let l = 1; l < laneCount; l++) {
             const f = -1 + (2 * l) / laneCount;
-            const lx1 = x1 + w1 * f;
-            const lx2 = x2 + w2 * f;
-            this.fillQuad(ctx, lx1 - lw1, y1, lx1 + lw1, y1, lx2 + lw2, y2, lx2 - lw2, y2, laneCol);
+            const lx = Math.round(cx + w * f - lw / 2);
+            ctx.fillRect(lx, y, lw, 1);
           }
         }
-      }
-
-      fillQuad(ctx, x1, y1, x2, y2, x3, y3, x4, y4, color) {
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.lineTo(x3, y3);
-        ctx.lineTo(x4, y4);
-        ctx.closePath();
-        ctx.fill();
       }
 
       renderSkyAndBackdrop(ctx, pal, horizonY) {

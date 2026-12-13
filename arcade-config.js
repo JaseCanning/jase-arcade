@@ -41,6 +41,19 @@ window.ARCADE_CONFIG = {
       badge: "CABINET #02",
       description: "Hardware-faithful 1979 RGB arcade replica with 224x256 vertical CRT, scrolling twinkling starfield, 46-alien swooping convoy, flagship escort bonuses (150-800), and synthesized analog audio.",
       controls: "Arrows / A-D Move · Space Fire · F Fullscreen"
+    },
+    {
+      id: "defender",
+      title: "DEFENDER",
+      year: "1981",
+      maker: "WILLIAMS",
+      players: "1-2P",
+      path: "./games/defender/index.html",
+      hiScoreKey: "defender_1981_hi_score_v1",
+      scoreWrap: 1000000,
+      badge: "CABINET #03",
+      description: "Hardware-faithful 1981 horizontal CRT replica with wraparound planet scanner, multicolored streak laser, all 6 enemy classes, humanoid rescues, smart bombs, hyperspace, and Easy/Normal/Hard difficulty.",
+      controls: "Arrows / WASD Fly · Space Laser · B Bomb · H Hyper"
     }
   ]
 };

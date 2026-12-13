@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Jase's Arcade — Classic Cabinet Selector</title>
-  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), and upcoming classic arcade replicas." />
+  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Defender (1981), and upcoming classic arcade replicas." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23050608'/%3E%3Cpath fill='%2338ff5b' d='M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./arcade-config.js"></script>
@@ -276,8 +276,163 @@
       drawColorSprite(flag, 98, 117);
     }
 
+    function drawDefenderPreview(canvas, frame) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const W = 112;
+      const H = 128;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
+
+      const colors = {
+        W: "#f6f8ff",
+        B: "#2d6cff",
+        C: "#2ef0ff",
+        G: "#32ff4c",
+        Y: "#ffe824",
+        O: "#ff8818",
+        T: "#cc7822",
+        R: "#ff2230",
+        M: "#f238ff"
+      };
+
+      const drawColorSprite = (rows, ox, oy) => {
+        for (let r = 0; r < rows.length; r++) {
+          for (let c = 0; c < rows[r].length; c++) {
+            const ch = rows[r][c];
+            if (ch !== "." && colors[ch]) {
+              ctx.fillStyle = colors[ch];
+              ctx.fillRect(ox + c, oy + r, 1, 1);
+            }
+          }
+        }
+      };
+
+      // Top Williams blue HUD & mini wraparound scanner
+      ctx.fillStyle = colors.B;
+      ctx.fillRect(0, 22, W, 1);
+      ctx.fillRect(28, 0, 1, 22);
+      ctx.fillRect(83, 0, 1, 22);
+
+      // Scanner mini terrain & centered white viewport bracket
+      for (let x = 30; x < 82; x += 2) {
+        const mh = 18 - Math.floor(Math.abs(Math.sin((x + frame * 4) * 0.22)) * 4);
+        ctx.fillStyle = colors.T;
+        ctx.fillRect(x, mh, 2, 1);
+      }
+      ctx.fillStyle = colors.W;
+      ctx.fillRect(49, 2, 14, 1);
+      ctx.fillRect(49, 20, 14, 1);
+      ctx.fillRect(49, 2, 1, 4);
+      ctx.fillRect(62, 2, 1, 4);
+      ctx.fillRect(49, 17, 1, 4);
+      ctx.fillRect(62, 17, 1, 4);
+
+      // Scanner blips
+      ctx.fillStyle = colors.W;
+      ctx.fillRect(54, 11, 2, 1);
+      ctx.fillStyle = colors.G;
+      ctx.fillRect(36, 9, 2, 1);
+      ctx.fillRect(68, 12, 2, 1);
+      ctx.fillStyle = frame === 0 ? colors.M : colors.C;
+      ctx.fillRect(74, 8, 2, 1);
+      ctx.fillStyle = colors.M;
+      ctx.fillRect(42, 17, 1, 2);
+      ctx.fillRect(60, 17, 1, 2);
+
+      // Left/right HUD mini ship & score bars
+      ctx.fillStyle = colors.C;
+      ctx.fillRect(4, 14, 18, 2);
+      ctx.fillStyle = colors.Y;
+      ctx.fillRect(88, 14, 18, 2);
+      ctx.fillStyle = colors.W;
+      ctx.fillRect(5, 6, 7, 2);
+      ctx.fillRect(14, 6, 7, 2);
+      ctx.fillStyle = colors.O;
+      ctx.fillRect(88, 6, 14, 2);
+
+      // Twinkling parallax stars
+      const stars = [
+        [10, 32, "C"], [26, 40, "Y"], [48, 30, "W"], [72, 36, "M"], [96, 33, "B"],
+        [16, 56, "R"], [88, 52, "C"], [62, 46, "W"], [38, 66, "Y"], [104, 64, "W"]
+      ];
+      for (let i = 0; i < stars.length; i++) {
+        if ((i + frame) % 5 === 0) continue;
+        const [sx, sy, sc] = stars[i];
+        ctx.fillStyle = colors[sc];
+        ctx.fillRect((sx - frame * 2 + W) % W, sy, 1, 1);
+      }
+
+      const ship = [
+        "...CC.......",
+        "..WWWWWWW...",
+        "RWWWWWYYYWW.",
+        ".RWWWWWWWWWW",
+        "...RR......."
+      ];
+      const lander = frame === 0
+        ? ["..GGG..", ".GYYYG.", "GGGGGGG", ".G.G.G.", "G.....G"]
+        : ["..GGG..", ".GYYYG.", "GGGGGGG", "G..G..G", ".G...G."];
+      const mutant = frame === 0
+        ? ["M.CCC.M", ".MYYYM.", "MMMMMMM", ".C.M.C."]
+        : ["..MMM..", "CCYYYCC", "MMMMMMM", "M..C..M"];
+      const pod = frame === 0
+        ? ["..M..", ".MYM.", "MYWYM", ".MYM.", "..M.."]
+        : ["..C..", "M.C.M", "CYWYC", "M.C.M", "..C.."];
+      const human = [".Y.", "MMM", ".B.", "B.B"];
+
+      // Player ship + flame
+      const shipY = frame === 0 ? 74 : 72;
+      drawColorSprite(ship, 12, shipY);
+      ctx.fillStyle = frame === 0 ? colors.Y : colors.R;
+      ctx.fillRect(8, shipY + 2, 4, 1);
+
+      // Iconic Williams multicolored streak laser ribbon
+      const laserCols = [colors.W, colors.C, colors.Y, colors.M, colors.R, colors.G];
+      const lxStart = frame === 0 ? 27 : 31;
+      for (let s = 0; s < 10; s++) {
+        if (s > 6 && (s + frame) % 2 === 0) continue;
+        ctx.fillStyle = laserCols[(s + frame) % laserCols.length];
+        ctx.fillRect(lxStart + s * 4, shipY + 2, 4, 1);
+      }
+
+      // Enemies: Landers, Mutant, Pod
+      drawColorSprite(lander, 76, 68 + frame * 2);
+      drawColorSprite(mutant, 88, 46 - frame * 2);
+      drawColorSprite(pod, 54, 48 + frame);
+
+      // Abducting Lander + Humanoid beam
+      const abdY = frame === 0 ? 91 : 87;
+      drawColorSprite(lander, 92, abdY);
+      ctx.fillStyle = frame === 0 ? colors.Y : colors.C;
+      ctx.fillRect(95, abdY + 5, 1, 4);
+      drawColorSprite(human, 94, abdY + 9);
+
+      // Walking humanoids on surface
+      drawColorSprite(human, 24, 117);
+      drawColorSprite(human, 60, 117);
+
+      // Jagged amber mountain terrain silhouette
+      let prevY = null;
+      for (let x = 0; x < W; x += 2) {
+        const ridge = Math.abs(Math.sin((x + frame * 3) * 0.085) * 11 + Math.cos((x + frame * 3) * 0.21) * 5);
+        const y = Math.round(120 - ridge);
+        ctx.fillStyle = y < 107 ? colors.O : colors.T;
+        ctx.fillRect(x, y, 2, 1);
+        if (prevY !== null && Math.abs(y - prevY) > 1) {
+          ctx.fillStyle = colors.T;
+          ctx.fillRect(x, Math.min(y, prevY), 1, Math.abs(y - prevY));
+        }
+        prevY = y;
+      }
+    }
+
     function drawGamePreview(id, canvas, frame) {
-      if (id === "galaxian") {
+      if (id === "defender") {
+        drawDefenderPreview(canvas, frame);
+      } else if (id === "galaxian") {
         drawGalaxianPreview(canvas, frame);
       } else if (id === "space-invaders") {
         drawSpaceInvadersPreview(canvas, frame);

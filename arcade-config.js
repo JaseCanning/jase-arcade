@@ -132,6 +132,19 @@ window.ARCADE_CONFIG = {
       badge: "CABINET #09",
       description: "Hardware-faithful 1981 vertical CRT replica with 12 rotating neon wave palettes, splitting centipedes & poison dives, 300/600/900 spiders, 2-hit fleas, mushroom-poisoning scorpions, mushroom regeneration, trackball mouse/keyboard controls, POKEY audio, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD / Mouse Move · Space / Click Fire · F Fullscreen"
+    },
+    {
+      id: "donkey-kong",
+      title: "DONKEY KONG",
+      year: "1981",
+      maker: "NINTENDO",
+      players: "1-2P",
+      path: "./games/donkey-kong/index.html",
+      hiScoreKey: "donkey_kong_1981_hi_score_v1",
+      scoreWrap: 1000000,
+      badge: "CABINET #10",
+      description: "Hardware-faithful 1981 vertical RGB CRT replica with all 4 stages (25m Barrels, 50m Pie Factory, 75m Elevators, 100m Rivets), hammers, bonus items, authentic cutscenes, 3-initial high-score table, synthesized Web Audio, and Easy/Normal/Hard/Very Hard difficulty.",
+      controls: "Arrows / WASD Move & Climb · Space Jump · F Fullscreen"
     }
   ]
 };

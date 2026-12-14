@@ -1,0 +1,4542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Donkey Kong (1981 Arcade Replica)</title>
+  <meta name="description" content="Hardware-faithful 1981 Nintendo Donkey Kong arcade replica featuring 224x256 vertical RGB CRT, all 4 stages (25m Barrels, 50m Pie Factory, 75m Elevators, 100m Rivets), hammers, bonus items, authentic cutscenes, 3-initial high-score table, Web Audio synth, and 4-tier difficulty selector." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect width='12' height='12' fill='%23050608'/%3E%3Crect x='2' y='2' width='8' height='8' rx='2' fill='%23d88820'/%3E%3Crect x='2' y='4' width='8' height='1' fill='%23f8d878'/%3E%3Crect x='2' y='7' width='8' height='1' fill='%23f8d878'/%3E%3Crect x='5' y='2' width='2' height='8' fill='%23884808'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #0b0d10;
+      color: #e6ebe8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px 18px;
+      gap: 10px;
+    }
+
+    .cabinet-shell {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(180deg, #1b1e24 0%, #12151a 100%);
+      border: 1px solid #2b303a;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .marquee-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid #252932;
+      margin-bottom: 10px;
+    }
+
+    .marquee-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-arcade-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #dbe2df;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .back-arcade-link:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .marquee-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #ff4858;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(255, 56, 80, 0.4);
+    }
+
+    .marquee-meta {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #8f99a6;
+      white-space: nowrap;
+    }
+
+    .crt-bezel {
+      position: relative;
+      background: #060709;
+      border-radius: 10px;
+      padding: 10px;
+      border: 2px solid #22262e;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .crt-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 472px;
+      aspect-ratio: 7 / 8;
+      max-height: min(74vh, 620px);
+      margin: 0 auto;
+      background: #000000;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #14171c;
+      touch-action: none;
+    }
+
+    #screen {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #000000;
+    }
+
+    .crt-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.28) 2px,
+          rgba(0, 0, 0, 0.28) 3px
+        );
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .crt-scanlines.is-off {
+      opacity: 0;
+    }
+
+    .crt-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 66%, rgba(0, 0, 0, 0.34) 100%);
+    }
+
+    .control-deck {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arcade-btn {
+      appearance: none;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #e6ebe8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+
+    .arcade-btn:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(1px);
+    }
+
+    .arcade-btn.is-coin {
+      background: #2b2214;
+      border-color: #6b4f21;
+      color: #ffd37a;
+    }
+
+    .arcade-btn.is-coin:hover {
+      background: #3a2d18;
+    }
+
+    .arcade-btn.is-start {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-start:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-active {
+      background: #2f3847;
+      border-color: #6f7c91;
+      color: #ffffff;
+    }
+
+    .arcade-btn.is-diff-easy {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-diff-easy:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-diff-hard {
+      background: #2e1d14;
+      border-color: #704024;
+      color: #ffab70;
+    }
+
+    .arcade-btn.is-diff-hard:hover {
+      background: #3d261a;
+    }
+
+    .arcade-btn.is-diff-very-hard {
+      background: #33131b;
+      border-color: #82293e;
+      color: #ff7e9c;
+    }
+
+    .arcade-btn.is-diff-very-hard:hover {
+      background: #451924;
+    }
+
+    .arcade-btn.is-danger {
+      background: #2e1518;
+      border-color: #6b2b32;
+      color: #ff99a2;
+    }
+
+    .arcade-btn.is-danger:hover {
+      background: #3d1c20;
+    }
+
+    .dip-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: #14171d;
+      border: 1px solid #2c313b;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .dip-panel.is-open {
+      display: flex;
+    }
+
+    .dip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #242933;
+      padding-bottom: 6px;
+      color: #cdd5de;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .dip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dip-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dip-row.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .dip-label {
+      color: #9aa3b0;
+      font-size: 12px;
+    }
+
+    .dip-select {
+      appearance: none;
+      background: #1d2129;
+      color: #e6ebe8;
+      border: 1px solid #353b47;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #242933;
+    }
+
+    .touch-deck {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      touch-action: none;
+    }
+
+    .touch-dpad {
+      display: grid;
+      grid-template-columns: 54px 54px 54px;
+      grid-template-rows: 46px 46px 46px;
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .touch-btn {
+      appearance: none;
+      background: #1e222a;
+      border: 1px solid #39414f;
+      color: #eef3f0;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 10px;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .touch-btn:active,
+    .touch-btn.is-pressed {
+      background: #2f3847;
+      border-color: #ff4858;
+      color: #ff7888;
+      transform: translateY(1px);
+    }
+
+    .touch-up { grid-column: 2; grid-row: 1; }
+    .touch-left { grid-column: 1; grid-row: 2; }
+    .touch-right { grid-column: 3; grid-row: 2; }
+    .touch-down { grid-column: 2; grid-row: 3; }
+
+    .touch-action-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .touch-jump {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #31171c;
+      border: 2px solid #8c3242;
+      color: #ff8e9e;
+      font-size: 15px;
+      letter-spacing: 0.1em;
+    }
+
+    .touch-jump:active,
+    .touch-jump.is-pressed {
+      background: #4b2028;
+      border-color: #ff5868;
+      color: #ffffff;
+    }
+
+    .key-legend {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #22262e;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: #8c96a4;
+    }
+
+    .key-cap {
+      display: inline-block;
+      padding: 1px 5px;
+      background: #1c2028;
+      border: 1px solid #323844;
+      border-radius: 4px;
+      color: #d6dde5;
+      font-size: 12px;
+    }
+
+    .fs-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+      appearance: none;
+      border: 1px solid #3c4352;
+      background: rgba(16, 19, 24, 0.85);
+      color: #d6dde5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .fs-exit-btn:hover {
+      opacity: 1;
+      background: rgba(32, 37, 46, 0.96);
+    }
+
+    body.is-theater {
+      overflow: hidden;
+      padding: 0;
+      background: #000000;
+    }
+
+    #cabinet:fullscreen,
+    #cabinet:-webkit-full-screen,
+    body.is-theater #cabinet {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #cabinet:fullscreen .marquee-bar,
+    #cabinet:-webkit-full-screen .marquee-bar,
+    body.is-theater #cabinet .marquee-bar,
+    #cabinet:fullscreen .control-deck,
+    #cabinet:-webkit-full-screen .control-deck,
+    body.is-theater #cabinet .control-deck,
+    #cabinet:fullscreen .dip-panel,
+    #cabinet:-webkit-full-screen .dip-panel,
+    body.is-theater #cabinet .dip-panel,
+    #cabinet:fullscreen .key-legend,
+    #cabinet:-webkit-full-screen .key-legend,
+    body.is-theater #cabinet .key-legend {
+      display: none;
+    }
+
+    #cabinet:fullscreen .fs-exit-btn,
+    #cabinet:-webkit-full-screen .fs-exit-btn,
+    body.is-theater #cabinet .fs-exit-btn {
+      display: inline-flex;
+    }
+
+    #cabinet:fullscreen .crt-bezel,
+    #cabinet:-webkit-full-screen .crt-bezel,
+    body.is-theater #cabinet .crt-bezel {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+    }
+
+    #cabinet:fullscreen .crt-viewport,
+    #cabinet:-webkit-full-screen .crt-viewport,
+    body.is-theater #cabinet .crt-viewport {
+      width: min(calc(100vw - 16px), calc((100dvh - 16px) * 7 / 8));
+      height: min(calc(100dvh - 16px), calc((100vw - 16px) * 8 / 7));
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+      .touch-deck {
+        display: flex;
+      }
+      .key-legend {
+        display: none;
+      }
+      #cabinet:fullscreen .touch-deck,
+      #cabinet:-webkit-full-screen .touch-deck,
+      body.is-theater #cabinet .touch-deck {
+        display: flex;
+        width: 100%;
+        max-width: 440px;
+        padding: 6px 12px 10px;
+        margin-top: 0;
+      }
+      #cabinet:fullscreen .crt-viewport,
+      #cabinet:-webkit-full-screen .crt-viewport,
+      body.is-theater #cabinet .crt-viewport {
+        width: min(calc(100vw - 16px), calc((100dvh - 170px) * 7 / 8));
+        height: min(calc(100dvh - 170px), calc((100vw - 16px) * 8 / 7));
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 6px;
+      }
+      .cabinet-shell {
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .crt-bezel {
+        padding: 6px;
+      }
+      .dip-grid {
+        grid-template-columns: 1fr;
+      }
+      .arcade-btn {
+        padding: 6px 8px;
+      }
+      .marquee-title {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+      }
+      .marquee-meta {
+        font-size: 10px;
+      }
+      .back-arcade-link {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="cabinet" class="cabinet-shell" aria-label="Donkey Kong Arcade Cabinet">
+    <header class="marquee-bar">
+      <div class="marquee-left">
+        <a id="btn-back-arcade" href="../../index.html" class="back-arcade-link">&larr; ARCADE</a>
+        <h1 class="marquee-title">Donkey Kong</h1>
+      </div>
+      <span class="marquee-meta">NINTENDO 1981</span>
+    </header>
+
+    <section class="crt-bezel" aria-label="CRT Arcade Screen">
+      <div id="crt-viewport" class="crt-viewport">
+        <canvas id="screen" width="672" height="768" aria-label="Donkey Kong game screen"></canvas>
+        <div id="crt-scanlines" class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-vignette" aria-hidden="true"></div>
+      </div>
+      <button id="btn-fs-exit" type="button" class="fs-exit-btn" aria-label="Exit Fullscreen">EXIT [ESC]</button>
+    </section>
+
+    <nav class="control-deck" aria-label="Cabinet Controls">
+      <div class="btn-group">
+        <button id="btn-coin" type="button" class="arcade-btn is-coin">COIN</button>
+        <button id="btn-1p" type="button" class="arcade-btn is-start">1P START</button>
+        <button id="btn-2p" type="button" class="arcade-btn is-start">2P START</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-difficulty" type="button" class="arcade-btn" title="Cycle Difficulty (Easy / Normal / Hard / Very Hard)">DIFF: NORMAL</button>
+        <button id="btn-pause" type="button" class="arcade-btn">PAUSE</button>
+        <button id="btn-mute" type="button" class="arcade-btn">SOUND: ON</button>
+        <button id="btn-dip" type="button" class="arcade-btn" aria-expanded="false" aria-controls="dip-panel">DIP</button>
+        <button id="btn-fullscreen" type="button" class="arcade-btn" aria-pressed="false" title="Toggle Fullscreen (F)">FULL</button>
+      </div>
+    </nav>
+
+    <section id="dip-panel" class="dip-panel" aria-label="DIP Switch Settings">
+      <div class="dip-header">
+        <span>CABINET DIP SWITCHES</span>
+        <button id="btn-dip-close" type="button" class="arcade-btn">CLOSE</button>
+      </div>
+      <div class="dip-grid">
+        <div class="dip-row is-full">
+          <label for="dip-difficulty" class="dip-label">Difficulty (Barrel Cadence, Fireballs, Springs &amp; Timer)</label>
+          <select id="dip-difficulty" class="dip-select">
+            <option value="easy">Easy (Casual — Slower Barrels, Longer Hammer &amp; Bonus)</option>
+            <option value="normal" selected>Normal (1981 Arcade — Balanced Classic Pacing)</option>
+            <option value="hard">Hard (Arcade Pro — Faster Hazards &amp; Aggressive Fireballs)</option>
+            <option value="very_hard">Very Hard (Kill Screen Master — Relentless Kong)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-lives" class="dip-label">Starting Jumpman Lives</label>
+          <select id="dip-lives" class="dip-select">
+            <option value="3" selected>3 Lives (Arcade)</option>
+            <option value="4">4 Lives</option>
+            <option value="5">5 Lives</option>
+            <option value="6">6 Lives</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-bonus" class="dip-label">Bonus Life Threshold</label>
+          <select id="dip-bonus" class="dip-select">
+            <option value="7000" selected>7000 Points (Arcade)</option>
+            <option value="10000">10000 Points</option>
+            <option value="15000">15000 Points</option>
+            <option value="20000">20000 Points</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-order" class="dip-label">Stage Sequence ROM</label>
+          <select id="dip-order" class="dip-select">
+            <option value="jp" selected>Full 4-Stage (25m-50m-75m-100m)</option>
+            <option value="us">US Arcade (L1: 25m-100m, L2: +75m)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-scanlines" class="dip-label">CRT Scanlines</label>
+          <select id="dip-scanlines" class="dip-select">
+            <option value="on" selected>Scanlines ON</option>
+            <option value="off">Scanlines OFF</option>
+          </select>
+        </div>
+      </div>
+      <div class="dip-actions">
+        <button id="btn-reset-cabinet" type="button" class="arcade-btn is-danger">RESET CABINET</button>
+        <button id="btn-reset-hi" type="button" class="arcade-btn">RESET HI-SCORE</button>
+      </div>
+    </section>
+
+    <div class="touch-deck" aria-label="Touch Controls">
+      <div class="touch-dpad">
+        <button id="touch-up" type="button" class="touch-btn touch-up" aria-label="Climb Up">&#9650;</button>
+        <button id="touch-left" type="button" class="touch-btn touch-left" aria-label="Run Left">&#9664;</button>
+        <button id="touch-right" type="button" class="touch-btn touch-right" aria-label="Run Right">&#9654;</button>
+        <button id="touch-down" type="button" class="touch-btn touch-down" aria-label="Climb Down">&#9660;</button>
+      </div>
+      <div class="touch-action-wrap">
+        <button id="touch-jump" type="button" class="touch-btn touch-jump" aria-label="Jump">JUMP</button>
+      </div>
+    </div>
+
+    <footer class="key-legend" aria-label="Keyboard Controls">
+      <span><span class="key-cap">&larr;</span><span class="key-cap">&rarr;</span> Run &middot; <span class="key-cap">&uarr;</span><span class="key-cap">&darr;</span> Climb &middot; <span class="key-cap">Space</span> Jump</span>
+      <span><span class="key-cap">5</span> Coin &middot; <span class="key-cap">1</span>/<span class="key-cap">2</span> Start</span>
+      <span><span class="key-cap">P</span> Pause &middot; <span class="key-cap">M</span> Mute &middot; <span class="key-cap">F</span> Full</span>
+    </footer>
+  </main>
+
+  <script src="../../arcade-config.js"></script>
+  <script src="../../gate.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. 1981 DONKEY KONG HARDWARE CONSTANTS, PALETTE & DIFFICULTY PRESETS
+    // =========================================================================
+    const SCREEN_W = 224;
+    const SCREEN_H = 256;
+    const SCALE = 3;
+
+    const STORAGE_KEY = "donkey_kong_1981_hi_score_v1";
+    const HIGH_TABLE_KEY = "donkey_kong_1981_hi_table_v1";
+    const DIFFICULTY_STORAGE_KEY = "donkey_kong_1981_difficulty_v1";
+    const DIFFICULTY_ORDER = ["easy", "normal", "hard", "very_hard"];
+
+    const DIFFICULTY_PRESETS = {
+      easy: {
+        id: "easy",
+        label: "EASY",
+        shortLabel: "EASY",
+        color: "#7effa6",
+        barrelSpeedScale: 0.78,
+        barrelThrowScale: 1.32,
+        blueBarrelChance: 0.14,
+        barrelLadderChance: 0.22,
+        fireballSpeedScale: 0.76,
+        maxFireballsDelta: -1,
+        springIntervalScale: 1.32,
+        springSpeedScale: 0.85,
+        pieIntervalScale: 1.30,
+        conveyorSpeedScale: 0.78,
+        hammerDurationSec: 11.5,
+        bonusTickSec: 2.35,
+        fallFatalDelta: 25
+      },
+      normal: {
+        id: "normal",
+        label: "NORMAL",
+        shortLabel: "NORMAL",
+        color: "#38e8ff",
+        barrelSpeedScale: 1.0,
+        barrelThrowScale: 1.0,
+        blueBarrelChance: 0.22,
+        barrelLadderChance: 0.34,
+        fireballSpeedScale: 1.0,
+        maxFireballsDelta: 0,
+        springIntervalScale: 1.0,
+        springSpeedScale: 1.0,
+        pieIntervalScale: 1.0,
+        conveyorSpeedScale: 1.0,
+        hammerDurationSec: 9.5,
+        bonusTickSec: 1.85,
+        fallFatalDelta: 21
+      },
+      hard: {
+        id: "hard",
+        label: "HARD",
+        shortLabel: "HARD",
+        color: "#ffab70",
+        barrelSpeedScale: 1.18,
+        barrelThrowScale: 0.78,
+        blueBarrelChance: 0.30,
+        barrelLadderChance: 0.48,
+        fireballSpeedScale: 1.18,
+        maxFireballsDelta: 1,
+        springIntervalScale: 0.80,
+        springSpeedScale: 1.14,
+        pieIntervalScale: 0.80,
+        conveyorSpeedScale: 1.22,
+        hammerDurationSec: 8.0,
+        bonusTickSec: 1.48,
+        fallFatalDelta: 19
+      },
+      very_hard: {
+        id: "very_hard",
+        label: "VERY HARD",
+        shortLabel: "V.HARD",
+        color: "#ff7e9c",
+        barrelSpeedScale: 1.34,
+        barrelThrowScale: 0.62,
+        blueBarrelChance: 0.38,
+        barrelLadderChance: 0.60,
+        fireballSpeedScale: 1.34,
+        maxFireballsDelta: 2,
+        springIntervalScale: 0.64,
+        springSpeedScale: 1.26,
+        pieIntervalScale: 0.65,
+        conveyorSpeedScale: 1.42,
+        hammerDurationSec: 6.8,
+        bonusTickSec: 1.18,
+        fallFatalDelta: 18
+      }
+    };
+
+    const PAL = {
+      bg: "#000000",
+      white: "#f8f8f8",
+      red: "#ff2430",
+      dkRed: "#d82048",
+      girderRed: "#d82858",
+      girderRedHi: "#ff6494",
+      girderRedLo: "#821030",
+      girderBlue: "#2894ff",
+      girderBlueHi: "#84d4ff",
+      girderBlueLo: "#10449c",
+      ladderCyan: "#38d8f8",
+      ladderCyanDark: "#0098c0",
+      ladderYellow: "#f8e030",
+      ladderYellowDark: "#c89010",
+      yellow: "#ffe828",
+      orange: "#ff8818",
+      pink: "#ff68b8",
+      cyan: "#38f0ff",
+      blue: "#2858ff",
+      skyBlue: "#58b0ff",
+      kongBrown: "#a84c14",
+      kongDark: "#6a2804",
+      kongTan: "#f0a868",
+      peach: "#ffb888",
+      hairBrown: "#884408",
+      barrelWood: "#d88820",
+      barrelDark: "#804008",
+      barrelHoop: "#f8e080",
+      blueBarrel: "#2878ff",
+      blueBarrelHi: "#90e0ff",
+      rivetGold: "#ffe838",
+      rivetShade: "#d88810",
+      green: "#48f068",
+      pieCream: "#f4dca8",
+      piePan: "#98a8b8"
+    };
+
+    const DEFAULT_HIGH_SCORES = [
+      { initials: "NTD", score: 12000 },
+      { initials: "SHG", score: 10000 },
+      { initials: "JPM", score: 8500 },
+      { initials: "DKG", score: 7000 },
+      { initials: "PLN", score: 5000 }
+    ];
+
+    // Stage IDs
+    const STAGE = {
+      BARRELS: 0,   // 25m
+      PIES: 1,      // 50m
+      ELEVATORS: 2, // 75m
+      RIVETS: 3     // 100m
+    };
+
+    const STAGE_HEIGHT_M = [25, 50, 75, 100];
+    const STAGE_NAMES = ["25M BARRELS", "50M PIE FACTORY", "75M ELEVATORS", "100M RIVETS"];
+
+    // =========================================================================
+    // 2. AUTHENTIC 8x8 ARCADE BITMAP FONT
+    // =========================================================================
+    const FONT_5X7 = {
+      "0": ["01110","10001","10011","10101","11001","10001","01110"],
+      "1": ["00100","01100","00100","00100","00100","00100","01110"],
+      "2": ["01110","10001","00001","00110","01000","10000","11111"],
+      "3": ["11110","00001","00001","01110","00001","00001","11110"],
+      "4": ["00010","00110","01010","10010","11111","00010","00010"],
+      "5": ["11111","10000","11110","00001","00001","10001","01110"],
+      "6": ["01110","10000","11110","10001","10001","10001","01110"],
+      "7": ["11111","00001","00010","00100","01000","01000","01000"],
+      "8": ["01110","10001","10001","01110","10001","10001","01110"],
+      "9": ["01110","10001","10001","01111","00001","00001","01110"],
+      "A": ["01110","10001","10001","11111","10001","10001","10001"],
+      "B": ["11110","10001","10001","11110","10001","10001","11110"],
+      "C": ["01110","10001","10000","10000","10000","10001","01110"],
+      "D": ["11100","10010","10001","10001","10001","10010","11100"],
+      "E": ["11111","10000","10000","11110","10000","10000","11111"],
+      "F": ["11111","10000","10000","11110","10000","10000","10000"],
+      "G": ["01110","10001","10000","10111","10001","10001","01110"],
+      "H": ["10001","10001","10001","11111","10001","10001","10001"],
+      "I": ["01110","00100","00100","00100","00100","00100","01110"],
+      "J": ["00111","00010","00010","00010","00010","10010","01100"],
+      "K": ["10001","10010","10100","11000","10100","10010","10001"],
+      "L": ["10000","10000","10000","10000","10000","10000","11111"],
+      "M": ["10001","11011","10101","10101","10001","10001","10001"],
+      "N": ["10001","11001","10101","10011","10001","10001","10001"],
+      "O": ["01110","10001","10001","10001","10001","10001","01110"],
+      "P": ["11110","10001","10001","11110","10000","10000","10000"],
+      "Q": ["01110","10001","10001","10001","10101","10010","01101"],
+      "R": ["11110","10001","10001","11110","10100","10010","10001"],
+      "S": ["01111","10000","10000","01110","00001","00001","11110"],
+      "T": ["11111","00100","00100","00100","00100","00100","00100"],
+      "U": ["10001","10001","10001","10001","10001","10001","01110"],
+      "V": ["10001","10001","10001","10001","10001","01010","00100"],
+      "W": ["10001","10001","10001","10101","10101","11011","10001"],
+      "X": ["10001","10001","01010","00100","01010","10001","10001"],
+      "Y": ["10001","10001","01010","00100","00100","00100","00100"],
+      "Z": ["11111","00001","00010","00100","01000","10000","11111"],
+      " ": ["00000","00000","00000","00000","00000","00000","00000"],
+      "-": ["00000","00000","00000","11111","00000","00000","00000"],
+      "=": ["00000","00000","11111","00000","11111","00000","00000"],
+      "!": ["00100","00100","00100","00100","00100","00000","00100"],
+      "?": ["01110","10001","00001","00110","00100","00000","00100"],
+      ".": ["00000","00000","00000","00000","00000","01100","01100"],
+      ":": ["00000","00100","00100","00000","00100","00100","00000"],
+      "/": ["00001","00010","00010","00100","01000","01000","10000"],
+      "+": ["00000","00100","00100","11111","00100","00100","00000"],
+      "m": ["00000","00000","11010","10101","10101","10001","10001"],
+      "%": ["11001","11010","00100","00100","01011","10011","00000"],
+      "(": ["00010","00100","01000","01000","01000","00100","00010"],
+      ")": ["01000","00100","00010","00010","00010","00100","01000"],
+      "'": ["00100","00100","01000","00000","00000","00000","00000"]
+    };
+
+    // =========================================================================
+    // 3. PIXEL-ART SPRITE BITMAPS (1981 DONKEY KONG RGB)
+    // =========================================================================
+    const SPRITE_COLOR_MAP = {
+      R: PAL.red,
+      B: PAL.blue,
+      P: PAL.peach,
+      H: PAL.hairBrown,
+      K: PAL.kongBrown,
+      D: PAL.kongDark,
+      T: PAL.kongTan,
+      W: PAL.white,
+      Y: PAL.yellow,
+      O: PAL.orange,
+      C: PAL.cyan,
+      M: PAL.pink,
+      S: PAL.skyBlue,
+      V: PAL.barrelWood,
+      E: PAL.barrelDark,
+      G: PAL.barrelHoop,
+      A: "#141414",
+      N: PAL.pieCream,
+      I: PAL.piePan
+    };
+
+    // Mario / Jumpman sprites (12x16, facing RIGHT; flipX for LEFT)
+    const SPR_MARIO_STAND = [
+      "...RRRRRR...",
+      "..RRRRRRRRR.",
+      "..HHHPPA....",
+      ".HPHPPPA....",
+      ".HPHPPPPP...",
+      "..HHPPPPPP..",
+      "...BBBBBB...",
+      "..BBRBBBR...",
+      ".BBBRBBBRB..",
+      ".PPBRRRRBP..",
+      "..PBRYRBRP..",
+      "...RRRRRR...",
+      "..RRRRRRRR..",
+      "..RRR..RRR..",
+      ".HHH....HHH.",
+      "HHHH....HHHH"
+    ];
+
+    const SPR_MARIO_RUN1 = [
+      "...RRRRRR...",
+      "..RRRRRRRRR.",
+      "..HHHPPA....",
+      ".HPHPPPA....",
+      ".HPHPPPPP...",
+      "..HHPPPPPP..",
+      "..BBBBBB....",
+      ".PPBRRBBB...",
+      ".P.BRRRBBP..",
+      "...BRYRBBPP.",
+      "..RRRRRRR...",
+      ".RRRR.RRRR..",
+      "HHH.....HHH.",
+      "HH.......HHH",
+      "............",
+      "............"
+    ];
+
+    const SPR_MARIO_RUN2 = [
+      "............",
+      "...RRRRRR...",
+      "..RRRRRRRRR.",
+      "..HHHPPA....",
+      ".HPHPPPA....",
+      ".HPHPPPPP...",
+      "..HHPPPPPP..",
+      "...BBBBBB...",
+      "..BBRBBBR...",
+      "..PBRRRRBP..",
+      "...BRYRBR...",
+      "...RRRRRR...",
+      "...RR..RR...",
+      "..HHH..HHH..",
+      "..HHH..HHH..",
+      "............"
+    ];
+
+    const SPR_MARIO_JUMP = [
+      "........PP..",
+      "...RRRRRRPP.",
+      "..RRRRRRRRB.",
+      "..HHHPPA.BB.",
+      ".HPHPPPABB..",
+      ".HPHPPPPB...",
+      "..HHPPPPB...",
+      ".BBBRRRBB...",
+      "PPBBRYRBB...",
+      "P..RRRRRR...",
+      "..RRRRRRRR..",
+      ".RRR....RRR.",
+      "HHH......HHH",
+      "HH........HH",
+      "............",
+      "............"
+    ];
+
+    const SPR_MARIO_CLIMB1 = [
+      "...RRRRRR...",
+      "..RRRRRRRR..",
+      "..HHHHHHHH..",
+      ".HHHHHHHHHH.",
+      ".PPBBBBBB...",
+      ".PBBBBBBBBP.",
+      "..BRRRRRRBP.",
+      "..BRRRRRRB..",
+      "..RRRRRRRR..",
+      "..RRRRRRRR..",
+      "..RRR..RRR..",
+      "..HHH..RRR..",
+      "..HHH..HHH..",
+      ".......HHH..",
+      "............",
+      "............"
+    ];
+
+    const SPR_MARIO_CLIMB2 = [
+      "...RRRRRR...",
+      "..RRRRRRRR..",
+      "..HHHHHHHH..",
+      ".HHHHHHHHHH.",
+      "...BBBBBBPP.",
+      ".PBBBBBBBBP.",
+      ".PBRRRRRRB..",
+      "..BRRRRRRB..",
+      "..RRRRRRRR..",
+      "..RRRRRRRR..",
+      "..RRR..RRR..",
+      "..RRR..HHH..",
+      "..HHH..HHH..",
+      "..HHH.......",
+      "............",
+      "............"
+    ];
+
+    const SPR_MARIO_DEAD_SPIN = [
+      "....HHHH....",
+      "...HHRRHH...",
+      "..PPRRRRPP..",
+      ".PPRRRRRRPP.",
+      "..BBRRRRBB..",
+      "..BBYYYYBB..",
+      "..BBRRRRBB..",
+      "...PPPPPP...",
+      "...HHPPHH...",
+      "....RRRR....",
+      "............",
+      "............"
+    ];
+
+    const SPR_MARIO_DEAD_FLAT = [
+      "....YYYY....",
+      "...Y....Y...",
+      "....YYYY....",
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      ".HH.RRRR.RR.",
+      "HHHBRRRRBRRP",
+      "HH.BRRRRBRPP",
+      "....BBBB.PP.",
+      "............",
+      "............"
+    ];
+
+    // Pauline (12x16)
+    const SPR_PAULINE_1 = [
+      "....OOOO....",
+      "...OOOOOO...",
+      "..OOPPPPOO..",
+      "..OPPAPPO...",
+      "...PPPPPP...",
+      "..MMMMMMMM..",
+      ".PMMMMMMMMP.",
+      ".P.MMMMMM.P.",
+      "...MMMMMM...",
+      "..MMMMMMMM..",
+      "..MMMMMMMM..",
+      ".MMMMMMMMMM.",
+      ".MMMMMMMMMM.",
+      "...PP..PP...",
+      "...MM..MM...",
+      "...MM..MM..."
+    ];
+
+    const SPR_PAULINE_2 = [
+      ".P..OOOO..P.",
+      "PP.OOOOOO.PP",
+      ".POOPPPPOOP.",
+      "..OPPAPPO...",
+      "...PPPPPP...",
+      "..MMMMMMMM..",
+      "..MMMMMMMM..",
+      "...MMMMMM...",
+      "...MMMMMM...",
+      "..MMMMMMMM..",
+      "..MMMMMMMM..",
+      ".MMMMMMMMMM.",
+      ".MMMMMMMMMM.",
+      "...PP..PP...",
+      "...MM..MM...",
+      "...MM..MM..."
+    ];
+
+    // Donkey Kong (32x28 scaled cleanly — iconic wide shoulders, expressive eyes & grin!)
+    const SPR_KONG_IDLE = [
+      "...........KKKKKKKKKK...........",
+      ".........KKKKKKKKKKKKKK.........",
+      "........KKKKTTTTTTTTKKKK........",
+      ".......KKKTTWWTTTTWWTTKKK.......",
+      ".......KKKTTWATTTTWWATKKK.......",
+      "......KKKKTTTTTTTTTTTTKKKK......",
+      "......KKKTTTAATTTTAATTTKKK......",
+      ".......KKKTTTTTTTTTTTTKKK.......",
+      ".......KKKTTWWWWWWWWTTKKK.......",
+      ".....KKKKKKTTAAAAAAATTKKKKKK....",
+      "...KKKKKKKKKKTTTTTTKKKKKKKKKK...",
+      "..KKKKKKKKKKKKKTTKKKKKKKKKKKKK..",
+      ".KKKKKDDDDKKKKKKKKKKKKDDDDKKKKK.",
+      ".KKKKDKKKKTTTTTTTTTTTTKKKKDKKKK.",
+      "KKKKKDKKKTTTTTTTTTTTTTTKKKDKKKKK",
+      "KKKKKDKKKTTTDTTTTTTDTTTKKKDKKKKK",
+      "KKKKKDDKKTTTTTTTTTTTTTTKKDDKKKKK",
+      "KKKKKKDKKKTTTTTTTTTTTTKKKDKKKKKK",
+      ".TTTTKDDKKKTTTTTTTTTTKKKDDKTTTT.",
+      ".TTTTKKDKKKKKKKKKKKKKKKKDKKTTTT.",
+      "..TTT..KKKKKKKKKKKKKKKKKK..TTT..",
+      ".......KKKKKKKDDDDKKKKKKK.......",
+      "......KKKKKKK......KKKKKKK......",
+      ".....KKKKKK..........KKKKKK.....",
+      ".....KKKKK............KKKKK.....",
+      "....TTTTTT............TTTTTT....",
+      "...TTTTTTT............TTTTTTT...",
+      "...TTTTTT..............TTTTTT..."
+    ];
+
+    const SPR_KONG_BEAT_L = [
+      "...........KKKKKKKKKK...........",
+      ".........KKKKKKKKKKKKKK.........",
+      "........KKKKTTTTTTTTKKKK........",
+      ".......KKKTTWWTTTTWWTTKKK.......",
+      ".......KKKTTAWTTTTAWTTKKK.......",
+      "......KKKKTTTTTTTTTTTTKKKK......",
+      "......KKKTTTAATTTTAATTTKKK......",
+      ".......KKKTTTTTTTTTTTTKKK.......",
+      ".......KKKTTWWWWWWWWTTKKK.......",
+      "....KKKKKKKTTAAAAAAATTKKKKKK....",
+      "..KKKKKKKKKKKTTTTTTKKKKKKKKKK...",
+      ".KKKKKDDDDKKKKKKKKKKKKDDDDKKKK..",
+      "KKKKKDKKKKTTTTTTTTTTTTKKKKDKKKK.",
+      "TTTTKDKKKTTTTTTTTTTTTTTKKKDKKKKK",
+      "TTTTKDKKKTTTDTTTTTTDTTTKKKDKKKKK",
+      ".TTKKDDKKTTTTTTTTTTTTTTKKDDKKKKK",
+      "...KKKDKKKTTTTTTTTTTTTKKKDKKKKKK",
+      "......DDKKKTTTTTTTTTTKKKDDKTTTT.",
+      ".......DKKKKKKKKKKKKKKKKDKKTTTT.",
+      ".......KKKKKKKKKKKKKKKKKK..TTT..",
+      ".......KKKKKKKDDDDKKKKKKK.......",
+      "......KKKKKKK......KKKKKKK......",
+      ".....KKKKKK..........KKKKKK.....",
+      ".....KKKKK............KKKKK.....",
+      "....TTTTTT............TTTTTT....",
+      "...TTTTTTT............TTTTTTT...",
+      "...TTTTTT..............TTTTTT...",
+      "................................"
+    ];
+
+    const SPR_KONG_THROW = [
+      "...........KKKKKKKKKK...........",
+      ".........KKKKKKKKKKKKKK.........",
+      "........KKKKTTTTTTTTKKKK........",
+      ".......KKKTTWWTTTTWWTTKKK.......",
+      ".......KKKTTWATTTTWWATKKK.......",
+      "......KKKKTTTTTTTTTTTTKKKK......",
+      "......KKKTTTAATTTTAATTTKKK......",
+      ".......KKKTTTTTTTTTTTTKKK.......",
+      ".......KKKTTWWWWWWWWTTKKK.......",
+      ".....KKKKKKTTAAAAAAATTKKKKKK....",
+      "...KKKKKKKKKKTTTTTTKKKKKKKKKK...",
+      "..KKKKKKKKKKKKKTTKKKKKKKKKKKKK..",
+      ".KKKKKDDDDKKKKKKKKKKKKDDDDKKKKK.",
+      ".KKKKDKKKKTTTTTTTTTTTTKKKKDKKKK.",
+      ".KKKKDKKKTTTTTTTTTTTTTTKKKDKKKK.",
+      "..KKKDDKKTTTTTTTTTTTTTTKKDDKKKK.",
+      "...KKKDDKKTTTTTTTTTTTTKKKDDKKKK.",
+      "....TTTKKKKTTTTTTTTTTKKKKKKKKTT.",
+      "....TTTTKKKKKKKKKKKKKKKKKKKTTTT.",
+      ".....TT.KKKKKKKKKKKKKKKKKK..TTT.",
+      ".......KKKKKKKDDDDKKKKKKK.......",
+      "......KKKKKKK......KKKKKKK......",
+      ".....KKKKKK..........KKKKKK.....",
+      ".....KKKKK............KKKKK.....",
+      "....TTTTTT............TTTTTT....",
+      "...TTTTTTT............TTTTTTT...",
+      "...TTTTTT..............TTTTTT...",
+      "................................"
+    ];
+
+    const SPR_KONG_BACK = [
+      "...........KKKKKKKKKK...........",
+      ".........KKKKKKKKKKKKKK.........",
+      "........KKKKKKKKKKKKKKKK........",
+      ".......KKKKKDDDDDDDDKKKKK.......",
+      "......KKKKKKKKKKKKKKKKKKKK......",
+      ".....KKKKKKKKKKKKKKKKKKKKKK.....",
+      "..TTTTTTTTKKKKKKKKKKKKTTTTTTTT..",
+      ".TTTTTTTTTKKKKKKKKKKKKTTTTTTTTT.",
+      ".KKKKKKKDDDDKKKKKKKKDDDDKKKKKKK.",
+      ".KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.",
+      "..KKKKKKKKKKKKDDDDKKKKKKKKKKKK..",
+      "...KKKKKKKKKKKKKKKKKKKKKKKKKK...",
+      "....KKKKKKKKKKKKKKKKKKKKKKKK....",
+      "....KKKKKKKKKKDDDDKKKKKKKKKK....",
+      ".....KKKKKKKKKKKKKKKKKKKKKK.....",
+      ".....KKKKKKKKKKKKKKKKKKKKKK.....",
+      "......KKKKKKKKKKKKKKKKKKKK......",
+      "......KKKKKKKDDDDDDKKKKKKK......",
+      "......KKKKKKK......KKKKKKK......",
+      ".....KKKKKK..........KKKKKK.....",
+      ".....KKKKK............KKKKK.....",
+      "....TTTTTT............TTTTTT....",
+      "...TTTTTTT............TTTTTTT...",
+      "...TTTTTT..............TTTTTT..."
+    ];
+
+    // Barrels: rolling 10x10 (4 frames), falling 14x10 (2 frames)
+    const SPR_BARREL_ROLL = [
+      [
+        "..VVVVVV..",
+        ".VGVVVVGV.",
+        "VVGVEGVGVV",
+        "VVGVVVVGVV",
+        "VVGVEEVGVV",
+        "VVGVVVVGVV",
+        "VVGVVVVGVV",
+        "VVGVEGVGVV",
+        ".VGVVVVGV.",
+        "..VVVVVV.."
+      ],
+      [
+        "..VVVVVV..",
+        ".VGVVVVGV.",
+        "VVGVVVVGVV",
+        "VVGVEEVGVV",
+        "VVGVVVVGVV",
+        "VVGVEGVGVV",
+        "VVGVVVVGVV",
+        "VVGVVVVGVV",
+        ".VGVVVVGV.",
+        "..VVVVVV.."
+      ],
+      [
+        "..VVVVVV..",
+        ".VGVVVVGV.",
+        "VVGVVVVGVV",
+        "VVGVVVVGVV",
+        "VVGVEGVGVV",
+        "VVGVEEVGVV",
+        "VVGVVVVGVV",
+        "VVGVEGVGVV",
+        ".VGVVVVGV.",
+        "..VVVVVV.."
+      ],
+      [
+        "..VVVVVV..",
+        ".VGVVVVGV.",
+        "VVGVEGVGVV",
+        "VVGVVVVGVV",
+        "VVGVVVVGVV",
+        "VVGVEEVGVV",
+        "VVGVEGVGVV",
+        "VVGVVVVGVV",
+        ".VGVVVVGV.",
+        "..VVVVVV.."
+      ]
+    ];
+
+    const SPR_BARREL_FALL = [
+      [
+        "..VVVVVVVVVV..",
+        ".VGVVVVVVVVGV.",
+        "VVGVVVVVVVVGVV",
+        "VVGVEEVVEEVGVV",
+        "VVGVVVVVVVVGVV",
+        "VVGVVVVVVVVGVV",
+        "VVGVEEVVEEVGVV",
+        "VVGVVVVVVVVGVV",
+        ".VGVVVVVVVVGV.",
+        "..VVVVVVVVVV.."
+      ],
+      [
+        "..VVVVVVVVVV..",
+        ".VGVVVVVVVVGV.",
+        "VVGVVVVVVVVGVV",
+        "VVGVVVVVVVVGVV",
+        "VVGVEEVVEEVGVV",
+        "VVGVEEVVEEVGVV",
+        "VVGVVVVVVVVGVV",
+        "VVGVVVVVVVVGVV",
+        ".VGVVVVVVVVGV.",
+        "..VVVVVVVVVV.."
+      ]
+    ];
+
+    const SPR_BLUE_BARREL_ROLL = [
+      [
+        "..BBBBBB..",
+        ".BCBBBBCB.",
+        "BBCBWWBCBB",
+        "BBCBWABCBB",
+        "BBCBBBBBBB",
+        "BBCBWWBCBB",
+        "BBCBBBBCBB",
+        "BBCBBBBCBB",
+        ".BCBBBBCB.",
+        "..BBBBBB.."
+      ],
+      [
+        "..BBBBBB..",
+        ".BCBBBBCB.",
+        "BBCBBBBCBB",
+        "BBCBWWBCBB",
+        "BBCBAWBCBB",
+        "BBCBWWBCBB",
+        "BBCBBBBCBB",
+        "BBCBBBBCBB",
+        ".BCBBBBCB.",
+        "..BBBBBB.."
+      ]
+    ];
+
+    // Fireball / Firefox (12x12)
+    const SPR_FIREBALL = [
+      [
+        ".....R......",
+        "....RRR.....",
+        "...ROOOR....",
+        "..ROYYYOR...",
+        ".ROYWWYYOR..",
+        ".ROWAWAAOR..",
+        "ROYYWWYYYOR.",
+        "ROYYYYYYYOR.",
+        ".ROOYYYOOOR.",
+        "..RROOORRR..",
+        "...RR..RR...",
+        "............"
+      ],
+      [
+        "......R.....",
+        ".....RRR....",
+        "...RROOOR...",
+        "..ROYYYOR...",
+        ".ROYYWWYOR..",
+        ".ROAAWAWOR..",
+        "ROYYYWWYYOR.",
+        "ROYYYYYYYOR.",
+        ".ROOOYYOOOR.",
+        "..RRROOORR..",
+        "..RR....RR..",
+        "............"
+      ]
+    ];
+
+    const SPR_FIREBALL_BLUE = [
+      [
+        ".....B......",
+        "....BBB.....",
+        "...BCCCB....",
+        "..BCWWWCBB..",
+        ".BCWAAWWCB..",
+        ".BCWAAWWCB..",
+        "BCWWWWWWWCB.",
+        "BCWCCCCWWCB.",
+        ".BCCCCCCCB..",
+        "..BBCCBBBB..",
+        "...BB..BB...",
+        "............"
+      ],
+      [
+        "......B.....",
+        ".....BBB....",
+        "...BBCCCB...",
+        "..BCWWWCBB..",
+        ".BCWWAAWCB..",
+        ".BCWWAAWCB..",
+        "BCWWWWWWWCB.",
+        "BCWCCCCWWCB.",
+        ".BCCCCCCCB..",
+        "..BBBCCBBB..",
+        "..BB....BB..",
+        "............"
+      ]
+    ];
+
+    // Cement Pie (12x8)
+    const SPR_PIE = [
+      "....NNNN....",
+      "..NNNNNNNN..",
+      ".NNWNNNNWNN.",
+      ".NNNNNNNNNN.",
+      "IIIIIIIIIIII",
+      ".IIIIIIIIII.",
+      "..IIIIIIII..",
+      "............"
+    ];
+
+    // Spring / Jack (10x10 & 10x14)
+    const SPR_SPRING_COMP = [
+      ".CCCCCCCC.",
+      "CSCCCCCCSC",
+      "..BBBBBB..",
+      ".CCCCCCCC.",
+      "..BBBBBB..",
+      ".CCCCCCCC.",
+      "..BBBBBB..",
+      "CSCCCCCCSC",
+      ".CCCCCCCC.",
+      ".........."
+    ];
+
+    const SPR_SPRING_TALL = [
+      ".CCCCCCCC.",
+      "CSCCCCCCSC",
+      "..BBBBBB..",
+      "....CC....",
+      "..CCCCCC..",
+      "....BB....",
+      "..CCCCCC..",
+      "....BB....",
+      "..CCCCCC..",
+      "....BB....",
+      "..CCCCCC..",
+      "..BBBBBB..",
+      "CSCCCCCCSC",
+      ".CCCCCCCC."
+    ];
+
+    // Hammer pickup (10x10)
+    const SPR_HAMMER = [
+      "..OOOOOO..",
+      ".OYYYYYYO.",
+      ".OYYYYYYO.",
+      "..OOOOOO..",
+      "....VV....",
+      "....VV....",
+      "....VV....",
+      "....VV....",
+      "....VV....",
+      "....EE...."
+    ];
+
+    // Pauline Bonus Items
+    const SPR_ITEM_PARASOL = [
+      "....MMM....",
+      "..MMMMMMM..",
+      ".MMWMMMWMM.",
+      "MMMMMMMMMMM",
+      "....YYY....",
+      ".....Y.....",
+      ".....Y.....",
+      ".....Y.....",
+      ".....Y.....",
+      "...Y.Y.....",
+      "....YY....."
+    ];
+
+    const SPR_ITEM_PURSE = [
+      "...YYY...",
+      "..Y...Y..",
+      ".MMMMMMM.",
+      "MMYYYYYMM",
+      "MMMMMMMMM",
+      "MMMWWWMMM",
+      "MMMMMMMMM",
+      ".MMMMMMM.",
+      "........."
+    ];
+
+    const SPR_ITEM_HAT = [
+      "....MMM....",
+      "...MMMMM...",
+      "..MMMMMMM..",
+      "..YYYYYYY..",
+      ".MMMMMMMMM.",
+      "MMMMMMMMMMM",
+      "...........",
+      "..........."
+    ];
+
+    const SPR_HEART = [
+      "..MMM....MMM..",
+      ".MMMMM..MMMMM.",
+      "MMMMMMMMMMMMMM",
+      "MMWMMMMMMMMMMM",
+      "MMMMMMMMMMMMMM",
+      ".MMMMMMMMMMMM.",
+      "..MMMMMMMMMM..",
+      "...MMMMMMMM...",
+      "....MMMMMM....",
+      ".....MMMM.....",
+      "......MM......"
+    ];
+
+    const SPR_HEART_BROKEN = [
+      "..MMM....MMM..",
+      ".MMMMM..MMMMM.",
+      "MMMMMM..MMMMMM",
+      "MMWMM....MMMMM",
+      "MMMMM....MMMMM",
+      ".MMMMM..MMMMM.",
+      "..MMMM..MMMM..",
+      "...MMM..MMM...",
+      "....MM..MM....",
+      ".....M..M.....",
+      ".............."
+    ];
+
+    // =========================================================================
+    // 4. WEB AUDIO SYNTHESIZER (1981 NINTENDO TKG-04 / I8035 SOUND CHIP)
+    // =========================================================================
+    class DonkeyKongAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = 0;
+        this.bgmStep = 0;
+        this.hammerStep = 0;
+        this.walkToggle = 0;
+      }
+
+      unlock() {
+        if (this.muted) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!this.ctx) {
+          try {
+            this.ctx = new AudioCtx();
+          } catch {
+            return;
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      setMuted(m) {
+        this.muted = !!m;
+      }
+
+      tone(freq, dur, type = "square", gain = 0.08, delay = 0, slideTo = null) {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const amp = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+        }
+        amp.gain.setValueAtTime(0.0001, now);
+        amp.gain.linearRampToValueAtTime(gain, now + 0.008);
+        amp.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(amp);
+        amp.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.015);
+      }
+
+      noise(dur, gain = 0.07, filterFreq = 900, delay = 0) {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const now = this.ctx.currentTime + delay;
+        const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(filterFreq, now);
+        const amp = this.ctx.createGain();
+        amp.gain.setValueAtTime(gain, now);
+        amp.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(filter);
+        filter.connect(amp);
+        amp.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + dur + 0.01);
+      }
+
+      playCoin() {
+        this.unlock();
+        this.tone(987.77, 0.08, "square", 0.09, 0);
+        this.tone(1318.51, 0.22, "square", 0.09, 0.075);
+      }
+
+      playIntroJingle() {
+        this.unlock();
+        const seq = [
+          [261.6, 0.14], [329.6, 0.14], [392.0, 0.14], [523.3, 0.24],
+          [392.0, 0.12], [523.3, 0.34]
+        ];
+        let t = 0;
+        for (const [f, d] of seq) {
+          this.tone(f, d * 0.9, "square", 0.08, t);
+          this.tone(f * 0.5, d * 0.9, "triangle", 0.07, t);
+          t += d;
+        }
+      }
+
+      playHowHigh() {
+        this.unlock();
+        const notes = [
+          [196.0, 0.12], [220.0, 0.12], [246.9, 0.12], [261.6, 0.24],
+          [293.7, 0.14], [329.6, 0.14], [392.0, 0.32]
+        ];
+        let t = 0;
+        for (const [f, d] of notes) {
+          this.tone(f, d * 0.9, "square", 0.07, t);
+          this.tone(f * 0.5, d * 0.9, "triangle", 0.07, t);
+          t += d;
+        }
+      }
+
+      playWalkStep() {
+        this.walkToggle ^= 1;
+        const f = this.walkToggle ? 155 : 210;
+        this.tone(f, 0.032, "triangle", 0.06, 0, f * 0.72);
+      }
+
+      playJump() {
+        this.tone(240, 0.18, "square", 0.07, 0, 620);
+      }
+
+      playJumpScore() {
+        this.tone(784, 0.06, "square", 0.08, 0);
+        this.tone(1046.5, 0.10, "square", 0.08, 0.055);
+      }
+
+      playSmash() {
+        this.noise(0.14, 0.10, 650, 0);
+        this.tone(180, 0.08, "sawtooth", 0.08, 0, 90);
+        this.tone(587.3, 0.07, "square", 0.08, 0.06);
+        this.tone(880.0, 0.12, "square", 0.08, 0.12);
+      }
+
+      playItemPickup() {
+        this.tone(523.3, 0.06, "square", 0.08, 0);
+        this.tone(659.3, 0.06, "square", 0.08, 0.06);
+        this.tone(784.0, 0.06, "square", 0.08, 0.12);
+        this.tone(1046.5, 0.14, "square", 0.09, 0.18);
+      }
+
+      playRivetPop() {
+        this.tone(440, 0.05, "square", 0.08, 0, 660);
+        this.tone(880, 0.09, "square", 0.07, 0.05);
+      }
+
+      playSpringBounce() {
+        this.tone(310, 0.09, "triangle", 0.06, 0, 560);
+      }
+
+      playKongStomp() {
+        this.noise(0.16, 0.11, 240, 0);
+        this.tone(110, 0.15, "sawtooth", 0.09, 0, 48);
+      }
+
+      playDeath() {
+        const notes = [440, 415, 392, 349, 311, 277, 233, 185, 130];
+        let t = 0;
+        for (const f of notes) {
+          this.tone(f, 0.11, "sawtooth", 0.075, t, f * 0.92);
+          t += 0.105;
+        }
+      }
+
+      playStageClear(isFinal) {
+        const seq = isFinal
+          ? [
+              [392.0, 0.10], [523.3, 0.10], [659.3, 0.10], [784.0, 0.18],
+              [659.3, 0.10], [784.0, 0.10], [1046.5, 0.36]
+            ]
+          : [
+              [392.0, 0.11], [493.9, 0.11], [587.3, 0.11], [784.0, 0.28]
+            ];
+        let t = 0;
+        for (const [f, d] of seq) {
+          this.tone(f, d * 0.92, "square", 0.08, t);
+          this.tone(f * 0.5, d * 0.92, "triangle", 0.06, t);
+          t += d;
+        }
+      }
+
+      playExtraLife() {
+        const seq = [523.3, 659.3, 784.0, 1046.5, 784.0, 1046.5];
+        seq.forEach((f, i) => this.tone(f, 0.08, "square", 0.09, i * 0.075));
+      }
+
+      // Tick continuous authentic background bassline or Hammer theme
+      stepMusic(mode, stageId, hammerLeftFrames) {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        this.bgmTimer--;
+        if (this.bgmTimer > 0) return;
+
+        if (hammerLeftFrames > 0) {
+          // Iconic urgent Hammer melody
+          const fast = hammerLeftFrames < 120;
+          this.bgmTimer = fast ? 6 : 8;
+          const hammerMel = [392, 440, 494, 523, 494, 440, 392, 330];
+          const f = hammerMel[this.hammerStep % hammerMel.length];
+          this.hammerStep++;
+          this.tone(f, fast ? 0.065 : 0.085, "square", 0.06, 0);
+          this.tone(f * 0.5, fast ? 0.065 : 0.085, "triangle", 0.05, 0);
+          return;
+        }
+
+        if (mode !== "PLAYING") return;
+
+        if (stageId === STAGE.BARRELS) {
+          // Iconic 1981 25m walking bass loop!
+          this.bgmTimer = 11;
+          const bass = [130.8, 0, 146.8, 155.6, 164.8, 0, 130.8, 110.0];
+          const f = bass[this.bgmStep % bass.length];
+          this.bgmStep++;
+          if (f > 0) this.tone(f, 0.11, "triangle", 0.065, 0);
+        } else if (stageId === STAGE.PIES) {
+          this.bgmTimer = 10;
+          const bass = [146.8, 164.8, 174.6, 0, 196.0, 174.6, 164.8, 0];
+          const f = bass[this.bgmStep % bass.length];
+          this.bgmStep++;
+          if (f > 0) this.tone(f, 0.09, "triangle", 0.06, 0);
+        } else if (stageId === STAGE.ELEVATORS) {
+          this.bgmTimer = 10;
+          const bass = [164.8, 0, 196.0, 220.0, 246.9, 0, 220.0, 196.0];
+          const f = bass[this.bgmStep % bass.length];
+          this.bgmStep++;
+          if (f > 0) this.tone(f, 0.095, "triangle", 0.06, 0);
+        } else {
+          // 100m Rivets intense pulse
+          this.bgmTimer = 9;
+          const bass = [110.0, 110.0, 146.8, 130.8, 110.0, 0, 164.8, 146.8];
+          const f = bass[this.bgmStep % bass.length];
+          this.bgmStep++;
+          if (f > 0) this.tone(f, 0.085, "sawtooth", 0.04, 0);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. STAGE LAYOUT BUILDERS (25m, 50m, 75m, 100m)
+    // =========================================================================
+    function createStageData(stageId) {
+      if (stageId === STAGE.BARRELS) {
+        // 25m — Iconic slanted red girders!
+        // Girder format: { x1, x2, y1, y2, style: 'red'|'blue', conveyor?: dir, flatEndX?: number }
+        // Helper yAt(x) linearly interpolates across sloped part.
+        const girders = [
+          // Tier 0 (Bottom): flat 0..112 at y=248, slopes up to 243 at x=224
+          { id: 0, x1: 0, x2: 224, y1: 248, y2: 243, flatUntilX: 112, style: "red", rollDir: -1 },
+          // Tier 1: x=0..208, slopes DOWN right (211 -> 217)
+          { id: 1, x1: 0, x2: 208, y1: 211, y2: 217, style: "red", rollDir: 1 },
+          // Tier 2: x=16..224, slopes DOWN left (185 at left <- 179 at right)
+          { id: 2, x1: 16, x2: 224, y1: 185, y2: 179, style: "red", rollDir: -1 },
+          // Tier 3: x=0..208, slopes DOWN right (147 -> 153)
+          { id: 3, x1: 0, x2: 208, y1: 147, y2: 153, style: "red", rollDir: 1 },
+          // Tier 4: x=16..224, slopes DOWN left (121 at left <- 115 at right)
+          { id: 4, x1: 16, x2: 224, y1: 121, y2: 115, style: "red", rollDir: -1 },
+          // Tier 5 (Kong): flat 0..144 at y=84, slopes down to 88 at x=208
+          { id: 5, x1: 0, x2: 208, y1: 84, y2: 88, flatUntilX: 144, style: "red", rollDir: 1 },
+          // Tier 6 (Pauline): x=88..136, flat y=56
+          { id: 6, x1: 88, x2: 136, y1: 56, y2: 56, style: "red", rollDir: 0 }
+        ];
+
+        const girderY = (g, x) => {
+          if (g.flatUntilX !== undefined) {
+            if (x <= g.flatUntilX) return g.y1;
+            const t = Math.max(0, Math.min(1, (x - g.flatUntilX) / (g.x2 - g.flatUntilX)));
+            return g.y1 + (g.y2 - g.y1) * t;
+          }
+          const t = Math.max(0, Math.min(1, (x - g.x1) / Math.max(1, g.x2 - g.x1)));
+          return g.y1 + (g.y2 - g.y1) * t;
+        };
+
+        const makeLadder = (x, botTier, topTier, broken = false) => ({
+          x,
+          yBottom: Math.round(girderY(girders[botTier], x)),
+          yTop: Math.round(girderY(girders[topTier], x)),
+          broken,
+          color: "cyan",
+          retractable: false
+        });
+
+        const ladders = [
+          makeLadder(184, 0, 1, false),
+          makeLadder(80, 0, 1, true),
+          makeLadder(36, 1, 2, false),
+          makeLadder(96, 1, 2, false),
+          makeLadder(184, 2, 3, false),
+          makeLadder(112, 2, 3, false),
+          makeLadder(64, 2, 3, true),
+          makeLadder(36, 3, 4, false),
+          makeLadder(76, 3, 4, false),
+          makeLadder(168, 3, 4, true),
+          makeLadder(184, 4, 5, false),
+          makeLadder(92, 4, 5, true),
+          makeLadder(132, 5, 6, false)
+        ];
+
+        const decoLadders = [
+          { x: 60, yTop: 32, yBottom: 84, color: "cyan" },
+          { x: 74, yTop: 32, yBottom: 84, color: "cyan" }
+        ];
+
+        const hammers = [
+          { x: 164, y: Math.round(girderY(girders[1], 164)) - 22, taken: false },
+          { x: 30, y: Math.round(girderY(girders[4], 30)) - 22, taken: false }
+        ];
+
+        return {
+          id: STAGE.BARRELS,
+          girders,
+          ladders,
+          decoLadders,
+          hammers,
+          items: [],
+          rivets: [],
+          elevators: [],
+          oilDrums: [{ x: 18, y: 248, lit: false }],
+          marioSpawn: { x: 48, y: 248, facing: 1 },
+          kong: { x: 34, y: 84, minX: 34, maxX: 34 },
+          pauline: { x: 96, y: 56 },
+          goalZone: { x1: 86, x2: 140, yMax: 58 },
+          barrelStack: { x: 4, y: 84 }
+        };
+      }
+
+      if (stageId === STAGE.PIES) {
+        // 50m — Pie Factory (Blue Girders + Reversing Conveyors + Retracting Ladders)
+        const girders = [
+          { id: 0, x1: 0, x2: 224, y1: 244, y2: 244, style: "blue", conveyor: 0 },
+          { id: 1, x1: 0, x2: 224, y1: 192, y2: 192, style: "blue", conveyor: 1 },
+          { id: 2, x1: 0, x2: 100, y1: 138, y2: 138, style: "blue", conveyor: 1 },
+          { id: 3, x1: 100, x2: 124, y1: 138, y2: 138, style: "blue", conveyor: 0 },
+          { id: 4, x1: 124, x2: 224, y1: 138, y2: 138, style: "blue", conveyor: -1 },
+          { id: 5, x1: 0, x2: 224, y1: 86, y2: 86, style: "blue", conveyor: 1 },
+          { id: 6, x1: 88, x2: 136, y1: 56, y2: 56, style: "blue", conveyor: 0 }
+        ];
+
+        const ladders = [
+          { x: 24, yBottom: 244, yTop: 192, broken: false, color: "yellow", retractable: false },
+          { x: 112, yBottom: 244, yTop: 192, broken: false, color: "yellow", retractable: false },
+          { x: 200, yBottom: 244, yTop: 192, broken: false, color: "yellow", retractable: false },
+          { x: 46, yBottom: 192, yTop: 138, broken: false, color: "yellow", retractable: false },
+          { x: 178, yBottom: 192, yTop: 138, broken: false, color: "yellow", retractable: false },
+          // Top side ladders retract periodically like original 50m!
+          { x: 22, yBottom: 138, yTop: 86, broken: false, color: "yellow", retractable: true, phaseOffset: 0 },
+          { x: 202, yBottom: 138, yTop: 86, broken: false, color: "yellow", retractable: true, phaseOffset: Math.PI },
+          // Fixed middle-right backup ladder so players can also route strategically
+          { x: 132, yBottom: 86, yTop: 56, broken: false, color: "yellow", retractable: false }
+        ];
+
+        const decoLadders = [
+          { x: 76, yTop: 32, yBottom: 86, color: "yellow" },
+          { x: 148, yTop: 32, yBottom: 86, color: "yellow" }
+        ];
+
+        const hammers = [
+          { x: 112, y: 170, taken: false },
+          { x: 64, y: 116, taken: false }
+        ];
+
+        const items = [
+          { type: "hat", x: 164, y: 244, taken: false },
+          { type: "purse", x: 34, y: 192, taken: false },
+          { type: "parasol", x: 158, y: 138, taken: false }
+        ];
+
+        return {
+          id: STAGE.PIES,
+          girders,
+          ladders,
+          decoLadders,
+          hammers,
+          items,
+          rivets: [],
+          elevators: [],
+          oilDrums: [{ x: 112, y: 138, lit: true, hazardCenter: true }],
+          marioSpawn: { x: 44, y: 244, facing: 1 },
+          kong: { x: 112, y: 86, minX: 46, maxX: 178 },
+          pauline: { x: 96, y: 56 },
+          goalZone: { x1: 86, x2: 140, yMax: 58 },
+          barrelStack: null
+        };
+      }
+
+      if (stageId === STAGE.ELEVATORS) {
+        // 75m — Elevators & Bouncing Springs!
+        const girders = [
+          // Left platforms
+          { id: 0, x1: 0, x2: 44, y1: 232, y2: 232, style: "red" },
+          { id: 1, x1: 0, x2: 44, y1: 156, y2: 156, style: "red" },
+          // Center island tiers
+          { id: 2, x1: 82, x2: 126, y1: 214, y2: 214, style: "red" },
+          { id: 3, x1: 82, x2: 126, y1: 166, y2: 166, style: "red" },
+          { id: 4, x1: 82, x2: 126, y1: 122, y2: 122, style: "red" },
+          // Right side platforms (stepped ledges + top approach)
+          { id: 5, x1: 166, x2: 224, y1: 216, y2: 216, style: "red" },
+          { id: 6, x1: 166, x2: 224, y1: 174, y2: 174, style: "red" },
+          { id: 7, x1: 166, x2: 224, y1: 132, y2: 132, style: "red" },
+          // Top Spring Run girder
+          { id: 8, x1: 0, x2: 192, y1: 86, y2: 86, style: "red" },
+          // Pauline platform
+          { id: 9, x1: 88, x2: 136, y1: 56, y2: 56, style: "red" }
+        ];
+
+        const ladders = [
+          { x: 18, yBottom: 232, yTop: 156, broken: false, color: "cyan", retractable: false },
+          { x: 92, yBottom: 214, yTop: 166, broken: false, color: "cyan", retractable: false },
+          { x: 116, yBottom: 166, yTop: 122, broken: false, color: "cyan", retractable: false },
+          { x: 208, yBottom: 216, yTop: 174, broken: false, color: "cyan", retractable: false },
+          { x: 180, yBottom: 174, yTop: 132, broken: false, color: "cyan", retractable: false },
+          { x: 184, yBottom: 132, yTop: 86, broken: false, color: "cyan", retractable: false },
+          { x: 132, yBottom: 86, yTop: 56, broken: false, color: "cyan", retractable: false }
+        ];
+
+        const decoLadders = [
+          { x: 60, yTop: 32, yBottom: 86, color: "cyan" },
+          { x: 74, yTop: 32, yBottom: 86, color: "cyan" }
+        ];
+
+        // Dual Elevator shafts: Left goes UP, Right goes DOWN
+        const elevators = [
+          { x: 50, w: 26, y: 230, minY: 108, maxY: 244, dir: -1, speed: 0.42 },
+          { x: 50, w: 26, y: 162, minY: 108, maxY: 244, dir: -1, speed: 0.42 },
+          { x: 134, w: 26, y: 124, minY: 108, maxY: 244, dir: 1, speed: 0.42 },
+          { x: 134, w: 26, y: 192, minY: 108, maxY: 244, dir: 1, speed: 0.42 }
+        ];
+
+        const items = [
+          { type: "parasol", x: 18, y: 156, taken: false },
+          { type: "purse", x: 104, y: 122, taken: false },
+          { type: "hat", x: 204, y: 132, taken: false }
+        ];
+
+        return {
+          id: STAGE.ELEVATORS,
+          girders,
+          ladders,
+          decoLadders,
+          hammers: [],
+          items,
+          rivets: [],
+          elevators,
+          elevatorShafts: [
+            { x: 63, topY: 100, botY: 248 },
+            { x: 147, topY: 100, botY: 248 }
+          ],
+          oilDrums: [],
+          marioSpawn: { x: 20, y: 232, facing: 1 },
+          kong: { x: 34, y: 86, minX: 34, maxX: 34 },
+          pauline: { x: 96, y: 56 },
+          goalZone: { x1: 86, x2: 140, yMax: 58 },
+          barrelStack: null
+        };
+      }
+
+      // 100m — Rivets (Final Stage!)
+      const girders = [
+        { id: 0, x1: 0, x2: 224, y1: 244, y2: 244, style: "red" },
+        { id: 1, x1: 8, x2: 216, y1: 204, y2: 204, style: "red" },
+        { id: 2, x1: 16, x2: 208, y1: 164, y2: 164, style: "red" },
+        { id: 3, x1: 24, x2: 200, y1: 124, y2: 124, style: "red" },
+        { id: 4, x1: 32, x2: 192, y1: 84, y2: 84, style: "red" },
+        { id: 5, x1: 88, x2: 136, y1: 50, y2: 50, style: "red" }
+      ];
+
+      const ladders = [
+        { x: 16, yBottom: 244, yTop: 204, broken: false, color: "yellow", retractable: false },
+        { x: 112, yBottom: 244, yTop: 204, broken: false, color: "yellow", retractable: false },
+        { x: 208, yBottom: 244, yTop: 204, broken: false, color: "yellow", retractable: false },
+
+        { x: 24, yBottom: 204, yTop: 164, broken: false, color: "yellow", retractable: false },
+        { x: 86, yBottom: 204, yTop: 164, broken: false, color: "yellow", retractable: false },
+        { x: 138, yBottom: 204, yTop: 164, broken: false, color: "yellow", retractable: false },
+        { x: 200, yBottom: 204, yTop: 164, broken: false, color: "yellow", retractable: false },
+
+        { x: 32, yBottom: 164, yTop: 124, broken: false, color: "yellow", retractable: false },
+        { x: 112, yBottom: 164, yTop: 124, broken: false, color: "yellow", retractable: false },
+        { x: 192, yBottom: 164, yTop: 124, broken: false, color: "yellow", retractable: false },
+
+        { x: 42, yBottom: 124, yTop: 84, broken: false, color: "yellow", retractable: false },
+        { x: 182, yBottom: 124, yTop: 84, broken: false, color: "yellow", retractable: false }
+      ];
+
+      const decoLadders = [
+        { x: 82, yTop: 32, yBottom: 84, color: "yellow" },
+        { x: 142, yTop: 32, yBottom: 84, color: "yellow" }
+      ];
+
+      // 8 golden rivets (2 on each of tiers 1..4)
+      const rivets = [
+        { id: 0, tier: 1, x: 60, y: 204, w: 8, removed: false },
+        { id: 1, tier: 1, x: 156, y: 204, w: 8, removed: false },
+        { id: 2, tier: 2, x: 60, y: 164, w: 8, removed: false },
+        { id: 3, tier: 2, x: 156, y: 164, w: 8, removed: false },
+        { id: 4, tier: 3, x: 60, y: 124, w: 8, removed: false },
+        { id: 5, tier: 3, x: 156, y: 124, w: 8, removed: false },
+        { id: 6, tier: 4, x: 60, y: 84, w: 8, removed: false },
+        { id: 7, tier: 4, x: 156, y: 84, w: 8, removed: false }
+      ];
+
+      const hammers = [
+        { x: 84, y: 142, taken: false },
+        { x: 46, y: 182, taken: false }
+      ];
+
+      const items = [
+        { type: "purse", x: 168, y: 204, taken: false },
+        { type: "parasol", x: 44, y: 124, taken: false },
+        { type: "hat", x: 174, y: 124, taken: false }
+      ];
+
+      return {
+        id: STAGE.RIVETS,
+        girders,
+        ladders,
+        decoLadders,
+        hammers,
+        items,
+        rivets,
+        elevators: [],
+        oilDrums: [],
+        marioSpawn: { x: 44, y: 244, facing: 1 },
+        kong: { x: 112, y: 84, minX: 112, maxX: 112 },
+        pauline: { x: 112, y: 50 },
+        goalZone: null, // Win by removing all 8 rivets!
+        barrelStack: null
+      };
+    }
+
+    function getStageSequence(level, romOrder) {
+      if (romOrder === "us") {
+        if (level === 1) return [STAGE.BARRELS, STAGE.RIVETS];
+        if (level === 2) return [STAGE.BARRELS, STAGE.ELEVATORS, STAGE.RIVETS];
+        if (level === 3) return [STAGE.BARRELS, STAGE.PIES, STAGE.ELEVATORS, STAGE.RIVETS];
+        return [STAGE.BARRELS, STAGE.PIES, STAGE.BARRELS, STAGE.ELEVATORS, STAGE.RIVETS];
+      }
+      // Classic 1981 Japan Full 4-Stage Cycle
+      return [STAGE.BARRELS, STAGE.PIES, STAGE.ELEVATORS, STAGE.RIVETS];
+    }
+
+    // =========================================================================
+    // 6. CORE GAME ENGINE
+    // =========================================================================
+    class DonkeyKongEngine {
+      constructor(canvas, audio) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.audio = audio;
+
+        this.off = document.createElement("canvas");
+        this.off.width = SCREEN_W;
+        this.off.height = SCREEN_H;
+        this.g = this.off.getContext("2d");
+        this.g.imageSmoothingEnabled = false;
+        this.ctx.imageSmoothingEnabled = false;
+
+        this.dip = {
+          difficulty: this.loadDifficulty(),
+          lives: 3,
+          bonusLife: 7000,
+          stageOrder: "jp",
+          scanlines: true
+        };
+
+        this.credits = 0;
+        this.paused = false;
+        this.tick = 0;
+
+        this.highTable = this.loadHighTable();
+        this.hiScore = this.loadHiScore();
+
+        this.inputs = {
+          left: false,
+          right: false,
+          up: false,
+          down: false,
+          jump: false,
+          jumpPrev: false
+        };
+
+        this.mode = "ATTRACT"; // ATTRACT, INTRO, HOW_HIGH, PLAYING, DYING, STAGE_CLEAR, VICTORY_100M, GAME_OVER, HI_ENTRY
+        this.modeTimer = 0;
+        this.attractPage = 0;
+
+        this.numPlayers = 1;
+        this.activePlayer = 0;
+        this.players = [this.makePlayerState(), this.makePlayerState()];
+
+        // Active stage state
+        this.stage = createStageData(STAGE.BARRELS);
+        this.mario = this.makeMario(48, 248);
+        this.barrels = [];
+        this.fireballs = [];
+        this.pies = [];
+        this.springs = [];
+        this.popups = [];
+        this.particles = [];
+
+        this.bonus = 5000;
+        this.bonusTickFrames = 0;
+        this.kongState = "IDLE"; // IDLE, GRAB, THROW, BEAT
+        this.kongTimer = 90;
+        this.kongX = 34;
+        this.kongDir = 1;
+        this.firstBarrelBlue = true;
+        this.conveyorDir = 1;
+        this.conveyorTimer = 360;
+        this.pieSpawnTimer = 90;
+        this.springSpawnTimer = 90;
+        this.fireballSpawnTimer = 240;
+        this.hitStop = 0;
+        this.helpTimer = 0;
+
+        // High score entry state
+        this.hiEntry = {
+          playerIdx: 0,
+          score: 0,
+          initials: ["A", "A", "A"],
+          pos: 0,
+          blink: 0
+        };
+      }
+
+      makePlayerState() {
+        return {
+          score: 0,
+          lives: this.dip.lives,
+          level: 1,
+          stageIdx: 0,
+          extraLifeAwarded: false
+        };
+      }
+
+      makeMario(x, y, facing = 1) {
+        return {
+          x,
+          y,
+          vx: 0,
+          vy: 0,
+          facing,
+          onGround: true,
+          onLadder: false,
+          activeLadder: null,
+          jumping: false,
+          jumpStartY: y,
+          jumpApexY: y,
+          fallStartY: y,
+          walkFrame: 0,
+          walkDist: 0,
+          climbFrame: 0,
+          hammerFrames: 0,
+          hammerSwing: 0,
+          jumpedHazards: new Set(),
+          deadTimer: 0
+        };
+      }
+
+      getPreset() {
+        return DIFFICULTY_PRESETS[this.dip.difficulty] || DIFFICULTY_PRESETS.normal;
+      }
+
+      loadDifficulty() {
+        try {
+          const v = window.localStorage.getItem(DIFFICULTY_STORAGE_KEY);
+          if (v && DIFFICULTY_PRESETS[v]) return v;
+        } catch {}
+        return "normal";
+      }
+
+      setDifficulty(diff) {
+        if (!DIFFICULTY_PRESETS[diff]) return;
+        this.dip.difficulty = diff;
+        try {
+          window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, diff);
+        } catch {}
+      }
+
+      cycleDifficulty() {
+        const idx = DIFFICULTY_ORDER.indexOf(this.dip.difficulty);
+        const next = DIFFICULTY_ORDER[(idx + 1) % DIFFICULTY_ORDER.length];
+        this.setDifficulty(next);
+        return next;
+      }
+
+      loadHighTable() {
+        try {
+          const raw = window.localStorage.getItem(HIGH_TABLE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.slice(0, 5).map(e => ({
+                initials: String(e.initials || "AAA").toUpperCase().slice(0, 3).padEnd(3, "A"),
+                score: Math.max(0, parseInt(e.score, 10) || 0)
+              }));
+            }
+          }
+        } catch {}
+        return DEFAULT_HIGH_SCORES.map(x => ({ ...x }));
+      }
+
+      saveHighTable() {
+        try {
+          window.localStorage.setItem(HIGH_TABLE_KEY, JSON.stringify(this.highTable));
+        } catch {}
+      }
+
+      loadHiScore() {
+        let best = this.highTable.length ? this.highTable[0].score : 0;
+        try {
+          const v = parseInt(window.localStorage.getItem(STORAGE_KEY), 10);
+          if (Number.isFinite(v) && v > best) best = v;
+        } catch {}
+        return best;
+      }
+
+      saveHiScore(score) {
+        if (score > this.hiScore) {
+          this.hiScore = score;
+          try {
+            window.localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+          } catch {}
+        }
+      }
+
+      resetHiScore() {
+        this.highTable = DEFAULT_HIGH_SCORES.map(x => ({ ...x }));
+        this.hiScore = 0;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, "0");
+          window.localStorage.removeItem(HIGH_TABLE_KEY);
+        } catch {}
+      }
+
+      insertCoin() {
+        this.credits = Math.min(99, this.credits + 1);
+        this.audio.playCoin();
+      }
+
+      startGame(numPlayers) {
+        this.audio.unlock();
+        if (this.credits < numPlayers) {
+          // Friendly arcade auto-credit when clicking 1P/2P Start directly
+          this.credits = numPlayers;
+          this.audio.playCoin();
+        }
+        this.credits = Math.max(0, this.credits - numPlayers);
+        this.numPlayers = numPlayers;
+        this.activePlayer = 0;
+        this.players = [this.makePlayerState(), this.makePlayerState()];
+        this.paused = false;
+
+        this.mode = "INTRO";
+        this.modeTimer = 150;
+        this.audio.playIntroJingle();
+      }
+
+      resetCabinet() {
+        this.paused = false;
+        this.mode = "ATTRACT";
+        this.modeTimer = 0;
+        this.attractPage = 0;
+        this.barrels = [];
+        this.fireballs = [];
+        this.pies = [];
+        this.springs = [];
+        this.popups = [];
+        this.particles = [];
+      }
+
+      currentPlayer() {
+        return this.players[this.activePlayer];
+      }
+
+      currentStageId() {
+        const p = this.currentPlayer();
+        const seq = getStageSequence(p.level, this.dip.stageOrder);
+        return seq[p.stageIdx % seq.length];
+      }
+
+      beginHowHigh() {
+        const stageId = this.currentStageId();
+        this.stage = createStageData(stageId);
+        this.mode = "HOW_HIGH";
+        this.modeTimer = 115;
+        this.audio.playHowHigh();
+      }
+
+      initActiveStage(keepStageProgress = false) {
+        const p = this.currentPlayer();
+        const stageId = this.currentStageId();
+        if (!keepStageProgress || this.stage.id !== stageId) {
+          this.stage = createStageData(stageId);
+        }
+        const preset = this.getPreset();
+        this.mario = this.makeMario(this.stage.marioSpawn.x, this.stage.marioSpawn.y, this.stage.marioSpawn.facing);
+        this.barrels = [];
+        this.fireballs = [];
+        this.pies = [];
+        this.springs = [];
+        this.popups = [];
+        this.particles = [];
+
+        this.bonus = Math.min(8000, 5000 + (p.level - 1) * 1000);
+        this.bonusTickFrames = Math.round(preset.bonusTickSec * 60);
+
+        this.kongState = "IDLE";
+        this.kongX = this.stage.kong.x;
+        this.kongDir = 1;
+        this.kongTimer = 45;
+        this.firstBarrelBlue = true;
+        this.conveyorDir = 1;
+        this.conveyorTimer = Math.round(320 / preset.conveyorSpeedScale);
+        this.pieSpawnTimer = 60;
+        this.springSpawnTimer = 75;
+        this.fireballSpawnTimer = 180;
+        this.hitStop = 0;
+        this.helpTimer = 120;
+
+        // Seed initial stage entities for immediate arcade action
+        if (stageId === STAGE.PIES) {
+          this.spawnPie(1, 1);
+          this.spawnPie(2, 1);
+          this.spawnFireball(112, 138, 1);
+        } else if (stageId === STAGE.ELEVATORS) {
+          this.spawnFireball(104, 166, 1);
+          if (p.level >= 2 || preset.maxFireballsDelta >= 1) {
+            this.spawnFireball(192, 174, -1);
+          }
+        } else if (stageId === STAGE.RIVETS) {
+          this.spawnFireball(80, 124, 1);
+          this.spawnFireball(148, 164, -1);
+          if (p.level >= 2 || preset.maxFireballsDelta >= 1) {
+            this.spawnFireball(112, 204, 1);
+          }
+        }
+
+        this.mode = "PLAYING";
+      }
+
+      addScore(pts, popupX = null, popupY = null, color = PAL.white) {
+        const p = this.currentPlayer();
+        p.score += pts;
+        this.saveHiScore(p.score);
+        if (!p.extraLifeAwarded && this.dip.bonusLife > 0 && p.score >= this.dip.bonusLife) {
+          p.extraLifeAwarded = true;
+          p.lives = Math.min(6, p.lives + 1);
+          this.audio.playExtraLife();
+          this.addPopup(this.mario.x, this.mario.y - 22, "1UP", PAL.green);
+        }
+        if (popupX !== null && popupY !== null) {
+          this.addPopup(popupX, popupY, String(pts), color);
+        }
+      }
+
+      addPopup(x, y, text, color = PAL.white) {
+        this.popups.push({ x, y, text, color, timer: 46 });
+      }
+
+      spawnExplosion(x, y, color = PAL.orange) {
+        for (let i = 0; i < 10; i++) {
+          const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+          const sp = 0.7 + Math.random() * 1.4;
+          this.particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            color: i % 2 === 0 ? color : PAL.yellow,
+            life: 16 + Math.floor(Math.random() * 10)
+          });
+        }
+      }
+
+      // =======================================================================
+      // GEOMETRY HELPERS
+      // =======================================================================
+      girderYAt(g, x) {
+        if (g.flatUntilX !== undefined) {
+          if (x <= g.flatUntilX) return g.y1;
+          const t = Math.max(0, Math.min(1, (x - g.flatUntilX) / Math.max(1, g.x2 - g.flatUntilX)));
+          return g.y1 + (g.y2 - g.y1) * t;
+        }
+        const t = Math.max(0, Math.min(1, (x - g.x1) / Math.max(1, g.x2 - g.x1)));
+        return g.y1 + (g.y2 - g.y1) * t;
+      }
+
+      isRivetGap(tierId, x) {
+        if (!this.stage.rivets || this.stage.rivets.length === 0) return false;
+        for (let i = 0; i < this.stage.rivets.length; i++) {
+          const rv = this.stage.rivets[i];
+          if (rv.removed && rv.tier === tierId && x >= rv.x - 1 && x <= rv.x + rv.w + 1) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      isLadderActive(lad) {
+        if (!lad.retractable) return true;
+        // Smooth periodic retraction on 50m Pie Factory
+        const cycle = Math.sin(this.tick * 0.022 + (lad.phaseOffset || 0));
+        return cycle > -0.25;
+      }
+
+      // Find supporting surface directly beneath (x, y) within tolerance
+      findSupport(x, y, tolUp = 5, tolDown = 6) {
+        let best = null;
+        let bestDist = Infinity;
+
+        // Check static girders
+        for (let i = 0; i < this.stage.girders.length; i++) {
+          const g = this.stage.girders[i];
+          if (x < g.x1 - 2 || x > g.x2 + 2) continue;
+          if (this.isRivetGap(g.id, x)) continue;
+          const gy = this.girderYAt(g, x);
+          const dy = gy - y;
+          if (dy >= -tolUp && dy <= tolDown && Math.abs(dy) < bestDist) {
+            bestDist = Math.abs(dy);
+            best = { type: "girder", girder: g, y: gy };
+          }
+        }
+
+        // Check elevators
+        for (let i = 0; i < this.stage.elevators.length; i++) {
+          const el = this.stage.elevators[i];
+          if (x < el.x - 2 || x > el.x + el.w + 2) continue;
+          const dy = el.y - y;
+          if (dy >= -tolUp && dy <= tolDown && Math.abs(dy) < bestDist) {
+            bestDist = Math.abs(dy);
+            best = { type: "elevator", elevator: el, y: el.y };
+          }
+        }
+
+        return best;
+      }
+
+      // =======================================================================
+      // MAIN FRAME STEP (60 Hz FIXED TIMESTEP)
+      // =======================================================================
+      stepFrame() {
+        this.tick++;
+        const jumpJustPressed = this.inputs.jump && !this.inputs.jumpPrev;
+        this.inputs.jumpPrev = this.inputs.jump;
+
+        if (this.paused && this.mode === "PLAYING") return;
+
+        if (this.mode === "ATTRACT") {
+          this.modeTimer++;
+          if (this.modeTimer > 360) {
+            this.modeTimer = 0;
+            this.attractPage = (this.attractPage + 1) % 2;
+          }
+          return;
+        }
+
+        if (this.mode === "INTRO") {
+          this.modeTimer--;
+          if (this.modeTimer === 70 || this.modeTimer === 45 || this.modeTimer === 25) {
+            this.audio.playKongStomp();
+          }
+          if (this.modeTimer <= 0 || jumpJustPressed) {
+            this.beginHowHigh();
+          }
+          return;
+        }
+
+        if (this.mode === "HOW_HIGH") {
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this.initActiveStage(false);
+          }
+          return;
+        }
+
+        if (this.mode === "DYING") {
+          this.mario.deadTimer++;
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this.finishPlayerDeath();
+          }
+          return;
+        }
+
+        if (this.mode === "STAGE_CLEAR") {
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this.advanceStage();
+          }
+          return;
+        }
+
+        if (this.mode === "VICTORY_100M") {
+          this.modeTimer--;
+          if (this.modeTimer === 155) this.audio.playKongStomp();
+          if (this.modeTimer <= 0) {
+            this.advanceStage();
+          }
+          return;
+        }
+
+        if (this.mode === "GAME_OVER") {
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this.checkHighScoreEntry();
+          }
+          return;
+        }
+
+        if (this.mode === "HI_ENTRY") {
+          this.stepHighScoreEntry(jumpJustPressed);
+          return;
+        }
+
+        if (this.mode !== "PLAYING") return;
+
+        // Hit-stop freeze frame on hammer smash
+        if (this.hitStop > 0) {
+          this.hitStop--;
+          this.updateParticlesAndPopups();
+          return;
+        }
+
+        this.audio.stepMusic(this.mode, this.stage.id, this.mario.hammerFrames);
+
+        // Bonus countdown timer
+        const preset = this.getPreset();
+        this.bonusTickFrames--;
+        if (this.bonusTickFrames <= 0) {
+          this.bonusTickFrames = Math.round(preset.bonusTickSec * 60);
+          this.bonus = Math.max(0, this.bonus - 100);
+          if (this.bonus === 0) {
+            this.killMario();
+            return;
+          }
+        }
+
+        this.helpTimer = (this.helpTimer + 1) % 180;
+
+        this.updateElevators();
+        this.updateConveyorsAndPies();
+        this.updateKongAndBarrels();
+        this.updateSprings();
+        this.updateFireballs();
+        this.updateMario(jumpJustPressed);
+        this.checkPickupsAndRivets();
+        this.checkCollisions();
+        this.updateParticlesAndPopups();
+      }
+
+      // =======================================================================
+      // MARIO MOVEMENT, JUMPING, LADDERS & HAMMER
+      // =======================================================================
+      updateMario(jumpJustPressed) {
+        const m = this.mario;
+        const preset = this.getPreset();
+        const runSpeed = 1.15;
+        const climbSpeed = 0.78;
+
+        if (m.hammerFrames > 0) {
+          m.hammerFrames--;
+          m.hammerSwing = (m.hammerSwing + 1) % 16;
+        }
+
+        // Check if on an elevator & carry Mario vertically with it
+        if (m.onGround && !m.onLadder) {
+          for (let i = 0; i < this.stage.elevators.length; i++) {
+            const el = this.stage.elevators[i];
+            if (m.x >= el.x - 2 && m.x <= el.x + el.w + 2 && Math.abs(m.y - el.y) <= 4) {
+              m.y = el.y;
+              if (el.y <= el.minY + 3 || el.y >= el.maxY - 3) {
+                // Riding elevator off the pulley ends is fatal!
+                this.killMario();
+                return;
+              }
+            }
+          }
+        }
+
+        // Ladder climbing state
+        if (m.onLadder && m.activeLadder) {
+          const lad = m.activeLadder;
+          if (!this.isLadderActive(lad)) {
+            m.onLadder = false;
+            m.activeLadder = null;
+            m.onGround = false;
+            m.fallStartY = m.y;
+          } else {
+            m.x = lad.x;
+            m.vx = 0;
+            m.vy = 0;
+            if (this.inputs.up) {
+              const limitTop = lad.broken ? lad.yBottom - 10 : lad.yTop;
+              m.y -= climbSpeed;
+              m.climbFrame += 0.18;
+              if (Math.floor(m.climbFrame * 2) % 3 === 0 && this.tick % 9 === 0) {
+                this.audio.playWalkStep();
+              }
+              if (m.y <= limitTop) {
+                m.y = limitTop;
+                if (!lad.broken) {
+                  m.onLadder = false;
+                  m.activeLadder = null;
+                  m.onGround = true;
+                }
+              }
+            } else if (this.inputs.down) {
+              m.y += climbSpeed;
+              m.climbFrame += 0.18;
+              if (Math.floor(m.climbFrame * 2) % 3 === 0 && this.tick % 9 === 0) {
+                this.audio.playWalkStep();
+              }
+              if (m.y >= lad.yBottom) {
+                m.y = lad.yBottom;
+                m.onLadder = false;
+                m.activeLadder = null;
+                m.onGround = true;
+              }
+            }
+            // Allow stepping off ladder horizontally when very close to top or bottom
+            if ((this.inputs.left || this.inputs.right) &&
+                (Math.abs(m.y - lad.yBottom) <= 4 || (!lad.broken && Math.abs(m.y - lad.yTop) <= 4))) {
+              const sup = this.findSupport(m.x, m.y, 5, 5);
+              if (sup) {
+                m.y = sup.y;
+                m.onLadder = false;
+                m.activeLadder = null;
+                m.onGround = true;
+              }
+            }
+            this.checkGoalReached();
+            return;
+          }
+        }
+
+        // Try grabbing a ladder (only when grounded & no hammer)
+        if (m.onGround && m.hammerFrames <= 0 && (this.inputs.up || this.inputs.down)) {
+          for (let i = 0; i < this.stage.ladders.length; i++) {
+            const lad = this.stage.ladders[i];
+            if (!this.isLadderActive(lad)) continue;
+            if (Math.abs(m.x - lad.x) > 7) continue;
+
+            if (this.inputs.up && m.y <= lad.yBottom + 4 && m.y > lad.yTop + 2) {
+              if (lad.broken && m.y <= lad.yBottom - 8) continue;
+              m.onLadder = true;
+              m.activeLadder = lad;
+              m.x = lad.x;
+              m.y = Math.min(m.y, lad.yBottom) - 1;
+              return;
+            }
+            if (this.inputs.down && !lad.broken && m.y >= lad.yTop - 4 && m.y < lad.yBottom - 2) {
+              m.onLadder = true;
+              m.activeLadder = lad;
+              m.x = lad.x;
+              m.y = Math.max(m.y, lad.yTop) + 1;
+              return;
+            }
+          }
+        }
+
+        // Ground movement + jump trigger
+        if (m.onGround) {
+          let move = 0;
+          if (this.inputs.left) move -= 1;
+          if (this.inputs.right) move += 1;
+
+          // Conveyor push on 50m Pie Factory
+          let beltPush = 0;
+          const supNow = this.findSupport(m.x, m.y, 5, 5);
+          if (supNow && supNow.type === "girder" && supNow.girder.conveyor) {
+            beltPush = supNow.girder.conveyor * this.conveyorDir * 0.42 * preset.conveyorSpeedScale;
+          }
+
+          if (move !== 0) {
+            m.facing = move;
+            m.vx = move * runSpeed + beltPush;
+            m.walkDist += Math.abs(move * runSpeed);
+            if (m.walkDist >= 4.5) {
+              m.walkDist = 0;
+              m.walkFrame = (m.walkFrame + 1) % 3;
+              this.audio.playWalkStep();
+            }
+          } else {
+            m.vx = beltPush;
+            m.walkFrame = 0;
+          }
+
+          // Initiate iconic fixed-arc Donkey Kong jump!
+          if (jumpJustPressed && m.hammerFrames <= 0) {
+            m.onGround = false;
+            m.jumping = true;
+            m.vy = -2.28;
+            m.vx = move * 1.12;
+            m.jumpStartY = m.y;
+            m.jumpApexY = m.y;
+            m.fallStartY = m.y;
+            m.jumpedHazards.clear();
+            this.audio.playJump();
+          }
+        } else {
+          // Airborne physics (fixed horizontal trajectory, classic gravity)
+          m.vy += 0.145;
+          if (m.vy > 3.6) m.vy = 3.6;
+          if (m.y < m.jumpApexY) m.jumpApexY = m.y;
+          if (m.vy > 0 && m.fallStartY > m.y) {
+            m.fallStartY = m.y;
+          }
+        }
+
+        // Apply movement
+        const prevY = m.y;
+        m.x += m.vx;
+        m.y += m.vy;
+
+        // Screen bounds
+        if (m.x < 6) m.x = 6;
+        if (m.x > SCREEN_W - 6) m.x = SCREEN_W - 6;
+
+        // Surface landing / following girder slopes
+        if (m.onGround) {
+          const sup = this.findSupport(m.x, m.y, 5, 6);
+          if (sup) {
+            m.y = sup.y;
+            m.vy = 0;
+          } else {
+            // Walked off edge or open rivet gap!
+            m.onGround = false;
+            m.jumping = false;
+            m.fallStartY = m.y;
+            m.vy = 0.2;
+          }
+        } else if (m.vy >= 0) {
+          const sup = this.findSupport(m.x, m.y, 4, 6);
+          if (sup && prevY <= sup.y + 3) {
+            const fallDist = sup.y - (m.jumping ? m.jumpStartY : m.fallStartY);
+            m.y = sup.y;
+            m.vy = 0;
+            m.onGround = true;
+
+            if (fallDist > preset.fallFatalDelta) {
+              this.killMario();
+              return;
+            }
+
+            // Award barrel/hazard jump bonus on clean landing!
+            if (m.jumping && m.jumpedHazards.size > 0) {
+              const pts = m.jumpedHazards.size >= 2 ? 300 : 100;
+              this.addScore(pts, m.x, m.y - 20, PAL.cyan);
+              this.audio.playJumpScore();
+            }
+            m.jumping = false;
+            m.jumpedHazards.clear();
+          }
+        }
+
+        // Fell off bottom of screen
+        if (m.y > SCREEN_H + 6) {
+          this.killMario();
+          return;
+        }
+
+        // Check jump-over-hazard scoring while airborne!
+        if (m.jumping) {
+          this.trackJumpOverHazards();
+        }
+
+        this.checkGoalReached();
+      }
+
+      trackJumpOverHazards() {
+        const m = this.mario;
+        const checkList = (arr, prefix) => {
+          for (let i = 0; i < arr.length; i++) {
+            const h = arr[i];
+            const key = prefix + "_" + h.uid;
+            if (m.jumpedHazards.has(key)) continue;
+            if (Math.abs(m.x - h.x) <= 7 && h.y > m.y - 2 && h.y - m.y <= 22) {
+              m.jumpedHazards.add(key);
+            }
+          }
+        };
+        checkList(this.barrels, "b");
+        checkList(this.fireballs, "f");
+        checkList(this.pies, "p");
+      }
+
+      checkGoalReached() {
+        const gz = this.stage.goalZone;
+        if (!gz) return;
+        const m = this.mario;
+        if (m.x >= gz.x1 && m.x <= gz.x2 && m.y <= gz.yMax) {
+          this.triggerStageClear(false);
+        }
+      }
+
+      triggerStageClear(is100mVictory) {
+        this.addScore(this.bonus, 112, 46, PAL.yellow);
+        this.audio.playStageClear(is100mVictory);
+        if (is100mVictory) {
+          this.mode = "VICTORY_100M";
+          this.modeTimer = 210;
+        } else {
+          this.mode = "STAGE_CLEAR";
+          this.modeTimer = 135;
+        }
+      }
+
+      advanceStage() {
+        const p = this.currentPlayer();
+        const seq = getStageSequence(p.level, this.dip.stageOrder);
+        p.stageIdx++;
+        if (p.stageIdx >= seq.length) {
+          p.stageIdx = 0;
+          p.level++;
+        }
+        this.beginHowHigh();
+      }
+
+      killMario() {
+        if (this.mode !== "PLAYING") return;
+        this.mario.deadTimer = 0;
+        this.mario.hammerFrames = 0;
+        this.mode = "DYING";
+        this.modeTimer = 105;
+        this.audio.playDeath();
+      }
+
+      finishPlayerDeath() {
+        const p = this.currentPlayer();
+        p.lives--;
+
+        if (this.numPlayers === 2) {
+          const other = 1 - this.activePlayer;
+          if (this.players[other].lives > 0) {
+            this.activePlayer = other;
+            this.beginHowHigh();
+            return;
+          }
+        }
+
+        if (p.lives <= 0) {
+          this.mode = "GAME_OVER";
+          this.modeTimer = 150;
+          return;
+        }
+
+        this.initActiveStage(true);
+      }
+
+      // =======================================================================
+      // STAGE-SPECIFIC ENTITIES (BARRELS, PIES, ELEVATORS, SPRINGS, FIREBALLS)
+      // =======================================================================
+      updateElevators() {
+        if (!this.stage.elevators || this.stage.elevators.length === 0) return;
+        const preset = this.getPreset();
+        const levelMult = 1 + Math.min(0.45, (this.currentPlayer().level - 1) * 0.08);
+        for (let i = 0; i < this.stage.elevators.length; i++) {
+          const el = this.stage.elevators[i];
+          el.y += el.dir * el.speed * levelMult * (0.9 + preset.barrelSpeedScale * 0.1);
+          if (el.dir < 0 && el.y < el.minY) el.y = el.maxY;
+          if (el.dir > 0 && el.y > el.maxY) el.y = el.minY;
+        }
+      }
+
+      updateConveyorsAndPies() {
+        if (this.stage.id !== STAGE.PIES) return;
+        const preset = this.getPreset();
+        const levelMult = 1 + Math.min(0.5, (this.currentPlayer().level - 1) * 0.1);
+
+        // Kong paces across top girder on 50m
+        this.kongX += this.kongDir * 0.52 * levelMult;
+        if (this.kongX > this.stage.kong.maxX) {
+          this.kongX = this.stage.kong.maxX;
+          this.kongDir = -1;
+        } else if (this.kongX < this.stage.kong.minX) {
+          this.kongX = this.stage.kong.minX;
+          this.kongDir = 1;
+        }
+
+        // Reverse conveyors periodically
+        this.conveyorTimer--;
+        if (this.conveyorTimer <= 0) {
+          this.conveyorDir *= -1;
+          this.conveyorTimer = Math.round((240 + Math.random() * 140) / preset.conveyorSpeedScale);
+        }
+
+        // Spawn cement pies on belts
+        this.pieSpawnTimer--;
+        const maxPies = Math.min(7, 4 + Math.max(0, preset.maxFireballsDelta));
+        if (this.pieSpawnTimer <= 0 && this.pies.length < maxPies) {
+          const belt = Math.random() < 0.55 ? 2 : 1;
+          const side = Math.random() < 0.5 ? -1 : 1;
+          this.spawnPie(belt, side);
+          this.pieSpawnTimer = Math.round((130 + Math.random() * 70) * preset.pieIntervalScale / levelMult);
+        }
+
+        const pieSpeed = 0.55 * preset.conveyorSpeedScale * levelMult;
+        for (let i = this.pies.length - 1; i >= 0; i--) {
+          const pie = this.pies[i];
+          const g = this.stage.girders[pie.girderId];
+          const dir = (g && g.conveyor ? g.conveyor : 1) * this.conveyorDir;
+          pie.x += dir * pieSpeed;
+
+          // Center oil drum incineration on tier 2/4
+          if ((pie.girderId === 2 || pie.girderId === 4) && Math.abs(pie.x - 112) < 6) {
+            this.spawnExplosion(112, 134, PAL.orange);
+            this.pies.splice(i, 1);
+            if (this.fireballs.length < this.maxFireballs() && Math.random() < 0.35) {
+              this.spawnFireball(112, 138, Math.random() < 0.5 ? -1 : 1);
+            }
+            continue;
+          }
+          if (pie.x < -8 || pie.x > SCREEN_W + 8) {
+            this.pies.splice(i, 1);
+          }
+        }
+      }
+
+      spawnPie(tierChoice, side) {
+        if (tierChoice === 1) {
+          this.pies.push({
+            uid: this.tick + Math.random(),
+            girderId: 1,
+            x: side < 0 ? 4 : SCREEN_W - 4,
+            y: 192
+          });
+        } else {
+          const gId = side < 0 ? 2 : 4;
+          this.pies.push({
+            uid: this.tick + Math.random(),
+            girderId: gId,
+            x: side < 0 ? 4 : SCREEN_W - 4,
+            y: 138
+          });
+        }
+      }
+
+      updateKongAndBarrels() {
+        if (this.stage.id !== STAGE.BARRELS) return;
+        const preset = this.getPreset();
+        const level = this.currentPlayer().level;
+        const levelMult = 1 + Math.min(0.6, (level - 1) * 0.1);
+
+        // Kong throw cycle
+        this.kongTimer--;
+        if (this.kongState === "IDLE" && this.kongTimer <= 0) {
+          this.kongState = "GRAB";
+          this.kongTimer = 22;
+        } else if (this.kongState === "GRAB" && this.kongTimer <= 0) {
+          this.kongState = "THROW";
+          this.kongTimer = 18;
+          this.spawnBarrel();
+        } else if (this.kongState === "THROW" && this.kongTimer <= 0) {
+          this.kongState = "IDLE";
+          const baseDelay = Math.max(58, 138 - (level - 1) * 14);
+          this.kongTimer = Math.round(baseDelay * preset.barrelThrowScale * (0.85 + Math.random() * 0.3));
+        }
+
+        // Update barrels
+        const rollSpeed = 1.24 * preset.barrelSpeedScale * levelMult;
+        for (let i = this.barrels.length - 1; i >= 0; i--) {
+          const b = this.barrels[i];
+          b.anim += 0.22 * preset.barrelSpeedScale;
+
+          if (b.wild) {
+            // Wild blue barrel dropping straight/diagonally down toward oil drum
+            b.x += b.vx;
+            b.vy = Math.min(2.9, b.vy + 0.11);
+            b.y += b.vy;
+            if (b.x < 10) { b.x = 10; b.vx = Math.abs(b.vx); }
+            if (b.x > SCREEN_W - 10) { b.x = SCREEN_W - 10; b.vx = -Math.abs(b.vx); }
+
+            // Bounce slightly when crossing girders
+            for (let gIdx = 0; gIdx < 5; gIdx++) {
+              const g = this.stage.girders[gIdx];
+              const gy = this.girderYAt(g, b.x);
+              if (b.vy > 0 && b.y >= gy && b.y - b.vy < gy && b.lastBounceTier !== gIdx) {
+                b.lastBounceTier = gIdx;
+                if (gIdx === 0) {
+                  // Landed on bottom tier — roll straight into oil drum!
+                  b.wild = false;
+                  b.tier = 0;
+                  b.dir = -1;
+                  b.y = gy;
+                  b.vy = 0;
+                } else {
+                  b.vy = -1.1;
+                  b.vx = (this.mario.x > b.x ? 0.35 : -0.35);
+                }
+              }
+            }
+            if (b.y > SCREEN_H + 10) this.barrels.splice(i, 1);
+            continue;
+          }
+
+          if (b.fallingLadder) {
+            b.y += 1.45 * preset.barrelSpeedScale;
+            const targetG = this.stage.girders[b.targetTier];
+            const gy = this.girderYAt(targetG, b.x);
+            if (b.y >= gy) {
+              b.y = gy;
+              b.fallingLadder = false;
+              b.tier = b.targetTier;
+              b.dir = targetG.rollDir;
+            }
+            continue;
+          }
+
+          if (b.fallingOffEdge) {
+            b.vy = Math.min(3.2, b.vy + 0.16);
+            b.y += b.vy;
+            b.x += b.dir * 0.35;
+            const nextTier = b.tier - 1;
+            if (nextTier >= 0) {
+              const g = this.stage.girders[nextTier];
+              const gy = this.girderYAt(g, b.x);
+              if (b.y >= gy) {
+                b.y = gy;
+                b.vy = 0;
+                b.fallingOffEdge = false;
+                b.tier = nextTier;
+                b.dir = g.rollDir;
+              }
+            } else if (b.y > SCREEN_H + 10) {
+              this.barrels.splice(i, 1);
+            }
+            continue;
+          }
+
+          // Rolling along girder
+          const g = this.stage.girders[b.tier];
+          b.x += b.dir * rollSpeed;
+          b.y = this.girderYAt(g, b.x);
+
+          // Chance to roll down ladders toward Mario!
+          if (b.tier > 0 && b.ladderCooldown <= 0) {
+            for (let lIdx = 0; lIdx < this.stage.ladders.length; lIdx++) {
+              const lad = this.stage.ladders[lIdx];
+              if (Math.abs(b.x - lad.x) < 2.2 && Math.abs(b.y - lad.yTop) < 5) {
+                const marioBelow = this.mario.y > b.y + 8;
+                const chance = marioBelow ? preset.barrelLadderChance : preset.barrelLadderChance * 0.35;
+                if (Math.random() < chance) {
+                  b.fallingLadder = true;
+                  b.x = lad.x;
+                  b.targetTier = b.tier - 1;
+                  b.ladderCooldown = 30;
+                  break;
+                } else {
+                  b.ladderCooldown = 25;
+                }
+              }
+            }
+          } else if (b.ladderCooldown > 0) {
+            b.ladderCooldown--;
+          }
+
+          // Check reaching Oil Drum on Tier 0!
+          if (b.tier === 0 && b.x <= 24) {
+            const drum = this.stage.oilDrums[0];
+            if (b.isBlue || !drum.lit) {
+              drum.lit = true;
+              this.spawnExplosion(20, 238, PAL.cyan);
+              if (this.fireballs.length < this.maxFireballs()) {
+                this.spawnFireball(24, 248, 1);
+              }
+            } else if (this.fireballs.length < this.maxFireballs() && Math.random() < 0.16) {
+              this.spawnFireball(24, 248, 1);
+            }
+            this.barrels.splice(i, 1);
+            continue;
+          }
+
+          // Check falling off girder end
+          if ((b.dir > 0 && b.x > g.x2 + 2) || (b.dir < 0 && b.x < g.x1 - 2)) {
+            b.fallingOffEdge = true;
+            b.vy = 0.2;
+          }
+        }
+      }
+
+      spawnBarrel() {
+        const preset = this.getPreset();
+        const isBlue = this.firstBarrelBlue || Math.random() < preset.blueBarrelChance;
+        const wild = this.firstBarrelBlue || (isBlue && Math.random() < 0.55);
+        this.firstBarrelBlue = false;
+
+        this.barrels.push({
+          uid: this.tick + Math.random(),
+          x: wild ? 48 : 56,
+          y: 84,
+          vx: wild ? (Math.random() < 0.5 ? 0.25 : -0.25) : 0,
+          vy: 0,
+          tier: 5,
+          dir: 1,
+          isBlue,
+          wild,
+          fallingLadder: false,
+          fallingOffEdge: false,
+          targetTier: 4,
+          lastBounceTier: 5,
+          ladderCooldown: 12,
+          anim: 0
+        });
+      }
+
+      updateSprings() {
+        if (this.stage.id !== STAGE.ELEVATORS) return;
+        const preset = this.getPreset();
+        const levelMult = 1 + Math.min(0.45, (this.currentPlayer().level - 1) * 0.1);
+
+        this.springSpawnTimer--;
+        if (this.springSpawnTimer <= 0) {
+          this.springs.push({
+            uid: this.tick + Math.random(),
+            x: 42,
+            y: 78,
+            vx: 1.38 * preset.springSpeedScale * levelMult,
+            vy: -2.2,
+            plunging: false,
+            bounceFlash: 0
+          });
+          const baseInt = Math.max(66, 128 - (this.currentPlayer().level - 1) * 10);
+          this.springSpawnTimer = Math.round(baseInt * preset.springIntervalScale);
+        }
+
+        for (let i = this.springs.length - 1; i >= 0; i--) {
+          const s = this.springs[i];
+          if (s.bounceFlash > 0) s.bounceFlash--;
+          if (!s.plunging) {
+            s.x += s.vx;
+            s.vy += 0.13;
+            s.y += s.vy;
+            if (s.y >= 86 && s.x <= 188) {
+              s.y = 86;
+              s.vy = -2.55;
+              s.bounceFlash = 8;
+              this.audio.playSpringBounce();
+            }
+            if (s.x > 190) {
+              s.plunging = true;
+              s.vx = 0.22;
+              s.vy = Math.max(0.5, s.vy);
+            }
+          } else {
+            s.x += s.vx;
+            s.vy = Math.min(3.5, s.vy + 0.15);
+            s.y += s.vy;
+            if (s.y > SCREEN_H + 12) {
+              this.springs.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      maxFireballs() {
+        const preset = this.getPreset();
+        const level = this.currentPlayer().level;
+        const base = this.stage.id === STAGE.RIVETS ? 4 : 3;
+        return Math.max(1, Math.min(6, base + Math.min(2, level - 1) + preset.maxFireballsDelta));
+      }
+
+      spawnFireball(x, y, dir = 1) {
+        this.fireballs.push({
+          uid: this.tick + Math.random(),
+          x,
+          y,
+          dir,
+          onLadder: false,
+          activeLadder: null,
+          climbDir: -1,
+          aiTimer: 20 + Math.floor(Math.random() * 40),
+          hopPhase: Math.random() * Math.PI * 2
+        });
+      }
+
+      updateFireballs() {
+        const preset = this.getPreset();
+        const levelMult = 1 + Math.min(0.45, (this.currentPlayer().level - 1) * 0.08);
+        const speed = 0.62 * preset.fireballSpeedScale * levelMult;
+
+        // Periodic fireball spawn on 100m Rivets if below cap
+        if (this.stage.id === STAGE.RIVETS && this.fireballs.length < this.maxFireballs()) {
+          this.fireballSpawnTimer--;
+          if (this.fireballSpawnTimer <= 0) {
+            const tiers = [
+              { x: 48, y: 124 },
+              { x: 176, y: 124 },
+              { x: 112, y: 164 }
+            ];
+            const spot = tiers[Math.floor(Math.random() * tiers.length)];
+            this.spawnFireball(spot.x, spot.y, Math.random() < 0.5 ? 1 : -1);
+            this.fireballSpawnTimer = Math.round(280 / preset.fireballSpeedScale);
+          }
+        }
+
+        const flee = this.mario.hammerFrames > 0;
+
+        for (let i = 0; i < this.fireballs.length; i++) {
+          const f = this.fireballs[i];
+          f.hopPhase += 0.24;
+
+          if (f.onLadder && f.activeLadder) {
+            const lad = f.activeLadder;
+            if (!this.isLadderActive(lad)) {
+              f.onLadder = false;
+              f.activeLadder = null;
+            } else {
+              f.x = lad.x;
+              f.y += f.climbDir * speed * 0.85;
+              if (f.climbDir < 0 && f.y <= lad.yTop) {
+                f.y = lad.yTop;
+                f.onLadder = false;
+                f.activeLadder = null;
+                f.dir = this.mario.x >= f.x ? (flee ? -1 : 1) : (flee ? 1 : -1);
+              } else if (f.climbDir > 0 && f.y >= lad.yBottom) {
+                f.y = lad.yBottom;
+                f.onLadder = false;
+                f.activeLadder = null;
+                f.dir = this.mario.x >= f.x ? (flee ? -1 : 1) : (flee ? 1 : -1);
+              }
+              continue;
+            }
+          }
+
+          // Walk along girder, turn around at girder edges and open rivet gaps!
+          const nextX = f.x + f.dir * speed;
+          const sup = this.findSupport(nextX, f.y, 6, 8);
+          if (!sup || sup.type !== "girder" || nextX < 10 || nextX > SCREEN_W - 10) {
+            f.dir *= -1;
+          } else {
+            // Stay out of Pauline's goal platform & Kong's immediate zone on 100m top
+            if (sup.girder.y1 <= 60) {
+              f.dir *= -1;
+            } else {
+              f.x = nextX;
+              f.y = sup.y;
+            }
+          }
+
+          // AI decision: chase Mario (or flee if Mario has Hammer) & climb ladders
+          f.aiTimer--;
+          if (f.aiTimer <= 0) {
+            f.aiTimer = 35 + Math.floor(Math.random() * 45);
+            const wantDir = this.mario.x >= f.x ? 1 : -1;
+            if (Math.random() < 0.65) {
+              f.dir = flee ? -wantDir : wantDir;
+            }
+          }
+
+          // Ladder climb check
+          for (let lIdx = 0; lIdx < this.stage.ladders.length; lIdx++) {
+            const lad = this.stage.ladders[lIdx];
+            if (lad.broken || !this.isLadderActive(lad)) continue;
+            if (lad.yTop <= 60) continue; // Don't climb onto Pauline's private ledge
+            if (Math.abs(f.x - lad.x) < 1.6) {
+              const atBottom = Math.abs(f.y - lad.yBottom) < 4;
+              const atTop = Math.abs(f.y - lad.yTop) < 4;
+              if (atBottom && ((!flee && this.mario.y < f.y - 6) || Math.random() < 0.14)) {
+                f.onLadder = true;
+                f.activeLadder = lad;
+                f.climbDir = -1;
+                break;
+              } else if (atTop && ((!flee && this.mario.y > f.y + 6) || Math.random() < 0.14)) {
+                f.onLadder = true;
+                f.activeLadder = lad;
+                f.climbDir = 1;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // =======================================================================
+      // PICKUPS, RIVETS & COLLISIONS
+      // =======================================================================
+      checkPickupsAndRivets() {
+        const m = this.mario;
+        const preset = this.getPreset();
+        const level = this.currentPlayer().level;
+
+        // Hammers
+        for (let i = 0; i < this.stage.hammers.length; i++) {
+          const hm = this.stage.hammers[i];
+          if (hm.taken) continue;
+          if (Math.abs(m.x - hm.x) <= 10 && Math.abs((m.y - 10) - hm.y) <= 12) {
+            hm.taken = true;
+            m.hammerFrames = Math.round(preset.hammerDurationSec * 60);
+            m.hammerSwing = 0;
+            this.audio.playItemPickup();
+          }
+        }
+
+        // Pauline's Items (Purse, Parasol, Hat)
+        const itemPts = level === 1 ? 300 : (level === 2 ? 500 : 800);
+        for (let i = 0; i < this.stage.items.length; i++) {
+          const it = this.stage.items[i];
+          if (it.taken) continue;
+          if (Math.abs(m.x - it.x) <= 10 && Math.abs(m.y - it.y) <= 12) {
+            it.taken = true;
+            this.addScore(itemPts, it.x, it.y - 14, PAL.pink);
+            this.audio.playItemPickup();
+          }
+        }
+
+        // 100m Golden Rivets!
+        if (this.stage.rivets && this.stage.rivets.length > 0) {
+          let remaining = 0;
+          for (let i = 0; i < this.stage.rivets.length; i++) {
+            const rv = this.stage.rivets[i];
+            if (rv.removed) continue;
+            // Remove rivet if Mario walks over it OR jumps cleanly over its span
+            const withinX = m.x >= rv.x - 1 && m.x <= rv.x + rv.w + 1;
+            const nearY = m.y <= rv.y + 3 && m.y >= rv.y - 22;
+            if (withinX && nearY) {
+              rv.removed = true;
+              this.addScore(100, rv.x + 4, rv.y - 10, PAL.yellow);
+              this.audio.playRivetPop();
+              this.spawnExplosion(rv.x + 4, rv.y, PAL.yellow);
+            } else {
+              remaining++;
+            }
+          }
+          if (remaining === 0) {
+            this.triggerStageClear(true);
+          }
+        }
+      }
+
+      checkCollisions() {
+        const m = this.mario;
+        // Mario body hitbox (forgiving inner core for crisp arcade feel)
+        const mx = m.x;
+        const my = m.y - 7;
+
+        // Hammer smash zone when active!
+        const hammerActive = m.hammerFrames > 0;
+        const swingFront = m.hammerSwing >= 8;
+        const hx = swingFront ? m.x + m.facing * 12 : m.x;
+        const hy = swingFront ? m.y - 8 : m.y - 18;
+
+        const smashPts = () => {
+          const r = Math.random();
+          if (r < 0.65) return 300;
+          if (r < 0.90) return 500;
+          return 800;
+        };
+
+        // 1. Barrels
+        for (let i = this.barrels.length - 1; i >= 0; i--) {
+          const b = this.barrels[i];
+          const by = b.y - 5;
+          if (hammerActive && Math.abs(hx - b.x) <= 13 && Math.abs(hy - by) <= 13) {
+            this.addScore(smashPts(), b.x, by - 8, PAL.yellow);
+            this.spawnExplosion(b.x, by, b.isBlue ? PAL.cyan : PAL.orange);
+            this.audio.playSmash();
+            this.barrels.splice(i, 1);
+            this.hitStop = 10;
+            continue;
+          }
+          if (Math.abs(mx - b.x) <= 6.5 && Math.abs(my - by) <= 6.5) {
+            this.killMario();
+            return;
+          }
+        }
+
+        // 2. Fireballs
+        for (let i = this.fireballs.length - 1; i >= 0; i--) {
+          const f = this.fireballs[i];
+          const fy = f.y - 6;
+          if (hammerActive && Math.abs(hx - f.x) <= 14 && Math.abs(hy - fy) <= 14) {
+            this.addScore(smashPts(), f.x, fy - 8, PAL.cyan);
+            this.spawnExplosion(f.x, fy, PAL.cyan);
+            this.audio.playSmash();
+            this.fireballs.splice(i, 1);
+            this.hitStop = 10;
+            continue;
+          }
+          if (Math.abs(mx - f.x) <= 6.5 && Math.abs(my - fy) <= 6.5) {
+            this.killMario();
+            return;
+          }
+        }
+
+        // 3. Cement Pies (50m)
+        for (let i = this.pies.length - 1; i >= 0; i--) {
+          const pie = this.pies[i];
+          const py = pie.y - 4;
+          if (hammerActive && Math.abs(hx - pie.x) <= 14 && Math.abs(hy - py) <= 13) {
+            this.addScore(smashPts(), pie.x, py - 8, PAL.yellow);
+            this.spawnExplosion(pie.x, py, PAL.white);
+            this.audio.playSmash();
+            this.pies.splice(i, 1);
+            this.hitStop = 10;
+            continue;
+          }
+          if (Math.abs(mx - pie.x) <= 7 && Math.abs(my - py) <= 5.5) {
+            this.killMario();
+            return;
+          }
+        }
+
+        // 4. Springs (75m)
+        for (let i = 0; i < this.springs.length; i++) {
+          const s = this.springs[i];
+          if (Math.abs(mx - s.x) <= 7 && Math.abs(my - (s.y - 6)) <= 7) {
+            this.killMario();
+            return;
+          }
+        }
+
+        // 5. Oil Drum fire hazard (center drum on 50m, lit oil drum on 25m)
+        for (let i = 0; i < this.stage.oilDrums.length; i++) {
+          const d = this.stage.oilDrums[i];
+          if (d.lit && Math.abs(mx - d.x) <= 8 && Math.abs(my - (d.y - 8)) <= 8) {
+            this.killMario();
+            return;
+          }
+        }
+
+        // 6. Donkey Kong contact
+        if (Math.abs(mx - this.kongX) <= 15 && Math.abs(my - (this.stage.kong.y - 14)) <= 13) {
+          this.killMario();
+          return;
+        }
+      }
+
+      updateParticlesAndPopups() {
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].y -= 0.22;
+          this.popups[i].timer--;
+          if (this.popups[i].timer <= 0) this.popups.splice(i, 1);
+        }
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.life--;
+          if (pt.life <= 0) this.particles.splice(i, 1);
+        }
+      }
+
+      // =======================================================================
+      // HIGH SCORE TABLE ENTRY (3-INITIAL ARCADE ENTRY)
+      // =======================================================================
+      checkHighScoreEntry() {
+        // Check if player 0 or player 1 qualified for Top 5
+        let bestIdx = 0;
+        if (this.numPlayers === 2 && this.players[1].score > this.players[0].score) {
+          bestIdx = 1;
+        }
+        const score = this.players[bestIdx].score;
+        const lowest = this.highTable.length >= 5 ? this.highTable[4].score : 0;
+        if (score > 0 && score >= lowest) {
+          this.hiEntry = {
+            playerIdx: bestIdx,
+            score,
+            initials: ["A", "A", "A"],
+            pos: 0,
+            blink: 0,
+            navCooldown: 0
+          };
+          this.mode = "HI_ENTRY";
+        } else {
+          this.mode = "ATTRACT";
+          this.modeTimer = 0;
+        }
+      }
+
+      stepHighScoreEntry(confirmPressed) {
+        const he = this.hiEntry;
+        he.blink++;
+        if (he.navCooldown > 0) {
+          he.navCooldown--;
+        } else {
+          const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ";
+          if (this.inputs.up || this.inputs.right) {
+            const ci = (letters.indexOf(he.initials[he.pos]) + 1) % letters.length;
+            he.initials[he.pos] = letters[ci];
+            he.navCooldown = 9;
+            this.audio.playWalkStep();
+          } else if (this.inputs.down || this.inputs.left) {
+            const ci = (letters.indexOf(he.initials[he.pos]) - 1 + letters.length) % letters.length;
+            he.initials[he.pos] = letters[ci];
+            he.navCooldown = 9;
+            this.audio.playWalkStep();
+          }
+        }
+        if (confirmPressed) {
+          this.audio.playJumpScore();
+          he.pos++;
+          if (he.pos >= 3) {
+            this.highTable.push({
+              initials: he.initials.join(""),
+              score: he.score
+            });
+            this.highTable.sort((a, b) => b.score - a.score);
+            this.highTable = this.highTable.slice(0, 5);
+            this.saveHighTable();
+            this.saveHiScore(he.score);
+            this.mode = "ATTRACT";
+            this.attractPage = 1;
+            this.modeTimer = 0;
+          }
+        }
+      }
+
+      // =======================================================================
+      // RENDERING (224x256 VIRTUAL RGB -> 672x768 CRT)
+      // =======================================================================
+      drawText(text, x, y, color = PAL.white, align = "left", scale = 1) {
+        const g = this.g;
+        const str = String(text);
+        const charW = 6 * scale;
+        const totalW = str.length * charW - scale;
+        let ox = Math.round(x);
+        if (align === "center") ox = Math.round(x - totalW / 2);
+        else if (align === "right") ox = Math.round(x - totalW);
+        const oy = Math.round(y);
+        g.fillStyle = color;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          const glyph = FONT_5X7[ch] || FONT_5X7[ch.toUpperCase()] || FONT_5X7[" "];
+          for (let r = 0; r < 7; r++) {
+            const row = glyph[r];
+            for (let c = 0; c < 5; c++) {
+              if (row[c] === "1") {
+                g.fillRect(ox + i * charW + c * scale, oy + r * scale, scale, scale);
+              }
+            }
+          }
+        }
+      }
+
+      drawSprite(rows, cx, bottomY, flipX = false, flipY = false) {
+        const g = this.g;
+        const h = rows.length;
+        const w = rows[0].length;
+        const ox = Math.round(cx - w / 2);
+        const oy = Math.round(bottomY - h);
+        for (let r = 0; r < h; r++) {
+          const row = rows[flipY ? h - 1 - r : r];
+          for (let c = 0; c < w; c++) {
+            const ch = row[flipX ? w - 1 - c : c];
+            if (ch === "." || ch === " ") continue;
+            const col = SPRITE_COLOR_MAP[ch];
+            if (!col) continue;
+            g.fillStyle = col;
+            g.fillRect(ox + c, oy + r, 1, 1);
+          }
+        }
+      }
+
+      drawHUD() {
+        const g = this.g;
+        const p1 = this.players[0];
+        const p2 = this.players[1];
+
+        // Row 0: 1UP / HIGH SCORE / 2UP
+        const blink1 = this.mode === "PLAYING" && this.activePlayer === 0 && ((this.tick >> 4) & 1);
+        const blink2 = this.mode === "PLAYING" && this.activePlayer === 1 && ((this.tick >> 4) & 1);
+        if (!blink1) this.drawText("1UP", 18, 2, PAL.red, "left");
+        this.drawText("HIGH SCORE", 112, 2, PAL.red, "center");
+        if (this.numPlayers === 2 && !blink2) this.drawText("2UP", 206, 2, PAL.red, "right");
+
+        // Row 1: Scores
+        this.drawText(String(p1.score).padStart(6, "0"), 12, 11, PAL.white, "left");
+        this.drawText(String(this.hiScore).padStart(6, "0"), 112, 11, PAL.white, "center");
+        if (this.numPlayers === 2) {
+          this.drawText(String(p2.score).padStart(6, "0"), 212, 11, PAL.white, "right");
+        }
+
+        if (this.mode === "PLAYING" || this.mode === "DYING" || this.mode === "STAGE_CLEAR" || this.mode === "VICTORY_100M") {
+          const cp = this.currentPlayer();
+          // Reserve Mario icons (top-left under 1UP)
+          const reserve = Math.max(0, cp.lives - 1);
+          for (let i = 0; i < reserve; i++) {
+            const ix = 14 + i * 9;
+            const iy = 22;
+            g.fillStyle = PAL.red;
+            g.fillRect(ix + 1, iy, 5, 2);
+            g.fillStyle = PAL.peach;
+            g.fillRect(ix + 1, iy + 2, 5, 2);
+            g.fillStyle = PAL.blue;
+            g.fillRect(ix, iy + 4, 7, 2);
+            g.fillStyle = PAL.red;
+            g.fillRect(ix + 1, iy + 6, 5, 1);
+          }
+
+          // Level indicator L=01
+          this.drawText("L=" + String(cp.level).padStart(2, "0"), 172, 22, PAL.skyBlue, "left");
+
+          // Iconic framed BONUS box (top-right)
+          const bx = 166;
+          const by = 31;
+          g.fillStyle = PAL.pink;
+          g.fillRect(bx, by, 48, 24);
+          g.fillStyle = PAL.bg;
+          g.fillRect(bx + 2, by + 2, 44, 20);
+          g.fillStyle = PAL.cyan;
+          g.fillRect(bx + 2, by + 2, 44, 1);
+          g.fillRect(bx + 2, by + 21, 44, 1);
+          this.drawText("BONUS", bx + 24, by + 4, PAL.pink, "center");
+          const bonusCol = this.bonus <= 1000 && ((this.tick >> 3) & 1) ? PAL.red : PAL.cyan;
+          this.drawText(String(this.bonus).padStart(4, "0"), bx + 24, by + 13, bonusCol, "center");
+        }
+      }
+
+      drawGirder(girder) {
+        const g = this.g;
+        const isBlue = girder.style === "blue";
+        const main = isBlue ? PAL.girderBlue : PAL.girderRed;
+        const hi = isBlue ? PAL.girderBlueHi : PAL.girderRedHi;
+        const lo = isBlue ? PAL.girderBlueLo : PAL.girderRedLo;
+        const thickness = 7;
+
+        const segW = 8;
+        for (let sx = girder.x1; sx < girder.x2; sx += segW) {
+          const w = Math.min(segW, girder.x2 - sx);
+          const midX = sx + w * 0.5;
+          if (this.isRivetGap(girder.id, midX)) continue;
+          const sy = Math.round(this.girderYAt(girder, midX));
+
+          // Top flange & bottom flange
+          g.fillStyle = hi;
+          g.fillRect(sx, sy, w, 1);
+          g.fillStyle = main;
+          g.fillRect(sx, sy + 1, w, 1);
+          g.fillRect(sx, sy + thickness - 2, w, 1);
+          g.fillStyle = lo;
+          g.fillRect(sx, sy + thickness - 1, w, 1);
+
+          // Iconic arcade X/truss web struts
+          g.fillStyle = main;
+          for (let px = 0; px < w; px++) {
+            const p = (sx + px) % 8;
+            if (p === 0 || p === 7) {
+              g.fillRect(sx + px, sy + 2, 1, thickness - 3);
+            } else if (p === 2 || p === 5) {
+              g.fillRect(sx + px, sy + 3, 1, 2);
+            } else if (p === 3 || p === 4) {
+              g.fillRect(sx + px, sy + 2, 1, 1);
+              g.fillRect(sx + px, sy + 4, 1, 1);
+            }
+          }
+        }
+
+        // Animated conveyor belt rollers & chevron motion on 50m
+        if (girder.conveyor) {
+          const dir = girder.conveyor * this.conveyorDir;
+          const phase = ((Math.floor(this.tick * 0.25 * dir) % 8) + 8) % 8;
+          g.fillStyle = PAL.yellow;
+          for (let cx = girder.x1 + phase; cx < girder.x2 - 2; cx += 8) {
+            g.fillRect(cx, girder.y1 + 1, 2, 1);
+          }
+          // End pulleys
+          const drawPulley = (px, py) => {
+            g.fillStyle = PAL.white;
+            g.fillRect(px - 2, py + 1, 5, 5);
+            g.fillStyle = PAL.red;
+            const rot = (this.tick >> 2) % 2;
+            g.fillRect(px - 1 + rot, py + 2, 2, 2);
+          };
+          if (girder.x1 <= 4) drawPulley(girder.x1 + 3, girder.y1);
+          if (girder.x2 >= SCREEN_W - 4) drawPulley(girder.x2 - 4, girder.y1);
+        }
+      }
+
+      drawLadder(lad) {
+        const g = this.g;
+        const active = this.isLadderActive(lad);
+        const railCol = lad.color === "yellow" ? PAL.ladderYellow : PAL.ladderCyan;
+        const rungCol = lad.color === "yellow" ? PAL.ladderYellowDark : PAL.ladderCyanDark;
+
+        const drawSpan = (y1, y2) => {
+          const h = Math.max(0, y2 - y1);
+          if (h <= 0) return;
+          g.fillStyle = railCol;
+          g.fillRect(lad.x - 4, y1, 1, h);
+          g.fillRect(lad.x + 3, y1, 1, h);
+          g.fillStyle = rungCol;
+          for (let ry = y1 + 2; ry < y2 - 1; ry += 4) {
+            g.fillRect(lad.x - 3, ry, 6, 1);
+          }
+        };
+
+        if (!active) {
+          // Retracted stub on 50m
+          drawSpan(lad.yTop, lad.yTop + 14);
+          return;
+        }
+
+        if (lad.broken) {
+          drawSpan(lad.yTop, lad.yTop + 8);
+          drawSpan(lad.yBottom - 10, lad.yBottom);
+        } else {
+          drawSpan(lad.yTop, lad.yBottom);
+        }
+      }
+
+      drawStageEnvironment() {
+        const g = this.g;
+
+        // Decorative ladders
+        for (let i = 0; i < this.stage.decoLadders.length; i++) {
+          const dl = this.stage.decoLadders[i];
+          this.drawLadder({ ...dl, broken: false, retractable: false });
+        }
+
+        // Elevator shafts & pulleys (75m)
+        if (this.stage.elevatorShafts) {
+          for (let i = 0; i < this.stage.elevatorShafts.length; i++) {
+            const sh = this.stage.elevatorShafts[i];
+            g.fillStyle = "#586888";
+            g.fillRect(sh.x, sh.topY, 1, sh.botY - sh.topY);
+            // Pulley boxes
+            g.fillStyle = PAL.yellow;
+            g.fillRect(sh.x - 5, sh.topY - 4, 11, 6);
+            g.fillRect(sh.x - 5, sh.botY - 2, 11, 6);
+            g.fillStyle = PAL.red;
+            g.fillRect(sh.x - 2, sh.topY - 2, 5, 2);
+            g.fillRect(sh.x - 2, sh.botY, 5, 2);
+          }
+        }
+
+        // Static girders
+        for (let i = 0; i < this.stage.girders.length; i++) {
+          this.drawGirder(this.stage.girders[i]);
+        }
+
+        // Golden rivets (100m)
+        for (let i = 0; i < this.stage.rivets.length; i++) {
+          const rv = this.stage.rivets[i];
+          if (rv.removed) continue;
+          g.fillStyle = PAL.rivetGold;
+          g.fillRect(rv.x, rv.y, rv.w, 7);
+          g.fillStyle = PAL.white;
+          g.fillRect(rv.x + 1, rv.y + 1, rv.w - 2, 1);
+          g.fillStyle = PAL.rivetShade;
+          g.fillRect(rv.x, rv.y + 5, rv.w, 2);
+        }
+
+        // Playable ladders
+        for (let i = 0; i < this.stage.ladders.length; i++) {
+          this.drawLadder(this.stage.ladders[i]);
+        }
+
+        // Moving elevators (75m)
+        for (let i = 0; i < this.stage.elevators.length; i++) {
+          const el = this.stage.elevators[i];
+          const ey = Math.round(el.y);
+          g.fillStyle = PAL.girderRedHi;
+          g.fillRect(el.x, ey, el.w, 2);
+          g.fillStyle = PAL.girderRed;
+          g.fillRect(el.x, ey + 2, el.w, 4);
+          g.fillStyle = PAL.yellow;
+          g.fillRect(el.x + 2, ey + 2, 3, 2);
+          g.fillRect(el.x + el.w - 5, ey + 2, 3, 2);
+        }
+
+        // Stacked reserve barrels beside DK on 25m
+        if (this.stage.barrelStack) {
+          const sx = this.stage.barrelStack.x;
+          const sy = this.stage.barrelStack.y;
+          const drawStandingBarrel = (bx, by) => {
+            g.fillStyle = PAL.barrelWood;
+            g.fillRect(bx, by - 14, 9, 14);
+            g.fillStyle = PAL.barrelHoop;
+            g.fillRect(bx, by - 12, 9, 2);
+            g.fillRect(bx, by - 4, 9, 2);
+            g.fillStyle = PAL.barrelDark;
+            g.fillRect(bx + 2, by - 14, 1, 14);
+            g.fillRect(bx + 6, by - 14, 1, 14);
+          };
+          drawStandingBarrel(sx, sy);
+          drawStandingBarrel(sx + 10, sy);
+          drawStandingBarrel(sx, sy - 14);
+          drawStandingBarrel(sx + 10, sy - 14);
+        }
+
+        // Oil Drums & flickering fire
+        for (let i = 0; i < this.stage.oilDrums.length; i++) {
+          const d = this.stage.oilDrums[i];
+          const dx = d.x - 8;
+          const dy = d.y - 16;
+          g.fillStyle = PAL.blue;
+          g.fillRect(dx, dy, 16, 16);
+          g.fillStyle = PAL.cyan;
+          g.fillRect(dx, dy + 1, 16, 1);
+          g.fillRect(dx, dy + 14, 16, 1);
+          this.drawText("OIL", d.x, dy + 5, PAL.yellow, "center", 1);
+
+          if (d.lit) {
+            const f = (this.tick >> 2) % 3;
+            g.fillStyle = PAL.red;
+            g.fillRect(dx + 2, dy - 7 - f, 12, 7 + f);
+            g.fillStyle = PAL.orange;
+            g.fillRect(dx + 4, dy - 5 - (f % 2), 8, 5 + (f % 2));
+            g.fillStyle = PAL.yellow;
+            g.fillRect(dx + 6, dy - 3, 4, 3);
+          }
+        }
+
+        // Hammers
+        for (let i = 0; i < this.stage.hammers.length; i++) {
+          const hm = this.stage.hammers[i];
+          if (!hm.taken) this.drawSprite(SPR_HAMMER, hm.x, hm.y + 5);
+        }
+
+        // Pauline's bonus items
+        for (let i = 0; i < this.stage.items.length; i++) {
+          const it = this.stage.items[i];
+          if (it.taken) continue;
+          const spr = it.type === "parasol" ? SPR_ITEM_PARASOL : (it.type === "purse" ? SPR_ITEM_PURSE : SPR_ITEM_HAT);
+          this.drawSprite(spr, it.x, it.y);
+        }
+      }
+
+      drawEntities() {
+        const g = this.g;
+
+        // Pauline + periodic "HELP!" callout
+        const pWave = ((this.tick >> 4) & 1) === 1;
+        this.drawSprite(pWave ? SPR_PAULINE_2 : SPR_PAULINE_1, this.stage.pauline.x, this.stage.pauline.y);
+        if (this.mode === "PLAYING" && this.helpTimer < 65) {
+          this.drawText("HELP!", this.stage.pauline.x + 12, this.stage.pauline.y - 20, PAL.cyan, "left");
+        }
+
+        // Donkey Kong
+        let kongSpr = SPR_KONG_IDLE;
+        let kongFlip = false;
+        if (this.stage.id === STAGE.BARRELS) {
+          if (this.kongState === "GRAB") {
+            kongSpr = SPR_KONG_THROW;
+            kongFlip = true;
+          } else if (this.kongState === "THROW") {
+            kongSpr = SPR_KONG_THROW;
+            kongFlip = false;
+          } else if (((this.tick >> 4) & 1) === 1) {
+            kongSpr = SPR_KONG_BEAT_L;
+            kongFlip = ((this.tick >> 5) & 1) === 1;
+          }
+        } else {
+          kongSpr = ((this.tick >> 4) & 1) ? SPR_KONG_BEAT_L : SPR_KONG_IDLE;
+          kongFlip = ((this.tick >> 5) & 1) === 1;
+        }
+        this.drawSprite(kongSpr, this.kongX, this.stage.kong.y, kongFlip);
+
+        // Barrels
+        for (let i = 0; i < this.barrels.length; i++) {
+          const b = this.barrels[i];
+          if (b.isBlue) {
+            const fr = Math.floor(b.anim) % SPR_BLUE_BARREL_ROLL.length;
+            this.drawSprite(SPR_BLUE_BARREL_ROLL[fr], b.x, b.y);
+          } else if (b.fallingLadder) {
+            const fr = Math.floor(b.anim) % SPR_BARREL_FALL.length;
+            this.drawSprite(SPR_BARREL_FALL[fr], b.x, b.y);
+          } else {
+            const fr = Math.floor(b.anim) % SPR_BARREL_ROLL.length;
+            this.drawSprite(SPR_BARREL_ROLL[fr], b.x, b.y);
+          }
+        }
+
+        // Cement Pies
+        for (let i = 0; i < this.pies.length; i++) {
+          this.drawSprite(SPR_PIE, this.pies[i].x, this.pies[i].y);
+        }
+
+        // Springs
+        for (let i = 0; i < this.springs.length; i++) {
+          const s = this.springs[i];
+          const spr = s.bounceFlash > 0 ? SPR_SPRING_COMP : SPR_SPRING_TALL;
+          this.drawSprite(spr, s.x, s.y);
+        }
+
+        // Fireballs
+        const vuln = this.mario.hammerFrames > 0;
+        const flashWarn = vuln && this.mario.hammerFrames < 110 && ((this.tick >> 2) & 1);
+        for (let i = 0; i < this.fireballs.length; i++) {
+          const f = this.fireballs[i];
+          const hop = Math.abs(Math.sin(f.hopPhase)) * 1.6;
+          const fr = (this.tick >> 3) & 1;
+          const spr = (vuln && !flashWarn) ? SPR_FIREBALL_BLUE[fr] : SPR_FIREBALL[fr];
+          this.drawSprite(spr, f.x, f.y - hop, f.dir < 0);
+        }
+
+        // Mario / Jumpman
+        const m = this.mario;
+        if (this.mode === "DYING") {
+          if (m.deadTimer < 64) {
+            const spinFlipX = ((m.deadTimer >> 2) & 1) === 1;
+            const spinFlipY = ((m.deadTimer >> 3) & 1) === 1;
+            this.drawSprite(SPR_MARIO_DEAD_SPIN, m.x, m.y - 2, spinFlipX, spinFlipY);
+          } else {
+            this.drawSprite(SPR_MARIO_DEAD_FLAT, m.x, m.y);
+          }
+        } else {
+          let spr = SPR_MARIO_STAND;
+          if (m.onLadder) {
+            spr = (Math.floor(m.climbFrame) & 1) ? SPR_MARIO_CLIMB1 : SPR_MARIO_CLIMB2;
+          } else if (!m.onGround) {
+            spr = SPR_MARIO_JUMP;
+          } else if (m.walkFrame === 1) {
+            spr = SPR_MARIO_RUN1;
+          } else if (m.walkFrame === 2) {
+            spr = SPR_MARIO_RUN2;
+          }
+          this.drawSprite(spr, m.x, m.y, m.facing < 0);
+
+          // Draw swinging Hammer when active!
+          if (m.hammerFrames > 0) {
+            const swingFront = m.hammerSwing >= 8;
+            const headCol = m.hammerFrames < 110 && ((this.tick >> 2) & 1) ? PAL.white : PAL.orange;
+            const hx = swingFront ? Math.round(m.x + m.facing * 10) : Math.round(m.x);
+            const hy = swingFront ? Math.round(m.y - 9) : Math.round(m.y - 21);
+            // Handle
+            g.fillStyle = PAL.barrelWood;
+            if (swingFront) {
+              g.fillRect(Math.min(m.x, hx), hy + 1, Math.abs(hx - m.x), 2);
+              g.fillStyle = headCol;
+              g.fillRect(hx - 3, hy - 3, 6, 8);
+              g.fillStyle = PAL.yellow;
+              g.fillRect(hx - 2, hy - 2, 4, 6);
+            } else {
+              g.fillRect(hx - 1, hy + 2, 2, 7);
+              g.fillStyle = headCol;
+              g.fillRect(hx - 4, hy - 3, 8, 6);
+              g.fillStyle = PAL.yellow;
+              g.fillRect(hx - 3, hy - 2, 6, 4);
+            }
+          }
+        }
+
+        // Particles & Floating score popups
+        for (let i = 0; i < this.particles.length; i++) {
+          const pt = this.particles[i];
+          g.fillStyle = pt.color;
+          g.fillRect(Math.round(pt.x), Math.round(pt.y), 2, 2);
+        }
+        for (let i = 0; i < this.popups.length; i++) {
+          const pop = this.popups[i];
+          this.drawText(pop.text, pop.x, pop.y, pop.color, "center");
+        }
+      }
+
+      drawAttractScreen() {
+        const g = this.g;
+        const preset = this.getPreset();
+
+        // Iconic chunky 1981 DONKEY KONG title banner
+        g.fillStyle = "#162468";
+        g.fillRect(14, 30, 196, 46);
+        g.fillStyle = PAL.skyBlue;
+        g.fillRect(14, 30, 196, 2);
+        g.fillRect(14, 74, 196, 2);
+        g.fillRect(14, 30, 2, 46);
+        g.fillRect(208, 30, 2, 46);
+
+        this.drawText("DONKEY", 113, 37, "#101840", "center", 2);
+        this.drawText("DONKEY", 112, 36, PAL.skyBlue, "center", 2);
+        this.drawText("KONG", 113, 56, "#400818", "center", 2);
+        this.drawText("KONG", 112, 55, PAL.red, "center", 2);
+
+        if (this.attractPage === 0) {
+          // Animated Donkey Kong & Jumpman showcase
+          const beat = ((this.tick >> 4) & 1) === 1;
+          this.drawSprite(beat ? SPR_KONG_BEAT_L : SPR_KONG_IDLE, 112, 116, ((this.tick >> 5) & 1) === 1);
+          this.drawSprite(SPR_PAULINE_2, 54, 110);
+          this.drawSprite(SPR_MARIO_JUMP, 170, 112, true);
+          this.drawGirder({ id: -1, x1: 24, x2: 200, y1: 116, y2: 116, style: "red" });
+
+          // Scoring summary
+          this.drawText("JUMP BARREL     100", 112, 132, PAL.cyan, "center");
+          this.drawText("SMASH HAZARD 300-800", 112, 143, PAL.yellow, "center");
+          this.drawText("BONUS ITEMS  300-800", 112, 154, PAL.pink, "center");
+          this.drawText("ALL 4 STAGES 25M-100M", 112, 166, PAL.white, "center");
+        } else {
+          // High Score Table
+          this.drawText("HIGH SCORES", 112, 86, PAL.yellow, "center");
+          const rankCols = [PAL.red, PAL.orange, PAL.yellow, PAL.cyan, PAL.pink];
+          for (let i = 0; i < this.highTable.length; i++) {
+            const row = this.highTable[i];
+            const y = 102 + i * 13;
+            const rank = (i + 1) + "ST";
+            const label = i === 0 ? "1ST" : (i === 1 ? "2ND" : (i === 2 ? "3RD" : (i + 1) + "TH"));
+            this.drawText(label, 38, y, rankCols[i], "left");
+            this.drawText(String(row.score).padStart(6, "0"), 118, y, rankCols[i], "center");
+            this.drawText(row.initials, 186, y, rankCols[i], "right");
+          }
+        }
+
+        // Active Difficulty badge prominently shown on attract screen
+        this.drawText("DIFFICULTY: " + preset.label, 112, 184, preset.color, "center");
+
+        // Coin / Start prompt
+        if (((this.tick >> 4) & 1) === 0) {
+          this.drawText(
+            this.credits > 0 ? "PUSH 1 OR 2 PLAYER START" : "PRESS 1P START OR COIN",
+            112, 202, PAL.yellow, "center"
+          );
+        }
+        this.drawText("CREDIT " + String(this.credits).padStart(2, "0"), 112, 218, PAL.cyan, "center");
+        this.drawText("1981 NINTENDO OF AMERICA", 112, 236, PAL.skyBlue, "center");
+      }
+
+      drawIntroCutscene() {
+        const progress = 1 - this.modeTimer / 150; // 0..1
+        // Draw 25m stage preview with slanted girders forming when Kong stomps
+        const tempStage = createStageData(STAGE.BARRELS);
+        const saved = this.stage;
+        this.stage = tempStage;
+        this.drawStageEnvironment();
+        this.stage = saved;
+
+        if (progress < 0.55) {
+          // Kong climbs tall ladder carrying Pauline!
+          const t = progress / 0.55;
+          const ky = 236 - t * 152;
+          this.drawSprite(SPR_KONG_BACK, 67, ky, ((this.tick >> 3) & 1) === 1);
+          this.drawSprite(SPR_PAULINE_1, 86, ky - 14);
+        } else {
+          // Kong hops left to his perch & Pauline waves!
+          const t = (progress - 0.55) / 0.45;
+          const kx = 67 - t * 33;
+          const hop = Math.abs(Math.sin(t * Math.PI * 3)) * 10;
+          this.drawSprite(SPR_KONG_BEAT_L, kx, 84 - hop, ((this.tick >> 3) & 1) === 1);
+          this.drawSprite(SPR_PAULINE_2, 96, 56);
+          this.drawText("HELP!", 110, 38, PAL.cyan, "left");
+        }
+      }
+
+      drawHowHighScreen() {
+        const g = this.g;
+        const stageId = this.currentStageId();
+        const stacks = stageId + 1; // 1..4 Kongs stacked!
+        const meters = STAGE_HEIGHT_M[stageId];
+
+        this.drawText("HOW HIGH CAN YOU GET ?", 112, 224, PAL.white, "center");
+        this.drawText(STAGE_NAMES[stageId], 112, 238, PAL.cyan, "center");
+
+        const p = this.currentPlayer();
+        this.drawText(
+          (this.activePlayer === 0 ? "PLAYER 1" : "PLAYER 2") + "  L=" + String(p.level).padStart(2, "0"),
+          112, 42, PAL.yellow, "center"
+        );
+
+        for (let i = 0; i < stacks; i++) {
+          const y = 204 - i * 36;
+          this.drawSprite(SPR_KONG_IDLE, 112, y);
+          this.drawText((i + 1) * 25 + "m", 46, y - 16, PAL.cyan, "left");
+          g.fillStyle = PAL.pink;
+          g.fillRect(74, y - 13, 14, 1);
+        }
+        this.drawText(meters + "m", 168, 204 - (stacks - 1) * 36 - 16, PAL.yellow, "left");
+      }
+
+      drawStageClearOverlay() {
+        const t = 1 - this.modeTimer / 135;
+        this.drawStageEnvironment();
+        // Mario & Pauline together + Heart -> Kong grabs Pauline & breaks heart!
+        this.drawSprite(SPR_MARIO_STAND, 120, 56, true);
+        if (t < 0.45) {
+          this.drawSprite(SPR_PAULINE_1, 96, 56);
+          this.drawSprite(SPR_HEART, 108, 42);
+          this.drawSprite(SPR_KONG_IDLE, this.kongX, this.stage.kong.y);
+        } else {
+          const ct = (t - 0.45) / 0.55;
+          const ky = 72 - ct * 44;
+          this.drawSprite(SPR_HEART_BROKEN, 108, 42);
+          this.drawSprite(SPR_KONG_BACK, 80, ky, ((this.tick >> 3) & 1) === 1);
+          this.drawSprite(SPR_PAULINE_2, 98, ky - 12);
+        }
+      }
+
+      drawVictory100mOverlay() {
+        const t = 1 - this.modeTimer / 210;
+        const g = this.g;
+        // Draw stage environment with girders dropping down!
+        this.drawStageEnvironment();
+
+        // Mario & Pauline reunite at top with glowing heart!
+        this.drawSprite(SPR_MARIO_STAND, 124, 50, true);
+        this.drawSprite(SPR_PAULINE_2, 100, 50);
+        this.drawSprite(SPR_HEART, 112, 36);
+
+        // Kong tumbles head-first to bottom & gets dizzy stars!
+        if (t < 0.28) {
+          const ky = 84 + (t / 0.28) * 160;
+          this.drawSprite(SPR_KONG_IDLE, 112, ky, false, true);
+        } else {
+          this.drawSprite(SPR_KONG_IDLE, 112, 244, false, true);
+          // Orbiting knockout stars
+          for (let i = 0; i < 3; i++) {
+            const a = this.tick * 0.14 + (i * Math.PI * 2) / 3;
+            const sx = 112 + Math.cos(a) * 14;
+            const sy = 214 + Math.sin(a) * 4;
+            g.fillStyle = i % 2 === 0 ? PAL.yellow : PAL.cyan;
+            g.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+          }
+          g.fillStyle = "rgba(0,0,0,0.84)";
+          g.fillRect(54, 138, 116, 32);
+          g.fillStyle = PAL.yellow;
+          g.fillRect(54, 138, 116, 1);
+          g.fillRect(54, 169, 116, 1);
+          this.drawText("STAGE CLEAR!", 112, 144, PAL.yellow, "center");
+          this.drawText("NEXT LEVEL!", 112, 157, PAL.cyan, "center");
+        }
+      }
+
+      drawHiEntryScreen() {
+        const he = this.hiEntry;
+        this.drawText("NEW HIGH SCORE!", 112, 54, PAL.yellow, "center");
+        this.drawText(String(he.score).padStart(6, "0"), 112, 72, PAL.white, "center", 2);
+        this.drawText("ENTER YOUR INITIALS", 112, 106, PAL.cyan, "center");
+
+        for (let i = 0; i < 3; i++) {
+          const x = 82 + i * 30;
+          const active = i === he.pos;
+          const show = !active || ((he.blink >> 3) & 1) === 0;
+          if (show) {
+            this.drawText(he.initials[i], x, 126, active ? PAL.yellow : PAL.white, "center", 2);
+          }
+          this.g.fillStyle = active ? PAL.pink : PAL.skyBlue;
+          this.g.fillRect(x - 6, 143, 12, 2);
+        }
+
+        this.drawText("UP/DOWN CHANGE LETTER", 112, 174, PAL.skyBlue, "center");
+        this.drawText("PRESS JUMP TO CONFIRM", 112, 188, PAL.pink, "center");
+      }
+
+      render() {
+        const g = this.g;
+        g.fillStyle = PAL.bg;
+        g.fillRect(0, 0, SCREEN_W, SCREEN_H);
+
+        this.drawHUD();
+
+        if (this.mode === "ATTRACT") {
+          this.drawAttractScreen();
+        } else if (this.mode === "INTRO") {
+          this.drawIntroCutscene();
+        } else if (this.mode === "HOW_HIGH") {
+          this.drawHowHighScreen();
+        } else if (this.mode === "STAGE_CLEAR") {
+          this.drawStageClearOverlay();
+        } else if (this.mode === "VICTORY_100M") {
+          this.drawVictory100mOverlay();
+        } else if (this.mode === "HI_ENTRY") {
+          this.drawHiEntryScreen();
+        } else {
+          this.drawStageEnvironment();
+          this.drawEntities();
+
+          if (this.mode === "GAME_OVER") {
+            g.fillStyle = "rgba(0,0,0,0.78)";
+            g.fillRect(46, 114, 132, 34);
+            g.fillStyle = PAL.cyan;
+            g.fillRect(46, 114, 132, 1);
+            g.fillRect(46, 147, 132, 1);
+            this.drawText("GAME OVER", 112, 127, PAL.red, "center");
+          } else if (this.paused) {
+            g.fillStyle = "rgba(0,0,0,0.72)";
+            g.fillRect(58, 114, 108, 30);
+            this.drawText("PAUSED", 112, 125, PAL.yellow, "center");
+          }
+        }
+
+        // Upscale crisp 224x256 -> 672x768
+        this.ctx.imageSmoothingEnabled = false;
+        this.ctx.drawImage(this.off, 0, 0, SCREEN_W * SCALE, SCREEN_H * SCALE);
+      }
+    }
+
+    // =========================================================================
+    // 7. CABINET UI WIRING, INPUTS & FULLSCREEN
+    // =========================================================================
+    const screenCanvas = document.getElementById("screen");
+    const cabinetEl = document.getElementById("cabinet");
+    const scanlinesEl = document.getElementById("crt-scanlines");
+
+    const btnCoin = document.getElementById("btn-coin");
+    const btn1p = document.getElementById("btn-1p");
+    const btn2p = document.getElementById("btn-2p");
+    const btnDiff = document.getElementById("btn-difficulty");
+    const btnPause = document.getElementById("btn-pause");
+    const btnMute = document.getElementById("btn-mute");
+    const btnDip = document.getElementById("btn-dip");
+    const btnDipClose = document.getElementById("btn-dip-close");
+    const btnFs = document.getElementById("btn-fullscreen");
+    const btnFsExit = document.getElementById("btn-fs-exit");
+    const btnResetCabinet = document.getElementById("btn-reset-cabinet");
+    const btnResetHi = document.getElementById("btn-reset-hi");
+
+    const dipPanel = document.getElementById("dip-panel");
+    const dipDifficulty = document.getElementById("dip-difficulty");
+    const dipLives = document.getElementById("dip-lives");
+    const dipBonus = document.getElementById("dip-bonus");
+    const dipOrder = document.getElementById("dip-order");
+    const dipScanlines = document.getElementById("dip-scanlines");
+
+    const audio = new DonkeyKongAudio();
+    const engine = new DonkeyKongEngine(screenCanvas, audio);
+
+    function syncUI() {
+      const preset = engine.getPreset();
+      btnDiff.textContent = "DIFF: " + preset.shortLabel;
+      btnDiff.classList.remove("is-diff-easy", "is-diff-hard", "is-diff-very-hard");
+      if (preset.id === "easy") btnDiff.classList.add("is-diff-easy");
+      else if (preset.id === "hard") btnDiff.classList.add("is-diff-hard");
+      else if (preset.id === "very_hard") btnDiff.classList.add("is-diff-very-hard");
+
+      dipDifficulty.value = engine.dip.difficulty;
+      dipLives.value = String(engine.dip.lives);
+      dipBonus.value = String(engine.dip.bonusLife);
+      dipOrder.value = engine.dip.stageOrder;
+      dipScanlines.value = engine.dip.scanlines ? "on" : "off";
+
+      scanlinesEl.classList.toggle("is-off", !engine.dip.scanlines);
+      btnPause.textContent = engine.paused ? "RESUME" : "PAUSE";
+      btnPause.classList.toggle("is-active", engine.paused);
+      btnMute.textContent = audio.muted ? "SOUND: OFF" : "SOUND: ON";
+      btnMute.classList.toggle("is-active", audio.muted);
+    }
+
+    // Fullscreen helpers
+    function isFullscreenActive() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("is-theater"));
+    }
+
+    function updateFullscreenBtn() {
+      const active = isFullscreenActive();
+      btnFs.setAttribute("aria-pressed", String(active));
+      btnFs.classList.toggle("is-active", active);
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreenActive()) {
+        exitFullscreen();
+        return;
+      }
+      if (cabinetEl.requestFullscreen) {
+        cabinetEl.requestFullscreen().catch(() => {
+          document.body.classList.add("is-theater");
+          updateFullscreenBtn();
+        });
+      } else if (cabinetEl.webkitRequestFullscreen) {
+        cabinetEl.webkitRequestFullscreen();
+      } else {
+        document.body.classList.add("is-theater");
+        updateFullscreenBtn();
+      }
+    }
+
+    function exitFullscreen() {
+      document.body.classList.remove("is-theater");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      updateFullscreenBtn();
+    }
+
+    document.addEventListener("fullscreenchange", updateFullscreenBtn);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenBtn);
+
+    // Button listeners
+    btnCoin.addEventListener("click", () => {
+      engine.insertCoin();
+      syncUI();
+    });
+
+    btn1p.addEventListener("click", () => {
+      engine.startGame(1);
+      syncUI();
+    });
+
+    btn2p.addEventListener("click", () => {
+      engine.startGame(2);
+      syncUI();
+    });
+
+    btnDiff.addEventListener("click", () => {
+      engine.cycleDifficulty();
+      syncUI();
+    });
+
+    btnPause.addEventListener("click", () => {
+      if (engine.mode === "PLAYING") {
+        engine.paused = !engine.paused;
+        syncUI();
+      }
+    });
+
+    btnMute.addEventListener("click", () => {
+      audio.setMuted(!audio.muted);
+      if (!audio.muted) audio.unlock();
+      syncUI();
+    });
+
+    btnDip.addEventListener("click", () => {
+      const open = dipPanel.classList.toggle("is-open");
+      btnDip.setAttribute("aria-expanded", String(open));
+      btnDip.classList.toggle("is-active", open);
+    });
+
+    btnDipClose.addEventListener("click", () => {
+      dipPanel.classList.remove("is-open");
+      btnDip.setAttribute("aria-expanded", "false");
+      btnDip.classList.remove("is-active");
+    });
+
+    btnFs.addEventListener("click", toggleFullscreen);
+    btnFsExit.addEventListener("click", exitFullscreen);
+
+    dipDifficulty.addEventListener("change", () => {
+      engine.setDifficulty(dipDifficulty.value);
+      syncUI();
+    });
+
+    dipLives.addEventListener("change", () => {
+      engine.dip.lives = parseInt(dipLives.value, 10) || 3;
+      syncUI();
+    });
+
+    dipBonus.addEventListener("change", () => {
+      engine.dip.bonusLife = parseInt(dipBonus.value, 10) || 7000;
+      syncUI();
+    });
+
+    dipOrder.addEventListener("change", () => {
+      engine.dip.stageOrder = dipOrder.value === "us" ? "us" : "jp";
+      syncUI();
+    });
+
+    dipScanlines.addEventListener("change", () => {
+      engine.dip.scanlines = dipScanlines.value === "on";
+      syncUI();
+    });
+
+    btnResetCabinet.addEventListener("click", () => {
+      engine.resetCabinet();
+      syncUI();
+    });
+
+    btnResetHi.addEventListener("click", () => {
+      engine.resetHiScore();
+      syncUI();
+    });
+
+    // Keyboard controls
+    const KEY_MAP = {
+      ArrowLeft: "left",
+      KeyA: "left",
+      ArrowRight: "right",
+      KeyD: "right",
+      ArrowUp: "up",
+      KeyW: "up",
+      ArrowDown: "down",
+      KeyS: "down",
+      Space: "jump",
+      KeyZ: "jump",
+      KeyX: "jump",
+      KeyK: "jump",
+      Enter: "jump"
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+      audio.unlock();
+
+      if (e.code === "Digit5") {
+        e.preventDefault();
+        engine.insertCoin();
+        syncUI();
+        return;
+      }
+      if (e.code === "Digit1") {
+        e.preventDefault();
+        engine.startGame(1);
+        syncUI();
+        return;
+      }
+      if (e.code === "Digit2") {
+        e.preventDefault();
+        engine.startGame(2);
+        syncUI();
+        return;
+      }
+      if (e.code === "KeyP") {
+        e.preventDefault();
+        if (engine.mode === "PLAYING") {
+          engine.paused = !engine.paused;
+          syncUI();
+        }
+        return;
+      }
+      if (e.code === "KeyM") {
+        e.preventDefault();
+        audio.setMuted(!audio.muted);
+        syncUI();
+        return;
+      }
+      if (e.code === "KeyF") {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      if (e.code === "Escape" && isFullscreenActive()) {
+        e.preventDefault();
+        exitFullscreen();
+        return;
+      }
+
+      const act = KEY_MAP[e.code];
+      if (act) {
+        e.preventDefault();
+        if (engine.mode === "ATTRACT" && e.code === "Enter") {
+          engine.startGame(1);
+          syncUI();
+          return;
+        }
+        engine.inputs[act] = true;
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const act = KEY_MAP[e.code];
+      if (act) engine.inputs[act] = false;
+    });
+
+    window.addEventListener("blur", () => {
+      engine.inputs.left = false;
+      engine.inputs.right = false;
+      engine.inputs.up = false;
+      engine.inputs.down = false;
+      engine.inputs.jump = false;
+    });
+
+    // Touch controls
+    function bindTouch(el, inputKey) {
+      if (!el) return;
+      const onDown = (e) => {
+        e.preventDefault();
+        audio.unlock();
+        engine.inputs[inputKey] = true;
+        el.classList.add("is-pressed");
+      };
+      const onUp = (e) => {
+        e.preventDefault();
+        engine.inputs[inputKey] = false;
+        el.classList.remove("is-pressed");
+      };
+      el.addEventListener("pointerdown", onDown);
+      el.addEventListener("pointerup", onUp);
+      el.addEventListener("pointercancel", onUp);
+      el.addEventListener("pointerleave", onUp);
+    }
+
+    bindTouch(document.getElementById("touch-up"), "up");
+    bindTouch(document.getElementById("touch-down"), "down");
+    bindTouch(document.getElementById("touch-left"), "left");
+    bindTouch(document.getElementById("touch-right"), "right");
+    bindTouch(document.getElementById("touch-jump"), "jump");
+
+    // Expose engine for testing / inspection
+    window.__DONKEY_KONG__ = {
+      engine,
+      audio,
+      CONSTANTS: {
+        SCREEN_W,
+        SCREEN_H,
+        SCALE,
+        STORAGE_KEY,
+        HIGH_TABLE_KEY,
+        DIFFICULTY_STORAGE_KEY,
+        DIFFICULTY_ORDER,
+        DIFFICULTY_PRESETS,
+        STAGE,
+        STAGE_HEIGHT_M,
+        STAGE_NAMES,
+        PAL
+      },
+      toggleFullscreen,
+      exitFullscreen,
+      isFullscreenActive
+    };
+
+    syncUI();
+    engine.render();
+
+    if (!window.__DONKEY_KONG_NO_RAF__ && typeof requestAnimationFrame === "function") {
+      const STEP_MS = 1000 / 60;
+      let lastTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+      let accumulator = 0;
+
+      const loop = (now) => {
+        const dt = Math.min(100, Math.max(0, now - lastTime));
+        lastTime = now;
+        accumulator += dt;
+        while (accumulator >= STEP_MS) {
+          engine.stepFrame();
+          accumulator -= STEP_MS;
+        }
+        engine.render();
+        requestAnimationFrame(loop);
+      };
+
+      requestAnimationFrame(loop);
+    }
+  })();
+  </script>
+</body>
+</html>

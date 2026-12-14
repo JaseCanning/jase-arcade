@@ -106,6 +106,19 @@ window.ARCADE_CONFIG = {
       badge: "CABINET #07",
       description: "Hardware-faithful 1979 DVG monochrome vector CRT replica with phosphor bloom, exact 4 asteroid shapes, Newtonian thrust & drag, hyperspace, Large & Small saucers, 3-initial high-score table, accelerating heartbeat synth, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD Rotate & Thrust · Space Fire · H / Shift Hyper"
+    },
+    {
+      id: "frogger",
+      title: "FROGGER",
+      year: "1981",
+      maker: "KONAMI / SEGA",
+      players: "1-2P",
+      path: "./games/frogger/index.html",
+      hiScoreKey: "frogger_1981_hi_score_v1",
+      scoreWrap: 1000000,
+      badge: "CABINET #08",
+      description: "Hardware-faithful 1981 vertical CRT replica with 5 highway & 5 river lanes, diving turtles, alligators, median & log snakes, otters, Lady Frog & Fly bonuses, AY-3-8910 PSG music, and Easy/Normal/Hard/Very Hard difficulty.",
+      controls: "Arrows / WASD Hop · 1/2 Start · P Pause · F Fullscreen"
     }
   ]
 };

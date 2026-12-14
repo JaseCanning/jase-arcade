@@ -11,6 +11,7 @@ A friends-only retro arcade cabinet hub hosted on GitHub Pages.
   - **Out Run (1986)** — hardware-faithful 320×224 Sega Super-Scaler CRT, 15 branching stages with live dual-road forks, 5 Goal endings (A–E), FM car radio music selector (Passing Breeze, Magical Sound Shower, Splash Wave), LO/HI gearbox, traffic AI, and Easy/Normal/Hard/Very Hard difficulty.
   - **Pac-Man (1980)** — hardware-faithful 224×288 vertical CRT, exact 244-pellet maze, authentic Blinky/Pinky/Inky/Clyde AI (Cruise Elroy, UP-overflow targeting, scatter/chase waves, red-zone intersections), all 3 coffee-break intermissions, Namco WSG Web Audio synth, Speedup Hack DIP, and Easy/Normal/Hard/Very Hard difficulty.
   - **Asteroids (1979)** — hardware-faithful 1024×768 DVG monochrome vector CRT with phosphor bloom, exact 4 Atari rock silhouettes, Newtonian thrust & drag, hyperspace with malfunction risk, Large & Small saucers, 3-initial Top-10 high-score table, accelerating discrete analog heartbeat & LFSR Web Audio synth, and Easy/Normal/Hard/Very Hard difficulty.
+  - **Frogger (1981)** — hardware-faithful 224×256 vertical RGB CRT, 5 highway traffic lanes & 5 river lanes, diving turtles, river & home-bay alligators, median & log snakes, otters, Pink Lady Frog escort & Bonus Fly, 60-tick timer, AY-3-8910 PSG Web Audio music & SFX, and Easy/Normal/Hard/Very Hard difficulty.
 
 ## Updating the Passphrase
 

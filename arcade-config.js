@@ -119,6 +119,19 @@ window.ARCADE_CONFIG = {
       badge: "CABINET #08",
       description: "Hardware-faithful 1981 vertical CRT replica with 5 highway & 5 river lanes, diving turtles, alligators, median & log snakes, otters, Lady Frog & Fly bonuses, AY-3-8910 PSG music, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD Hop · 1/2 Start · P Pause · F Fullscreen"
+    },
+    {
+      id: "centipede",
+      title: "CENTIPEDE",
+      year: "1981",
+      maker: "ATARI",
+      players: "1-2P",
+      path: "./games/centipede/index.html",
+      hiScoreKey: "centipede_1981_hi_score_v1",
+      scoreWrap: 1000000,
+      badge: "CABINET #09",
+      description: "Hardware-faithful 1981 vertical CRT replica with 12 rotating neon wave palettes, splitting centipedes & poison dives, 300/600/900 spiders, 2-hit fleas, mushroom-poisoning scorpions, mushroom regeneration, trackball mouse/keyboard controls, POKEY audio, and Easy/Normal/Hard/Very Hard difficulty.",
+      controls: "Arrows / WASD / Mouse Move · Space / Click Fire · F Fullscreen"
     }
   ]
 };

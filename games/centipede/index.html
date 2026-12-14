@@ -1,0 +1,4055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Centipede (1981 Arcade Replica)</title>
+  <meta name="description" content="Hardware-faithful 1981 Atari Centipede arcade replica featuring 240x256 vertical CRT, 12 rotating neon wave color palettes, splitting centipedes with poison mushroom dives, distance-scored spiders, 2-hit mushroom-dropping fleas, mushroom-poisoning scorpions, mushroom regeneration scoring, trackball mouse & keyboard controls, POKEY Web Audio synth, and 4-tier difficulty selector." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050608'/%3E%3Cpath fill='%2328e838' d='M4 2h8v2H4zM2 4h12v4H2zM4 8h8v2H4z'/%3E%3Cpath fill='%23ff2828' d='M4 4h2v2H4zM10 4h2v2h-2zM3 10h2v2H3zM11 10h2v2h-2z'/%3E%3Cpath fill='%23ffe820' d='M6 10h4v4H6z'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #0b0d10;
+      color: #e6ebe8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px 18px;
+      gap: 10px;
+    }
+
+    .cabinet-shell {
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(180deg, #1b1e24 0%, #12151a 100%);
+      border: 1px solid #2b303a;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .marquee-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid #252932;
+      margin-bottom: 10px;
+    }
+
+    .marquee-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-arcade-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #dbe2df;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .back-arcade-link:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .marquee-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: #78ff68;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(72, 240, 88, 0.35);
+    }
+
+    .marquee-meta {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #8f99a6;
+      white-space: nowrap;
+    }
+
+    .crt-bezel {
+      position: relative;
+      background: #060709;
+      border-radius: 10px;
+      padding: 10px;
+      border: 2px solid #22262e;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .crt-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 510px;
+      aspect-ratio: 15 / 16;
+      max-height: min(74vh, 624px);
+      margin: 0 auto;
+      background: #000000;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #14171c;
+      touch-action: none;
+    }
+
+    .crt-viewport.is-trackball-active {
+      cursor: crosshair;
+    }
+
+    #screen {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #000000;
+    }
+
+    .crt-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.28) 2px,
+          rgba(0, 0, 0, 0.28) 3px
+        );
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .crt-scanlines.is-off {
+      opacity: 0;
+    }
+
+    .crt-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 66%, rgba(0, 0, 0, 0.34) 100%);
+    }
+
+    .control-deck {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arcade-btn {
+      appearance: none;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #e6ebe8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+
+    .arcade-btn:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(1px);
+    }
+
+    .arcade-btn.is-coin {
+      background: #2b2214;
+      border-color: #6b4f21;
+      color: #ffd37a;
+    }
+
+    .arcade-btn.is-coin:hover {
+      background: #3a2d18;
+    }
+
+    .arcade-btn.is-start {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-start:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-active {
+      background: #2f3847;
+      border-color: #6f7c91;
+      color: #ffffff;
+    }
+
+    .arcade-btn.is-diff-easy {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-diff-easy:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-diff-hard {
+      background: #2e1d14;
+      border-color: #704024;
+      color: #ffab70;
+    }
+
+    .arcade-btn.is-diff-hard:hover {
+      background: #3d261a;
+    }
+
+    .arcade-btn.is-diff-very-hard {
+      background: #33131b;
+      border-color: #82293e;
+      color: #ff7e9c;
+    }
+
+    .arcade-btn.is-diff-very-hard:hover {
+      background: #451924;
+    }
+
+    .arcade-btn.is-danger {
+      background: #2e1518;
+      border-color: #6b2b32;
+      color: #ff99a2;
+    }
+
+    .arcade-btn.is-danger:hover {
+      background: #3d1c20;
+    }
+
+    .dip-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: #14171d;
+      border: 1px solid #2c313b;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .dip-panel.is-open {
+      display: flex;
+    }
+
+    .dip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #242933;
+      padding-bottom: 6px;
+      color: #cdd5de;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .dip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dip-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dip-row.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .dip-label {
+      color: #9aa3b0;
+      font-size: 12px;
+    }
+
+    .dip-select {
+      appearance: none;
+      background: #1d2129;
+      color: #e6ebe8;
+      border: 1px solid #353b47;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #242933;
+    }
+
+    .touch-deck {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      touch-action: none;
+    }
+
+    .touch-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 6px;
+    }
+
+    .touch-btn {
+      appearance: none;
+      background: #1e222a;
+      border: 1px solid #39414f;
+      color: #eef3f0;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 10px;
+      min-width: 48px;
+      min-height: 44px;
+      padding: 6px;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .touch-btn:active,
+    .touch-btn.is-pressed {
+      background: #2f3847;
+      border-color: #7c899e;
+      transform: translateY(1px);
+    }
+
+    .touch-up { grid-column: 2; grid-row: 1; }
+    .touch-left { grid-column: 1; grid-row: 2; }
+    .touch-down { grid-column: 2; grid-row: 2; }
+    .touch-right { grid-column: 3; grid-row: 2; }
+
+    .touch-fire {
+      min-width: 112px;
+      min-height: 68px;
+      background: #163020;
+      border-color: #2f7348;
+      color: #7effa6;
+      letter-spacing: 0.1em;
+    }
+
+    .touch-fire:active,
+    .touch-fire.is-pressed {
+      background: #204930;
+    }
+
+    .key-legend {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #22262e;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: #8c96a4;
+    }
+
+    .key-cap {
+      display: inline-block;
+      padding: 1px 5px;
+      background: #1c2028;
+      border: 1px solid #323844;
+      border-radius: 4px;
+      color: #d6dde5;
+      font-size: 12px;
+    }
+
+    .fs-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+      appearance: none;
+      border: 1px solid #3c4352;
+      background: rgba(16, 19, 24, 0.85);
+      color: #d6dde5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .fs-exit-btn:hover {
+      opacity: 1;
+      background: rgba(32, 37, 46, 0.96);
+    }
+
+    body.is-theater {
+      overflow: hidden;
+      padding: 0;
+      background: #000000;
+    }
+
+    #cabinet:fullscreen,
+    #cabinet:-webkit-full-screen,
+    body.is-theater #cabinet {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #cabinet:fullscreen .marquee-bar,
+    #cabinet:-webkit-full-screen .marquee-bar,
+    body.is-theater #cabinet .marquee-bar,
+    #cabinet:fullscreen .control-deck,
+    #cabinet:-webkit-full-screen .control-deck,
+    body.is-theater #cabinet .control-deck,
+    #cabinet:fullscreen .dip-panel,
+    #cabinet:-webkit-full-screen .dip-panel,
+    body.is-theater #cabinet .dip-panel,
+    #cabinet:fullscreen .key-legend,
+    #cabinet:-webkit-full-screen .key-legend,
+    body.is-theater #cabinet .key-legend {
+      display: none;
+    }
+
+    #cabinet:fullscreen .fs-exit-btn,
+    #cabinet:-webkit-full-screen .fs-exit-btn,
+    body.is-theater #cabinet .fs-exit-btn {
+      display: inline-flex;
+    }
+
+    #cabinet:fullscreen .crt-bezel,
+    #cabinet:-webkit-full-screen .crt-bezel,
+    body.is-theater #cabinet .crt-bezel {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+    }
+
+    #cabinet:fullscreen .crt-viewport,
+    #cabinet:-webkit-full-screen .crt-viewport,
+    body.is-theater #cabinet .crt-viewport {
+      width: min(calc(100vw - 16px), calc((100dvh - 16px) * 15 / 16));
+      height: min(calc(100dvh - 16px), calc((100vw - 16px) * 16 / 15));
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+      .touch-deck {
+        display: flex;
+      }
+      .key-legend {
+        display: none;
+      }
+      #cabinet:fullscreen .touch-deck,
+      #cabinet:-webkit-full-screen .touch-deck,
+      body.is-theater #cabinet .touch-deck {
+        display: flex;
+        width: 100%;
+        max-width: 480px;
+        padding: 8px 12px 12px;
+        margin-top: 0;
+      }
+      #cabinet:fullscreen .crt-viewport,
+      #cabinet:-webkit-full-screen .crt-viewport,
+      body.is-theater #cabinet .crt-viewport {
+        width: min(calc(100vw - 16px), calc((100dvh - 118px) * 15 / 16));
+        height: min(calc(100dvh - 118px), calc((100vw - 16px) * 16 / 15));
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 6px;
+      }
+      .cabinet-shell {
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .crt-bezel {
+        padding: 6px;
+      }
+      .dip-grid {
+        grid-template-columns: 1fr;
+      }
+      .arcade-btn {
+        padding: 6px 8px;
+      }
+      .marquee-title {
+        font-size: 13px;
+        letter-spacing: 0.1em;
+      }
+      .marquee-meta {
+        font-size: 10px;
+      }
+      .back-arcade-link {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="cabinet" class="cabinet-shell" aria-label="Centipede Arcade Cabinet">
+    <header class="marquee-bar">
+      <div class="marquee-left">
+        <a id="btn-back-arcade" href="../../index.html" class="back-arcade-link">&larr; ARCADE</a>
+        <h1 class="marquee-title">Centipede</h1>
+      </div>
+      <span class="marquee-meta">ATARI 1981</span>
+    </header>
+
+    <section class="crt-bezel" aria-label="CRT Arcade Screen">
+      <div id="crt-viewport" class="crt-viewport is-trackball-active">
+        <canvas id="screen" width="720" height="768" aria-label="Centipede game screen"></canvas>
+        <div id="crt-scanlines" class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-vignette" aria-hidden="true"></div>
+      </div>
+      <button id="btn-fs-exit" type="button" class="fs-exit-btn" aria-label="Exit Fullscreen">EXIT [ESC]</button>
+    </section>
+
+    <nav class="control-deck" aria-label="Cabinet Controls">
+      <div class="btn-group">
+        <button id="btn-coin" type="button" class="arcade-btn is-coin">COIN</button>
+        <button id="btn-1p" type="button" class="arcade-btn is-start">1P START</button>
+        <button id="btn-2p" type="button" class="arcade-btn is-start">2P START</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-difficulty" type="button" class="arcade-btn" title="Cycle Difficulty (Easy / Normal / Hard / Very Hard)">DIFF: NORMAL</button>
+        <button id="btn-pause" type="button" class="arcade-btn">PAUSE</button>
+        <button id="btn-mute" type="button" class="arcade-btn">SOUND: ON</button>
+        <button id="btn-dip" type="button" class="arcade-btn" aria-expanded="false" aria-controls="dip-panel">DIP</button>
+        <button id="btn-fullscreen" type="button" class="arcade-btn" aria-pressed="false" title="Toggle Fullscreen (F)">FULL</button>
+      </div>
+    </nav>
+
+    <section id="dip-panel" class="dip-panel" aria-label="DIP Switch Settings">
+      <div class="dip-header">
+        <span>ATARI CABINET DIP SWITCHES</span>
+        <button id="btn-dip-close" type="button" class="arcade-btn">CLOSE</button>
+      </div>
+      <div class="dip-grid">
+        <div class="dip-row is-full">
+          <label for="dip-difficulty" class="dip-label">Difficulty (Centipede Speed, Flea Threshold, Spider &amp; Scorpion Rate)</label>
+          <select id="dip-difficulty" class="dip-select">
+            <option value="easy">Easy (Relaxed Pace &amp; Fewer Fleas/Scorpions)</option>
+            <option value="normal" selected>Normal (1981 Atari Arcade Default)</option>
+            <option value="hard">Hard (Fast Centipedes, Aggressive Spiders &amp; Scorpions)</option>
+            <option value="very_hard">Very Hard (Atari Tournament / Hard DIP)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-lives" class="dip-label">Starting Blasters</label>
+          <select id="dip-lives" class="dip-select">
+            <option value="2">2 Blasters</option>
+            <option value="3" selected>3 Blasters (Arcade)</option>
+            <option value="4">4 Blasters</option>
+            <option value="5">5 Blasters</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-bonus" class="dip-label">Bonus Blaster Every</label>
+          <select id="dip-bonus" class="dip-select">
+            <option value="10000">10,000 pts</option>
+            <option value="12000" selected>12,000 pts (Arcade)</option>
+            <option value="15000">15,000 pts</option>
+            <option value="20000">20,000 pts</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-trackball" class="dip-label">Mouse / Trackball Control</label>
+          <select id="dip-trackball" class="dip-select">
+            <option value="on" selected>Mouse + Keyboard (Arcade Trackball)</option>
+            <option value="off">Keyboard Only</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-scanlines" class="dip-label">CRT Scanlines</label>
+          <select id="dip-scanlines" class="dip-select">
+            <option value="on" selected>Scanlines ON</option>
+            <option value="off">Scanlines OFF</option>
+          </select>
+        </div>
+      </div>
+      <div class="dip-actions">
+        <button id="btn-reset-cabinet" type="button" class="arcade-btn is-danger">RESET CABINET</button>
+        <button id="btn-reset-hi" type="button" class="arcade-btn">RESET HI-SCORE</button>
+      </div>
+    </section>
+
+    <div class="touch-deck" aria-label="Touch Controls">
+      <div class="touch-dpad">
+        <button id="touch-up" type="button" class="touch-btn touch-up" aria-label="Move Up">&#9650;</button>
+        <button id="touch-left" type="button" class="touch-btn touch-left" aria-label="Move Left">&#9664;</button>
+        <button id="touch-down" type="button" class="touch-btn touch-down" aria-label="Move Down">&#9660;</button>
+        <button id="touch-right" type="button" class="touch-btn touch-right" aria-label="Move Right">&#9654;</button>
+      </div>
+      <button id="touch-fire" type="button" class="touch-btn touch-fire" aria-label="Fire Blaster">FIRE</button>
+    </div>
+
+    <footer class="key-legend" aria-label="Keyboard Controls">
+      <span><span class="key-cap">Arrows</span> / <span class="key-cap">WASD</span> or <span class="key-cap">Mouse</span> Move</span>
+      <span><span class="key-cap">Space</span> / <span class="key-cap">Click</span> Fire</span>
+      <span><span class="key-cap">5</span> Coin &middot; <span class="key-cap">1</span>/<span class="key-cap">2</span> Start</span>
+      <span><span class="key-cap">P</span> Pause &middot; <span class="key-cap">M</span> Mute &middot; <span class="key-cap">F</span> Full</span>
+    </footer>
+  </main>
+
+  <script src="../../arcade-config.js"></script>
+  <script src="../../gate.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. 1981 ATARI CENTIPEDE HARDWARE CONSTANTS, PALETTES & 4-TIER DIFFICULTY
+    // =========================================================================
+    const SCREEN_W = 240;
+    const SCREEN_H = 256;
+    const SCALE = 3;
+    const TILE = 8;
+    const COLS = SCREEN_W / TILE; // 30
+    const ROWS = SCREEN_H / TILE; // 32
+
+    const HUD_ROW = 0;
+    const TOP_PLAY_ROW = 1;
+    const MUSH_MIN_ROW = 1;
+    const MUSH_MAX_ROW = 30;
+    const PLAYER_AREA_TOP_ROW = 24; // Bottom 7 rows (24..30)
+    const PLAYER_AREA_BOT_ROW = 30;
+    const FOOTER_ROW = 31;
+
+    const PLAYER_W = 8;
+    const PLAYER_H = 8;
+    const PLAYER_MIN_X = 0;
+    const PLAYER_MAX_X = SCREEN_W - PLAYER_W; // 232
+    const PLAYER_MIN_Y = PLAYER_AREA_TOP_ROW * TILE; // 192
+    const PLAYER_MAX_Y = PLAYER_AREA_BOT_ROW * TILE; // 240
+    const PLAYER_START_X = 116;
+    const PLAYER_START_Y = 240;
+    const PLAYER_SPEED = 2.65;
+    const PLAYER_TRACKBALL_MAX_STEP = 6.2;
+    const DART_SPEED = 9.5;
+    const MAX_DISPLAY_LIVES = 6;
+
+    const STORAGE_KEY = "centipede_1981_hi_score_v1";
+    const HI_TABLE_STORAGE_KEY = "centipede_1981_hi_table_v1";
+    const DIFFICULTY_STORAGE_KEY = "centipede_1981_difficulty_v1";
+    const DIFFICULTY_ORDER = ["easy", "normal", "hard", "very_hard"];
+
+    // Authentic Atari Centipede default high score table (homage to Ed Logg & Dona Bailey)
+    const DEFAULT_HIGH_SCORES = [
+      { score: 16543, initials: "EDL" },
+      { score: 15432, initials: "DON" },
+      { score: 14321, initials: "ATA" },
+      { score: 13210, initials: "DGB" },
+      { score: 12100, initials: "JCN" },
+      { score: 11050, initials: "RDL" },
+      { score: 10020, initials: "MJS" },
+      { score: 9100,  initials: "KRP" }
+    ];
+
+    // 4-Tier Difficulty Presets (matching Atari DIP switches & arcade progression)
+    const DIFFICULTY_PRESETS = {
+      easy: {
+        id: "easy",
+        label: "EASY",
+        shortLabel: "EASY",
+        centipedeBaseSpeed: 1.08,
+        centipedeFastSpeed: 1.52,
+        poisonDiveSpeed: 2.05,
+        waveSpeedStep: 0.035,
+        initialMushrooms: 38,
+        fleaMinWave: 2,
+        fleaMushroomThreshold: 3,
+        fleaSpeed: 1.75,
+        fleaCooldownMin: 260,
+        fleaCooldownMax: 420,
+        fleaDropChance: 0.22,
+        spiderBaseSpeed: 1.15,
+        spiderMaxSpeed: 1.85,
+        spiderCooldownMin: 300,
+        spiderCooldownMax: 460,
+        scorpionMinWave: 4,
+        scorpionMinScore: 2500,
+        scorpionSpeed: 1.25,
+        scorpionCooldownMin: 560,
+        scorpionCooldownMax: 840,
+        sideHeadInterval: 340,
+        maxSideHeads: 4
+      },
+      normal: {
+        id: "normal",
+        label: "NORMAL",
+        shortLabel: "NORMAL",
+        centipedeBaseSpeed: 1.38,
+        centipedeFastSpeed: 2.02,
+        poisonDiveSpeed: 2.65,
+        waveSpeedStep: 0.048,
+        initialMushrooms: 46,
+        fleaMinWave: 2,
+        fleaMushroomThreshold: 5,
+        fleaSpeed: 2.2,
+        fleaCooldownMin: 180,
+        fleaCooldownMax: 300,
+        fleaDropChance: 0.27,
+        spiderBaseSpeed: 1.45,
+        spiderMaxSpeed: 2.35,
+        spiderCooldownMin: 210,
+        spiderCooldownMax: 340,
+        scorpionMinWave: 3,
+        scorpionMinScore: 1000,
+        scorpionSpeed: 1.65,
+        scorpionCooldownMin: 400,
+        scorpionCooldownMax: 650,
+        sideHeadInterval: 230,
+        maxSideHeads: 6
+      },
+      hard: {
+        id: "hard",
+        label: "HARD",
+        shortLabel: "HARD",
+        centipedeBaseSpeed: 1.64,
+        centipedeFastSpeed: 2.38,
+        poisonDiveSpeed: 3.1,
+        waveSpeedStep: 0.06,
+        initialMushrooms: 50,
+        fleaMinWave: 2,
+        fleaMushroomThreshold: 7,
+        fleaSpeed: 2.6,
+        fleaCooldownMin: 120,
+        fleaCooldownMax: 210,
+        fleaDropChance: 0.31,
+        spiderBaseSpeed: 1.75,
+        spiderMaxSpeed: 2.75,
+        spiderCooldownMin: 150,
+        spiderCooldownMax: 250,
+        scorpionMinWave: 2,
+        scorpionMinScore: 500,
+        scorpionSpeed: 2.05,
+        scorpionCooldownMin: 290,
+        scorpionCooldownMax: 470,
+        sideHeadInterval: 170,
+        maxSideHeads: 8
+      },
+      very_hard: {
+        id: "very_hard",
+        label: "VERY HARD",
+        shortLabel: "V.HARD",
+        centipedeBaseSpeed: 1.88,
+        centipedeFastSpeed: 2.72,
+        poisonDiveSpeed: 3.55,
+        waveSpeedStep: 0.072,
+        initialMushrooms: 54,
+        fleaMinWave: 1,
+        fleaMushroomThreshold: 9,
+        fleaSpeed: 2.95,
+        fleaCooldownMin: 85,
+        fleaCooldownMax: 165,
+        fleaDropChance: 0.34,
+        spiderBaseSpeed: 2.05,
+        spiderMaxSpeed: 3.15,
+        spiderCooldownMin: 105,
+        spiderCooldownMax: 185,
+        scorpionMinWave: 1,
+        scorpionMinScore: 0,
+        scorpionSpeed: 2.4,
+        scorpionCooldownMin: 210,
+        scorpionCooldownMax: 360,
+        sideHeadInterval: 125,
+        maxSideHeads: 10
+      }
+    };
+
+    // Authentic 12-Wave Atari Centipede Neon Color RAM Palettes
+    // Every wave cycles the entire hardware color lookup table!
+    const WAVE_PALETTES = [
+      { // Wave 1: Classic Green/Red/Yellow Atari Iconic Palette
+        name: "WAVE 1",
+        mushBody: "#30e840", mushRim: "#ff3828", mushStem: "#ffb838",
+        poisonBody: "#28f4ff", poisonRim: "#ffffff", poisonStem: "#ff48e8",
+        centBody: "#30e840", centEyes: "#ff2828", centLegs: "#ffe830",
+        spiderBody: "#ff38c8", spiderEyes: "#ffe830", spiderLegs: "#30e840",
+        fleaBody: "#ff5038", fleaEyes: "#ffe830", fleaLegs: "#30f0ff",
+        scorpBody: "#38f0ff", scorpEyes: "#ff2828", scorpLegs: "#ffe830",
+        playerBody: "#ff4028", playerAccent: "#ffe830", playerTip: "#30f0ff",
+        shotColor: "#ff3828", hudColor: "#ff3828", popupColor: "#ffe830"
+      },
+      { // Wave 2: Sunset Orange / Purple / Cyan
+        name: "WAVE 2",
+        mushBody: "#ff9820", mushRim: "#ffe830", mushStem: "#ff3878",
+        poisonBody: "#40ff68", poisonRim: "#ffffff", poisonStem: "#28e8ff",
+        centBody: "#c840ff", centEyes: "#ffe830", centLegs: "#ff7820",
+        spiderBody: "#28e8ff", spiderEyes: "#ff3040", spiderLegs: "#ffe830",
+        fleaBody: "#ffe830", fleaEyes: "#ff2848", fleaLegs: "#c840ff",
+        scorpBody: "#ff4898", scorpEyes: "#ffffff", scorpLegs: "#38ff70",
+        playerBody: "#ff8820", playerAccent: "#28e8ff", playerTip: "#ffffff",
+        shotColor: "#ffe830", hudColor: "#ff9820", popupColor: "#28e8ff"
+      },
+      { // Wave 3: Electric Cyan / Hot Pink / Cobalt
+        name: "WAVE 3",
+        mushBody: "#20e8ff", mushRim: "#ff38a8", mushStem: "#ffe830",
+        poisonBody: "#ffe830", poisonRim: "#ffffff", poisonStem: "#40ff40",
+        centBody: "#ff38a8", centEyes: "#ffffff", centLegs: "#20e8ff",
+        spiderBody: "#ffe830", spiderEyes: "#ff2030", spiderLegs: "#3888ff",
+        fleaBody: "#40ff60", fleaEyes: "#ff2850", fleaLegs: "#ffffff",
+        scorpBody: "#ffe830", scorpEyes: "#ff2828", scorpLegs: "#ff38a8",
+        playerBody: "#ff38a8", playerAccent: "#20e8ff", playerTip: "#ffe830",
+        shotColor: "#20e8ff", hudColor: "#20e8ff", popupColor: "#ff58c0"
+      },
+      { // Wave 4: Crimson / Snow White / Acid Lime
+        name: "WAVE 4",
+        mushBody: "#ff2838", mushRim: "#f8f8ff", mushStem: "#40ff50",
+        poisonBody: "#ffe820", poisonRim: "#28f0ff", poisonStem: "#ff48ff",
+        centBody: "#48ff58", centEyes: "#ff2838", centLegs: "#ffffff",
+        spiderBody: "#28d8ff", spiderEyes: "#ffe830", spiderLegs: "#ff3040",
+        fleaBody: "#ff48e8", fleaEyes: "#ffffff", fleaLegs: "#ffe830",
+        scorpBody: "#ffe830", scorpEyes: "#ff2020", scorpLegs: "#48ff58",
+        playerBody: "#f8f8ff", playerAccent: "#ff2838", playerTip: "#48ff58",
+        shotColor: "#ffffff", hudColor: "#ff4050", popupColor: "#48ff58"
+      },
+      { // Wave 5: Lemon Yellow / Turquoise / Ruby
+        name: "WAVE 5",
+        mushBody: "#ffe828", mushRim: "#20d8ff", mushStem: "#ff3850",
+        poisonBody: "#ff38d8", poisonRim: "#ffffff", poisonStem: "#40ff50",
+        centBody: "#ff3838", centEyes: "#ffe828", centLegs: "#20e8ff",
+        spiderBody: "#58ff48", spiderEyes: "#ff2848", spiderLegs: "#ff50e8",
+        fleaBody: "#20e8ff", fleaEyes: "#ff2020", fleaLegs: "#ffe828",
+        scorpBody: "#ff60ff", scorpEyes: "#ffe828", scorpLegs: "#20e8ff",
+        playerBody: "#20e8ff", playerAccent: "#ffe828", playerTip: "#ff3838",
+        shotColor: "#ffe828", hudColor: "#ffe828", popupColor: "#ff5068"
+      },
+      { // Wave 6: Magenta / Emerald / Crisp White
+        name: "WAVE 6",
+        mushBody: "#f038ff", mushRim: "#38ff68", mushStem: "#ffffff",
+        poisonBody: "#ffe820", poisonRim: "#ff3020", poisonStem: "#28f0ff",
+        centBody: "#38ff88", centEyes: "#ff2898", centLegs: "#ffffff",
+        spiderBody: "#ff7828", spiderEyes: "#ffffff", spiderLegs: "#28e8ff",
+        fleaBody: "#28d8ff", fleaEyes: "#ffe830", fleaLegs: "#f038ff",
+        scorpBody: "#ffe830", scorpEyes: "#ff2828", scorpLegs: "#38ff68",
+        playerBody: "#38ff68", playerAccent: "#f038ff", playerTip: "#ffffff",
+        shotColor: "#f038ff", hudColor: "#f038ff", popupColor: "#38ff68"
+      },
+      { // Wave 7: Royal Blue / Gold / Tangerine
+        name: "WAVE 7",
+        mushBody: "#4080ff", mushRim: "#ffe830", mushStem: "#ff6820",
+        poisonBody: "#40ff50", poisonRim: "#ffffff", poisonStem: "#ff30b8",
+        centBody: "#ffe830", centEyes: "#ff2828", centLegs: "#4080ff",
+        spiderBody: "#ff3858", spiderEyes: "#28f0ff", spiderLegs: "#ffe830",
+        fleaBody: "#ff8828", fleaEyes: "#ffffff", fleaLegs: "#40ff70",
+        scorpBody: "#40ff80", scorpEyes: "#ff2828", scorpLegs: "#ffe830",
+        playerBody: "#ffe830", playerAccent: "#4080ff", playerTip: "#ff4830",
+        shotColor: "#ff8828", hudColor: "#5898ff", popupColor: "#ffe830"
+      },
+      { // Wave 8: Chartreuse / Violet / Sky
+        name: "WAVE 8",
+        mushBody: "#b8ff28", mushRim: "#a848ff", mushStem: "#28e8ff",
+        poisonBody: "#ff3848", poisonRim: "#ffffff", poisonStem: "#ffe830",
+        centBody: "#28e8ff", centEyes: "#ff3880", centLegs: "#b8ff28",
+        spiderBody: "#ff48d8", spiderEyes: "#ffe830", spiderLegs: "#ffffff",
+        fleaBody: "#a848ff", fleaEyes: "#b8ff28", fleaLegs: "#28e8ff",
+        scorpBody: "#ff6030", scorpEyes: "#ffffff", scorpLegs: "#b8ff28",
+        playerBody: "#b8ff28", playerAccent: "#ff48d8", playerTip: "#28e8ff",
+        shotColor: "#b8ff28", hudColor: "#b8ff28", popupColor: "#ff60e0"
+      },
+      { // Wave 9: Bubblegum Pink / Aqua / Gold
+        name: "WAVE 9",
+        mushBody: "#ff68b8", mushRim: "#3898ff", mushStem: "#ffe830",
+        poisonBody: "#40ff58", poisonRim: "#ffffff", poisonStem: "#ff3020",
+        centBody: "#ffe830", centEyes: "#ff2058", centLegs: "#38f0ff",
+        spiderBody: "#38ff70", spiderEyes: "#ff3040", spiderLegs: "#ff68b8",
+        fleaBody: "#38b8ff", fleaEyes: "#ffe830", fleaLegs: "#ff68b8",
+        scorpBody: "#38ff98", scorpEyes: "#ff2030", scorpLegs: "#ffe830",
+        playerBody: "#38f0ff", playerAccent: "#ff68b8", playerTip: "#ffe830",
+        shotColor: "#ff68b8", hudColor: "#ff78c0", popupColor: "#ffe830"
+      },
+      { // Wave 10: Gold / Scarlet / Ice Cyan
+        name: "WAVE 10",
+        mushBody: "#ffc828", mushRim: "#ff2828", mushStem: "#28f0ff",
+        poisonBody: "#d848ff", poisonRim: "#ffffff", poisonStem: "#40ff58",
+        centBody: "#28f0ff", centEyes: "#ff2828", centLegs: "#ffc828",
+        spiderBody: "#ff3838", spiderEyes: "#ffffff", spiderLegs: "#40ff58",
+        fleaBody: "#48ff68", fleaEyes: "#ff2828", fleaLegs: "#ffc828",
+        scorpBody: "#ff50e8", scorpEyes: "#ffe830", scorpLegs: "#28f0ff",
+        playerBody: "#ffc828", playerAccent: "#ff2828", playerTip: "#ffffff",
+        shotColor: "#28f0ff", hudColor: "#ffc828", popupColor: "#28f0ff"
+      },
+      { // Wave 11: Seafoam Teal / Tangerine / Fuchsia
+        name: "WAVE 11",
+        mushBody: "#28ffb0", mushRim: "#ff7820", mushStem: "#ff38c8",
+        poisonBody: "#ffe820", poisonRim: "#ffffff", poisonStem: "#ff2838",
+        centBody: "#ff7820", centEyes: "#ffffff", centLegs: "#28ffb0",
+        spiderBody: "#ff38c8", spiderEyes: "#ffe830", spiderLegs: "#28d8ff",
+        fleaBody: "#ffe830", fleaEyes: "#ff2828", fleaLegs: "#28ffb0",
+        scorpBody: "#ff3858", scorpEyes: "#ffe830", scorpLegs: "#28ffb0",
+        playerBody: "#28ffb0", playerAccent: "#ff38c8", playerTip: "#ffe830",
+        shotColor: "#28ffb0", hudColor: "#28ffb0", popupColor: "#ff9848"
+      },
+      { // Wave 12: High-Contrast Atari Finale (White / Crimson / Electric Blue)
+        name: "WAVE 12",
+        mushBody: "#f4f8ff", mushRim: "#ff2838", mushStem: "#3888ff",
+        poisonBody: "#48ff40", poisonRim: "#ffe820", poisonStem: "#ff38e8",
+        centBody: "#ff2838", centEyes: "#ffe830", centLegs: "#f4f8ff",
+        spiderBody: "#ffe830", spiderEyes: "#ff2838", spiderLegs: "#38b8ff",
+        fleaBody: "#38e8ff", fleaEyes: "#ff2838", fleaLegs: "#f4f8ff",
+        scorpBody: "#ffe830", scorpEyes: "#ff2838", scorpLegs: "#38e8ff",
+        playerBody: "#ff2838", playerAccent: "#f4f8ff", playerTip: "#ffe830",
+        shotColor: "#f4f8ff", hudColor: "#f4f8ff", popupColor: "#ffe830"
+      }
+    ];
+
+    // =========================================================================
+    // 2. AUTHENTIC 1981 ATARI BITMAP FONT (8x8) & PIXEL-ART SPRITES
+    // =========================================================================
+    const FONT_GLYPHS = {
+      " ": ["........", "........", "........", "........", "........", "........", "........", "........"],
+      "0": [".XXXXXX.", "XX...XXX", "XX..XXXX", "XX.XX.XX", "XXXX..XX", "XXX...XX", ".XXXXXX.", "........"],
+      "1": ["...XX...", "..XXX...", "...XX...", "...XX...", "...XX...", "...XX...", ".XXXXXX.", "........"],
+      "2": [".XXXXXX.", "XX....XX", "......XX", "..XXXXX.", ".XX.....", "XX......", "XXXXXXXX", "........"],
+      "3": [".XXXXXX.", "XX....XX", "......XX", "..XXXXX.", "......XX", "XX....XX", ".XXXXXX.", "........"],
+      "4": ["....XXX.", "...XXXX.", "..XX.XX.", ".XX..XX.", "XXXXXXXX", ".....XX.", ".....XX.", "........"],
+      "5": ["XXXXXXXX", "XX......", "XXXXXXX.", "......XX", "......XX", "XX....XX", ".XXXXXX.", "........"],
+      "6": [".XXXXXX.", "XX......", "XXXXXXX.", "XX....XX", "XX....XX", "XX....XX", ".XXXXXX.", "........"],
+      "7": ["XXXXXXXX", "......XX", ".....XX.", "....XX..", "...XX...", "..XX....", "..XX....", "........"],
+      "8": [".XXXXXX.", "XX....XX", "XX....XX", ".XXXXXX.", "XX....XX", "XX....XX", ".XXXXXX.", "........"],
+      "9": [".XXXXXX.", "XX....XX", "XX....XX", ".XXXXXXX", "......XX", ".....XX.", ".XXXXX..", "........"],
+      "A": ["..XXXX..", ".XX..XX.", "XX....XX", "XXXXXXXX", "XX....XX", "XX....XX", "XX....XX", "........"],
+      "B": ["XXXXXXX.", "XX....XX", "XX....XX", "XXXXXXX.", "XX....XX", "XX....XX", "XXXXXXX.", "........"],
+      "C": [".XXXXXX.", "XX....XX", "XX......", "XX......", "XX......", "XX....XX", ".XXXXXX.", "........"],
+      "D": ["XXXXXX..", "XX...XX.", "XX....XX", "XX....XX", "XX....XX", "XX...XX.", "XXXXXX..", "........"],
+      "E": ["XXXXXXXX", "XX......", "XX......", "XXXXXX..", "XX......", "XX......", "XXXXXXXX", "........"],
+      "F": ["XXXXXXXX", "XX......", "XX......", "XXXXXX..", "XX......", "XX......", "XX......", "........"],
+      "G": [".XXXXXX.", "XX....XX", "XX......", "XX..XXXX", "XX....XX", "XX....XX", ".XXXXXX.", "........"],
+      "H": ["XX....XX", "XX....XX", "XX....XX", "XXXXXXXX", "XX....XX", "XX....XX", "XX....XX", "........"],
+      "I": [".XXXXXX.", "...XX...", "...XX...", "...XX...", "...XX...", "...XX...", ".XXXXXX.", "........"],
+      "J": ["..XXXXXX", ".....XX.", ".....XX.", ".....XX.", "XX...XX.", "XX...XX.", ".XXXXX..", "........"],
+      "K": ["XX...XX.", "XX..XX..", "XX.XX...", "XXXX....", "XX.XX...", "XX..XX..", "XX...XX.", "........"],
+      "L": ["XX......", "XX......", "XX......", "XX......", "XX......", "XX......", "XXXXXXXX", "........"],
+      "M": ["XX....XX", "XXX..XXX", "XXXXXXXX", "XX.XX.XX", "XX....XX", "XX....XX", "XX....XX", "........"],
+      "N": ["XX....XX", "XXX...XX", "XXXX..XX", "XX.XX.XX", "XX..XXXX", "XX...XXX", "XX....XX", "........"],
+      "O": [".XXXXXX.", "XX....XX", "XX....XX", "XX....XX", "XX....XX", "XX....XX", ".XXXXXX.", "........"],
+      "P": ["XXXXXXX.", "XX....XX", "XX....XX", "XXXXXXX.", "XX......", "XX......", "XX......", "........"],
+      "Q": [".XXXXXX.", "XX....XX", "XX....XX", "XX....XX", "XX.XX.XX", "XX..XXX.", ".XXXXX.X", "........"],
+      "R": ["XXXXXXX.", "XX....XX", "XX....XX", "XXXXXXX.", "XX..XX..", "XX...XX.", "XX....XX", "........"],
+      "S": [".XXXXXX.", "XX....XX", "XX......", ".XXXXXX.", "......XX", "XX....XX", ".XXXXXX.", "........"],
+      "T": ["XXXXXXXX", "...XX...", "...XX...", "...XX...", "...XX...", "...XX...", "...XX...", "........"],
+      "U": ["XX....XX", "XX....XX", "XX....XX", "XX....XX", "XX....XX", "XX....XX", ".XXXXXX.", "........"],
+      "V": ["XX....XX", "XX....XX", "XX....XX", "XX....XX", ".XX..XX.", "..XXXX..", "...XX...", "........"],
+      "W": ["XX....XX", "XX....XX", "XX....XX", "XX.XX.XX", "XXXXXXXX", "XXX..XXX", "XX....XX", "........"],
+      "X": ["XX....XX", ".XX..XX.", "..XXXX..", "...XX...", "..XXXX..", ".XX..XX.", "XX....XX", "........"],
+      "Y": ["XX....XX", ".XX..XX.", "..XXXX..", "...XX...", "...XX...", "...XX...", "...XX...", "........"],
+      "Z": ["XXXXXXXX", ".....XX.", "....XX..", "...XX...", "..XX....", ".XX.....", "XXXXXXXX", "........"],
+      "-": ["........", "........", "........", ".XXXXXX.", "........", "........", "........", "........"],
+      ".": ["........", "........", "........", "........", "........", "..XX....", "..XX....", "........"],
+      ",": ["........", "........", "........", "........", "........", "...XX...", "...XX...", "..XX...."],
+      ":": ["........", "...XX...", "...XX...", "........", "...XX...", "...XX...", "........", "........"],
+      "/": ["......XX", ".....XX.", "....XX..", "...XX...", "..XX....", ".XX.....", "XX......", "........"],
+      "!": ["...XX...", "...XX...", "...XX...", "...XX...", "...XX...", "........", "...XX...", "........"],
+      "+": ["........", "...XX...", "...XX...", ".XXXXXX.", "...XX...", "...XX...", "........", "........"],
+      "*": ["...XX...", ".X.XX.X.", "..XXXX..", "XXXXXXXX", "..XXXX..", ".X.XX.X.", "...XX...", "........"],
+      "_": ["........", "........", "........", "........", "........", "........", "XXXXXXXX", "........"],
+      "@": [".XXXXXX.", "X......X", "X.XXXX.X", "X.X....X", "X.XXXX.X", "X......X", ".XXXXXX.", "........"] // (C) symbol
+    };
+
+    // Legend:
+    // '1' = primary body color, '2' = secondary / rim / eyes color, '3' = tertiary / stem / legs / tip color
+    const SPRITES = {
+      // Mushrooms: hp 4 (full), 3, 2, 1 (most damaged)
+      mushroom: {
+        4: [
+          "..2222..",
+          ".211112.",
+          "21111112",
+          "21111112",
+          "22233222",
+          "..2332..",
+          "..2332..",
+          "..2222.."
+        ],
+        3: [
+          "..2222..",
+          ".211112.",
+          "21111112",
+          "211.1112",
+          "22.33222",
+          "..233...",
+          "...332..",
+          "........"
+        ],
+        2: [
+          "..2222..",
+          ".211112.",
+          "21.111.2",
+          ".21..12.",
+          "...33...",
+          "........",
+          "........",
+          "........"
+        ],
+        1: [
+          "..2222..",
+          ".21..12.",
+          "..1..1..",
+          "........",
+          "........",
+          "........",
+          "........",
+          "........"
+        ]
+      },
+      // Poisoned mushroom shimmer overlay (slightly spotted cap for instant recognition)
+      mushroomPoison: {
+        4: [
+          "..2222..",
+          ".213312.",
+          "21311312",
+          "21133112",
+          "22233222",
+          "..2332..",
+          "..2332..",
+          "..2222.."
+        ],
+        3: [
+          "..2222..",
+          ".213312.",
+          "21311312",
+          "211.3112",
+          "22.33222",
+          "..233...",
+          "...332..",
+          "........"
+        ],
+        2: [
+          "..2222..",
+          ".213312.",
+          "21.331.2",
+          ".21..12.",
+          "...33...",
+          "........",
+          "........",
+          "........"
+        ],
+        1: [
+          "..2222..",
+          ".213312.",
+          "..1..1..",
+          "........",
+          "........",
+          "........",
+          "........",
+          "........"
+        ]
+      },
+
+      // Centipede Head (8x8), facing right (mirror for left), 2 leg frames
+      centHeadRight: [
+        [
+          "..33....",
+          ".11111..",
+          "1111221.",
+          "11112211",
+          "11112211",
+          "1111221.",
+          ".11111..",
+          "...33..."
+        ],
+        [
+          "....33..",
+          ".11111..",
+          "1111221.",
+          "11112211",
+          "11112211",
+          "1111221.",
+          ".11111..",
+          "..33...."
+        ]
+      ],
+      // Centipede Head turning down/up (8x8)
+      centHeadVert: [
+        [
+          "..1111..",
+          "3111111.",
+          ".1111113",
+          ".111111.",
+          ".122122.",
+          ".122122.",
+          "..1111..",
+          "........"
+        ],
+        [
+          "..1111..",
+          ".1111113",
+          "3111111.",
+          ".111111.",
+          ".122122.",
+          ".122122.",
+          "..1111..",
+          "........"
+        ]
+      ],
+      // Centipede Body segment (8x8), 4 crawling leg frames
+      centBody: [
+        [
+          "..33....",
+          ".111111.",
+          "11111111",
+          "11111111",
+          "11111111",
+          "11111111",
+          ".111111.",
+          "....33.."
+        ],
+        [
+          "...33...",
+          ".111111.",
+          "11111111",
+          "11111111",
+          "11111111",
+          "11111111",
+          ".111111.",
+          "...33..."
+        ],
+        [
+          "....33..",
+          ".111111.",
+          "11111111",
+          "11111111",
+          "11111111",
+          "11111111",
+          ".111111.",
+          "..33...."
+        ],
+        [
+          "...33...",
+          ".111111.",
+          "11111111",
+          "11111111",
+          "11111111",
+          "11111111",
+          ".111111.",
+          "...33..."
+        ]
+      ],
+
+      // Bug Blaster / Player Shooter (8x8)
+      player: [
+        "...33...",
+        "..3113..",
+        ".111111.",
+        "11211211",
+        "11111111",
+        "11222211",
+        ".111111.",
+        "..1..1.."
+      ],
+
+      // Spider (16x8), 4 iconic bouncing leg frames
+      spider: [
+        [
+          "..3..........3..",
+          ".3.3..1111..3.3.",
+          "3..3.111111.3..3",
+          "....31211213....",
+          "...3111111113...",
+          "..3..111111..3..",
+          ".3..3......3..3.",
+          "3..3........3..3"
+        ],
+        [
+          "....3......3....",
+          "..3.3.1111.3.3..",
+          ".3...111111...3.",
+          "3..3312112133..3",
+          "....11111111....",
+          "..33.111111.33..",
+          ".3..3......3..3.",
+          "....3......3...."
+        ],
+        [
+          "................",
+          "...3..1111..3...",
+          "..3.31111113.3..",
+          ".3..31211213..3.",
+          "3..3111111113..3",
+          "...3.111111.3...",
+          "..3...3..3...3..",
+          ".3...3....3...3."
+        ],
+        [
+          "....3......3....",
+          "..3.3.1111.3.3..",
+          ".3...111111...3.",
+          "3..3312112133..3",
+          "....11111111....",
+          "..33.111111.33..",
+          ".3..3......3..3.",
+          "....3......3...."
+        ]
+      ],
+
+      // Flea (8x8), 2 fluttering leg frames
+      flea: [
+        [
+          "..1111..",
+          ".111111.",
+          "12211221",
+          "11111111",
+          "11111111",
+          ".3.33.3.",
+          "3..33..3",
+          "........"
+        ],
+        [
+          "..1111..",
+          ".111111.",
+          "12211221",
+          "11111111",
+          "11111111",
+          "..3..3..",
+          ".3.33.3.",
+          "3......3"
+        ]
+      ],
+
+      // Scorpion (16x8), facing right (mirror for left), 4 frames
+      scorpionRight: [
+        [
+          "....333.........",
+          "...3...3....11..",
+          "..3......111121.",
+          "..3.111111111111",
+          "...11111111111..",
+          "....11111111..33",
+          "...3..3..3..3...",
+          "..3..3..3..3...."
+        ],
+        [
+          "...333..........",
+          "..3...3.....11..",
+          "..3......111121.",
+          "..3.111111111111",
+          "...11111111111..",
+          "....11111111.33.",
+          "....3..3..3..3..",
+          "...3..3..3..3..."
+        ],
+        [
+          "....333.........",
+          "...3...3....11..",
+          "..3......111121.",
+          "..3.111111111111",
+          "...11111111111..",
+          "....11111111..33",
+          ".....3..3..3..3.",
+          "....3..3..3..3.."
+        ],
+        [
+          "...333..........",
+          "..3...3.....11..",
+          "..3......111121.",
+          "..3.111111111111",
+          "...11111111111..",
+          "....11111111.33.",
+          "....3..3..3..3..",
+          "...3..3..3..3..."
+        ]
+      ],
+
+      // Explosion Starbursts (8x8), 4 frames
+      explosion: [
+        [
+          "...2....",
+          ".3.2.3..",
+          "..111...",
+          "2213122.",
+          "..111...",
+          ".3.2.3..",
+          "...2....",
+          "........"
+        ],
+        [
+          "3..2...3",
+          ".1.1..1.",
+          "..232...",
+          "213.312.",
+          "..232...",
+          ".1.1..1.",
+          "3..2...3",
+          "........"
+        ],
+        [
+          ".3...3..",
+          "2..1..2.",
+          "..3.3...",
+          ".1...1..",
+          "..3.3...",
+          "2..1..2.",
+          ".3...3..",
+          "........"
+        ],
+        [
+          "2.....2.",
+          "........",
+          "...3....",
+          "1.....1.",
+          "...3....",
+          "........",
+          "2.....2.",
+          "........"
+        ]
+      ]
+    };
+
+    // =========================================================================
+    // 3. ATARI POKEY (C012294) WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    class PokeyAudio {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.noiseBuf = null;
+        this.muted = false;
+        this.spiderLoop = null;
+        this.scorpionLoop = null;
+        this.fleaLoop = null;
+      }
+
+      ensure() {
+        if (this.muted) return false;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          try {
+            this.ctx = new AC();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = 0.24;
+            this.master.connect(this.ctx.destination);
+            this._buildNoiseBuffer();
+          } catch (_) {
+            return false;
+          }
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return true;
+      }
+
+      _buildNoiseBuffer() {
+        if (!this.ctx) return;
+        // Simulated 17-bit Atari POKEY polynomial LFSR noise buffer
+        const len = Math.floor(this.ctx.sampleRate * 1.2);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lfsr = 0x1ffff;
+        for (let i = 0; i < len; i++) {
+          const bit = ((lfsr >> 0) ^ (lfsr >> 5)) & 1;
+          lfsr = ((lfsr >> 1) | (bit << 16)) & 0x1ffff;
+          data[i] = (lfsr & 1) ? 0.85 : -0.85;
+        }
+        this.noiseBuf = buf;
+      }
+
+      setMuted(m) {
+        this.muted = !!m;
+        if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(this.muted ? 0 : 0.24, this.ctx.currentTime, 0.015);
+        }
+        if (this.muted) {
+          this.stopAllLoops();
+        }
+      }
+
+      stopAllLoops() {
+        this.stopSpider();
+        this.stopScorpion();
+        this.stopFlea();
+      }
+
+      // 1. Blaster laser dart chirp
+      playShot() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(1480, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.065);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.068);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      // 2. Iconic low rhythmic Centipede march thump
+      playCentipedeStep(fast) {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        const base = fast ? 142 : 108;
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.56, now + 0.04);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      // 3. Mushroom chip / destroy pop
+      playMushroomHit(destroyed) {
+        if (!this.ensure() || !this.noiseBuf) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(destroyed ? 920 : 620, now);
+        filter.Q.value = 3.2;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(destroyed ? 0.24 : 0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (destroyed ? 0.065 : 0.035));
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.master);
+        src.start(now, Math.random() * 0.4, destroyed ? 0.07 : 0.04);
+      }
+
+      // 4. Enemy kill burst (segment, spider, flea, scorpion)
+      playEnemyKill(isBig) {
+        if (!this.ensure() || !this.noiseBuf) return;
+        const now = this.ctx.currentTime;
+        const dur = isBig ? 0.24 : 0.11;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(isBig ? 2200 : 1600, now);
+        filter.frequency.exponentialRampToValueAtTime(240, now + dur);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(isBig ? 0.34 : 0.26, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.master);
+        src.start(now, Math.random() * 0.3, dur + 0.02);
+
+        if (isBig) {
+          // Bonus chime overtone for spider / scorpion kill
+          const osc = this.ctx.createOscillator();
+          const og = this.ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.06);
+          osc.frequency.setValueAtTime(1180, now + 0.12);
+          og.gain.setValueAtTime(0.16, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(og);
+          og.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        }
+      }
+
+      // 5. Flea first-hit speed-up chirp
+      playFleaHit() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.07);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+
+      // 6. Player death POKEY explosion
+      playPlayerDeath() {
+        if (!this.ensure() || !this.noiseBuf) return;
+        this.stopAllLoops();
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(95, now + 0.72);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.master);
+        src.start(now, 0, 0.78);
+
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.65);
+        og.gain.setValueAtTime(0.22, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+        osc.connect(og);
+        og.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      }
+
+      // 7. Mushroom regeneration musical blip (rising pitch across sequence)
+      playRegenBlip(index) {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        const freq = 340 + (index % 14) * 58;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.18, now + 0.055);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+
+      // 8. Extra Life fanfare (every 12,000 pts)
+      playExtraLife() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          const t = now + idx * 0.065;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          osc.connect(gain);
+          gain.connect(this.master);
+          osc.start(t);
+          osc.stop(t + 0.065);
+        });
+      }
+
+      // 9. Extra side-head warning chirp
+      playSideHeadSpawn() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.setValueAtTime(420, now + 0.045);
+        osc.frequency.setValueAtTime(560, now + 0.09);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      // 10. Coin & UI chimes
+      playCoin() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        [987.77, 1318.51].forEach((f, i) => {
+          const t = now + i * 0.07;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc.connect(gain);
+          gain.connect(this.master);
+          osc.start(t);
+          osc.stop(t + 0.13);
+        });
+      }
+
+      playUiTick(freq = 640) {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      // 11. Continuous Spider warbling tremolo chime
+      startSpider() {
+        if (this.spiderLoop || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        const gain = this.ctx.createGain();
+
+        osc.type = "square";
+        osc.frequency.setValueAtTime(520, now);
+        lfo.type = "triangle";
+        lfo.frequency.setValueAtTime(9.5, now);
+        lfoGain.gain.setValueAtTime(160, now);
+        gain.gain.setValueAtTime(0.11, now);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        osc.connect(gain);
+        gain.connect(this.master);
+
+        osc.start(now);
+        lfo.start(now);
+        this.spiderLoop = { osc, lfo, gain };
+      }
+
+      stopSpider() {
+        if (!this.spiderLoop) return;
+        try {
+          this.spiderLoop.osc.stop();
+          this.spiderLoop.lfo.stop();
+          this.spiderLoop.gain.disconnect();
+        } catch (_) {}
+        this.spiderLoop = null;
+      }
+
+      // 12. Continuous Scorpion dual-tone chittering oscillation
+      startScorpion() {
+        if (this.scorpionLoop || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        const gain = this.ctx.createGain();
+
+        osc.type = "square";
+        osc.frequency.setValueAtTime(340, now);
+        lfo.type = "square";
+        lfo.frequency.setValueAtTime(14, now);
+        lfoGain.gain.setValueAtTime(110, now);
+        gain.gain.setValueAtTime(0.12, now);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        osc.connect(gain);
+        gain.connect(this.master);
+
+        osc.start(now);
+        lfo.start(now);
+        this.scorpionLoop = { osc, lfo, gain };
+      }
+
+      stopScorpion() {
+        if (!this.scorpionLoop) return;
+        try {
+          this.scorpionLoop.osc.stop();
+          this.scorpionLoop.lfo.stop();
+          this.scorpionLoop.gain.disconnect();
+        } catch (_) {}
+        this.scorpionLoop = null;
+      }
+
+      // 13. Continuous Flea falling whistle
+      startFlea() {
+        if (this.fleaLoop || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(1260, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 1.45);
+        gain.gain.setValueAtTime(0.17, now);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        this.fleaLoop = { osc, gain };
+      }
+
+      stopFlea() {
+        if (!this.fleaLoop) return;
+        try {
+          this.fleaLoop.osc.stop();
+          this.fleaLoop.gain.disconnect();
+        } catch (_) {}
+        this.fleaLoop = null;
+      }
+    }
+
+    // =========================================================================
+    // 4. CORE 1981 ATARI CENTIPEDE GAME ENGINE
+    // =========================================================================
+    class CentipedeEngine {
+      constructor(canvas, audio) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.ctx.imageSmoothingEnabled = false;
+        this.audio = audio;
+
+        // DIP Settings
+        this.difficultyId = this._loadDifficulty();
+        this.startingLives = 3;
+        this.bonusInterval = 12000;
+        this.trackballEnabled = true;
+        this.scanlinesEnabled = true;
+
+        // Cabinet State
+        this.credits = 0;
+        this.paused = false;
+        this.mode = "ATTRACT"; // ATTRACT | READY | PLAYING | PLAYER_DYING | REGENERATING | HIGH_SCORE_ENTRY | GAME_OVER
+        this.modeTimer = 0;
+        this.frame = 0;
+        this.attractPhase = 0; // 0 = Title + High Scores over live demo, 1 = Live Demo + Legend
+
+        // High Scores
+        this.highScores = this._loadHighScores();
+        this.hiScore = this.highScores[0].score;
+        this._syncHubHiScore();
+
+        // High Score Entry State
+        this.hsQueue = []; // players awaiting initials entry
+        this.hsActive = null; // { playerIndex, score, chars: ['A','A','A'], cursor: 0, cooldown: 0 }
+
+        // Players (1P & 2P alternating — each has independent mushroom grid & wave!)
+        this.numPlayers = 1;
+        this.activePlayer = 0;
+        this.players = [this._createPlayerState(), this._createPlayerState()];
+
+        // Active Playfield Entities
+        this.mushrooms = this._createEmptyGrid();
+        this.player = {
+          x: PLAYER_START_X,
+          y: PLAYER_START_Y,
+          alive: true,
+          fireCooldown: 0
+        };
+        this.dart = null; // Authentic 1-dart rapid fire
+        this.trains = []; // Array of centipede trains (each train has head + segments + breadcrumb trail)
+        this.spider = null;
+        this.flea = null;
+        this.scorpion = null;
+        this.explosions = [];
+        this.popups = [];
+        this.regenQueue = [];
+        this.regenCount = 0;
+        this.regenTimer = 0;
+
+        // Spawner Timers
+        this.spiderCooldown = 220;
+        this.fleaCooldown = 160;
+        this.scorpionCooldown = 480;
+        this.sideHeadTimer = 240;
+        this.centStepTick = 0;
+        this.nextEntityId = 1;
+
+        // Inputs
+        this.inputs = {
+          left: false,
+          right: false,
+          up: false,
+          down: false,
+          fire: false
+        };
+        this.pointerTarget = null; // { x, y } when mouse/trackball moves
+        this.pointerFiring = false;
+        this.fireEdge = false;
+
+        // Initialize attract-mode demo board
+        this._initAttractDemo();
+      }
+
+      get diff() {
+        return DIFFICULTY_PRESETS[this.difficultyId] || DIFFICULTY_PRESETS.normal;
+      }
+
+      get currentPlayerState() {
+        return this.players[this.activePlayer];
+      }
+
+      get palette() {
+        const wave = this.mode === "ATTRACT"
+          ? this.attractWave
+          : this.currentPlayerState.wave;
+        return WAVE_PALETTES[((wave - 1) % WAVE_PALETTES.length + WAVE_PALETTES.length) % WAVE_PALETTES.length];
+      }
+
+      _loadDifficulty() {
+        try {
+          const saved = localStorage.getItem(DIFFICULTY_STORAGE_KEY);
+          if (saved && DIFFICULTY_PRESETS[saved]) return saved;
+        } catch (_) {}
+        return "normal";
+      }
+
+      setDifficulty(id) {
+        if (!DIFFICULTY_PRESETS[id]) return;
+        this.difficultyId = id;
+        try {
+          localStorage.setItem(DIFFICULTY_STORAGE_KEY, id);
+        } catch (_) {}
+      }
+
+      cycleDifficulty() {
+        const idx = DIFFICULTY_ORDER.indexOf(this.difficultyId);
+        const next = DIFFICULTY_ORDER[(idx + 1) % DIFFICULTY_ORDER.length];
+        this.setDifficulty(next);
+        return next;
+      }
+
+      _loadHighScores() {
+        let table = DEFAULT_HIGH_SCORES.map((e) => ({ ...e }));
+        try {
+          const raw = localStorage.getItem(HI_TABLE_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              table = parsed
+                .filter((e) => e && typeof e.score === "number" && typeof e.initials === "string")
+                .slice(0, 8)
+                .map((e) => ({
+                  score: Math.max(0, Math.floor(e.score)),
+                  initials: e.initials.toUpperCase().slice(0, 3).padEnd(3, " ")
+                }));
+            }
+          }
+          const topRaw = Number(localStorage.getItem(STORAGE_KEY) || 0);
+          if (Number.isFinite(topRaw) && topRaw > table[0].score) {
+            table.unshift({ score: Math.floor(topRaw), initials: "ACE" });
+            table = table.slice(0, 8);
+          }
+        } catch (_) {}
+        while (table.length < 8) {
+          table.push({ score: 0, initials: "---" });
+        }
+        table.sort((a, b) => b.score - a.score);
+        return table.slice(0, 8);
+      }
+
+      _saveHighScores() {
+        this.highScores.sort((a, b) => b.score - a.score);
+        this.highScores = this.highScores.slice(0, 8);
+        this.hiScore = Math.max(this.hiScore, this.highScores[0].score);
+        try {
+          localStorage.setItem(HI_TABLE_STORAGE_KEY, JSON.stringify(this.highScores));
+        } catch (_) {}
+        this._syncHubHiScore();
+      }
+
+      _syncHubHiScore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+        } catch (_) {}
+      }
+
+      resetHighScores() {
+        this.highScores = DEFAULT_HIGH_SCORES.map((e) => ({ ...e }));
+        this.hiScore = this.highScores[0].score;
+        try {
+          localStorage.removeItem(HI_TABLE_STORAGE_KEY);
+          localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+        } catch (_) {}
+      }
+
+      _createEmptyGrid() {
+        const g = new Array(ROWS);
+        for (let r = 0; r < ROWS; r++) {
+          g[r] = new Array(COLS).fill(null);
+        }
+        return g;
+      }
+
+      _cloneGrid(src) {
+        const g = new Array(ROWS);
+        for (let r = 0; r < ROWS; r++) {
+          g[r] = new Array(COLS);
+          for (let c = 0; c < COLS; c++) {
+            g[r][c] = src[r][c] ? { hp: src[r][c].hp, poison: src[r][c].poison } : null;
+          }
+        }
+        return g;
+      }
+
+      _createPlayerState() {
+        return {
+          score: 0,
+          lives: this.startingLives,
+          nextBonusScore: this.bonusInterval,
+          wave: 1,
+          mushrooms: this._createEmptyGrid(),
+          initialized: false
+        };
+      }
+
+      _generateInitialMushrooms(grid) {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            grid[r][c] = null;
+          }
+        }
+        const total = this.diff.initialMushrooms;
+        let placed = 0;
+        let attempts = 0;
+
+        // First guarantee 6 mushrooms in the player zone (rows 24..28) so fleas don't trigger immediately
+        while (placed < 6 && attempts < 300) {
+          attempts++;
+          const r = PLAYER_AREA_TOP_ROW + Math.floor(Math.random() * 5); // 24..28
+          const c = 1 + Math.floor(Math.random() * (COLS - 2));
+          if (Math.abs(c - 14) <= 1 && r >= 27) continue;
+          if (!grid[r][c]) {
+            grid[r][c] = { hp: 4, poison: false };
+            placed++;
+          }
+        }
+
+        // Fill remaining mushrooms across upper & mid field (rows 2..28)
+        while (placed < total && attempts < 1400) {
+          attempts++;
+          const r = 2 + Math.floor(Math.random() * 27); // 2..28
+          const c = Math.floor(Math.random() * COLS);
+          // Avoid blocking the player spawn column at very bottom or clustering 3 in a row horizontally
+          if (r >= 28 && Math.abs(c - 14) <= 2) continue;
+          if (grid[r][c]) continue;
+          // Avoid trapping centipede in solid horizontal rows
+          const leftFilled = c > 0 && grid[r][c - 1];
+          const rightFilled = c < COLS - 1 && grid[r][c + 1];
+          if (leftFilled && rightFilled) continue;
+          grid[r][c] = { hp: 4, poison: false };
+          placed++;
+        }
+      }
+
+      _initAttractDemo() {
+        this.audio.stopAllLoops();
+        this.mode = "ATTRACT";
+        this.modeTimer = 0;
+        this.attractWave = 1;
+        this.mushrooms = this._createEmptyGrid();
+        this._generateInitialMushrooms(this.mushrooms);
+        this.player = { x: PLAYER_START_X, y: PLAYER_START_Y, alive: true, fireCooldown: 0 };
+        this.dart = null;
+        this.trains = [];
+        this.spider = null;
+        this.flea = null;
+        this.scorpion = null;
+        this.explosions = [];
+        this.popups = [];
+        this.spiderCooldown = 90;
+        this.fleaCooldown = 260;
+        this.scorpionCooldown = 320;
+        this.sideHeadTimer = 300;
+        this._spawnWaveCentipedes(1, true);
+      }
+
+      insertCoin() {
+        this.credits = Math.min(99, this.credits + 1);
+        this.audio.playCoin();
+      }
+
+      startGame(numPlayers) {
+        this.audio.ensure();
+        const needed = numPlayers === 2 ? 2 : 1;
+        // Free-play convenience: if 0 credits, auto-insert needed coins on Start button click
+        if (this.credits < needed) {
+          this.credits = needed;
+        }
+        this.credits = Math.max(0, this.credits - needed);
+        this.numPlayers = needed;
+        this.activePlayer = 0;
+        this.paused = false;
+        this.hsQueue = [];
+        this.hsActive = null;
+
+        for (let i = 0; i < 2; i++) {
+          this.players[i] = this._createPlayerState();
+          this._generateInitialMushrooms(this.players[i].mushrooms);
+          this.players[i].initialized = true;
+        }
+
+        this._beginPlayerTurn();
+      }
+
+      resetCabinet() {
+        this.paused = false;
+        this.credits = 0;
+        this.hsQueue = [];
+        this.hsActive = null;
+        this._initAttractDemo();
+      }
+
+      togglePause() {
+        if (this.mode === "PLAYING" || this.mode === "READY" || this.mode === "PLAYER_DYING" || this.mode === "REGENERATING") {
+          this.paused = !this.paused;
+          if (this.paused) this.audio.stopAllLoops();
+        }
+      }
+
+      _beginPlayerTurn() {
+        this.audio.stopAllLoops();
+        const ps = this.currentPlayerState;
+        this.mushrooms = ps.mushrooms;
+        this.player = {
+          x: PLAYER_START_X,
+          y: PLAYER_START_Y,
+          alive: true,
+          fireCooldown: 0
+        };
+        this.dart = null;
+        this.trains = [];
+        this.spider = null;
+        this.flea = null;
+        this.scorpion = null;
+        this.explosions = [];
+        this.popups = [];
+        this.pointerTarget = null;
+        this.spiderCooldown = this._randRange(this.diff.spiderCooldownMin, this.diff.spiderCooldownMax);
+        this.fleaCooldown = this._randRange(this.diff.fleaCooldownMin, this.diff.fleaCooldownMax);
+        this.scorpionCooldown = this._randRange(this.diff.scorpionCooldownMin, this.diff.scorpionCooldownMax);
+        this.sideHeadTimer = this.diff.sideHeadInterval;
+
+        this.mode = "READY";
+        this.modeTimer = this.numPlayers === 2 ? 96 : 64;
+      }
+
+      _spawnWaveCentipedes(wave, isDemo = false) {
+        this.trains = [];
+        const d = this.diff;
+        const cycleWave = ((wave - 1) % 12) + 1; // 1..12 authentic 12-wave structure
+        const loopTier = Math.floor((wave - 1) / 12);
+        const speedBoost = Math.min(0.85, (wave - 1) * d.waveSpeedStep + loopTier * 0.12);
+
+        const mainLength = Math.max(1, 13 - cycleWave); // Wave 1: 12, Wave 2: 11, ..., Wave 12: 1
+        const extraFastHeads = cycleWave - 1;            // Wave 1: 0,  Wave 2: 1,  ..., Wave 12: 11
+
+        const mainSpeed = Math.min(3.4, d.centipedeBaseSpeed + speedBoost);
+        const fastSpeed = Math.min(3.8, d.centipedeFastSpeed + speedBoost);
+
+        // Main centipede enters at top center on Row 1
+        const startDir = Math.random() < 0.5 ? 1 : -1;
+        const startX = startDir > 0 ? 112 : 120;
+        const mainTrain = this._createTrain({
+          length: mainLength,
+          x: startX,
+          y: TOP_PLAY_ROW * TILE,
+          dirX: startDir,
+          dirY: 1,
+          speed: mainLength === 1 ? fastSpeed : mainSpeed,
+          fast: mainLength === 1,
+          delayFrames: 0
+        });
+        this.trains.push(mainTrain);
+
+        // Independent fast heads enter staggered along Row 1 (just like 1981 Atari Centipede!)
+        for (let i = 0; i < extraFastHeads; i++) {
+          const fromLeft = (i % 2 === 0);
+          const hx = fromLeft ? 0 : (SCREEN_W - TILE);
+          const hDir = fromLeft ? 1 : -1;
+          const delay = 18 + i * 24;
+          const headTrain = this._createTrain({
+            length: 1,
+            x: hx,
+            y: TOP_PLAY_ROW * TILE,
+            dirX: hDir,
+            dirY: 1,
+            speed: fastSpeed,
+            fast: true,
+            delayFrames: delay
+          });
+          this.trains.push(headTrain);
+        }
+
+        if (!isDemo) {
+          this.sideHeadTimer = d.sideHeadInterval;
+        }
+      }
+
+      _createTrain({ length, x, y, dirX, dirY, speed, fast, delayFrames = 0 }) {
+        const segs = [];
+        const trail = [];
+        // Seed initial trail behind head so all trailing segments emerge smoothly from spawn
+        const totalSteps = Math.max(16, length * TILE + 8);
+        for (let s = totalSteps; s >= 0; s--) {
+          trail.push({
+            x: x - dirX * s,
+            y: y,
+            dirX: dirX,
+            dirY: dirY,
+            state: "HORIZONTAL",
+            turnTargetY: y,
+            poisonDiving: false
+          });
+        }
+
+        for (let i = 0; i < length; i++) {
+          segs.push({
+            id: this.nextEntityId++,
+            isHead: i === 0,
+            x: x - dirX * i * TILE,
+            y: y,
+            dirX: dirX,
+            dirY: dirY,
+            state: "HORIZONTAL",
+            turnTargetY: y,
+            poisonDiving: false,
+            visible: i === 0 ? (delayFrames <= 0) : false
+          });
+        }
+
+        return {
+          id: this.nextEntityId++,
+          speed,
+          fast: !!fast,
+          delayFrames,
+          poisonShiftRem: 0,
+          segments: segs,
+          trail: trail
+        };
+      }
+
+      _spawnSideHead() {
+        const d = this.diff;
+        const fromLeft = Math.random() < 0.5;
+        const x = fromLeft ? 0 : (SCREEN_W - TILE);
+        const dirX = fromLeft ? 1 : -1;
+        const fastSpeed = Math.min(3.8, d.centipedeFastSpeed + (this.currentPlayerState.wave - 1) * d.waveSpeedStep);
+        const train = this._createTrain({
+          length: 1,
+          x,
+          y: PLAYER_AREA_TOP_ROW * TILE,
+          dirX,
+          dirY: 1,
+          speed: fastSpeed,
+          fast: true,
+          delayFrames: 0
+        });
+        this.trains.push(train);
+        if (this.mode === "PLAYING") {
+          this.audio.playSideHeadSpawn();
+        }
+      }
+
+      addScore(pts) {
+        if (this.mode === "ATTRACT") return;
+        const ps = this.currentPlayerState;
+        ps.score = (ps.score + pts) % 1000000;
+        if (ps.score > this.hiScore) {
+          this.hiScore = ps.score;
+          this._syncHubHiScore();
+        }
+        while (ps.score >= ps.nextBonusScore) {
+          ps.nextBonusScore += this.bonusInterval;
+          if (ps.lives < MAX_DISPLAY_LIVES + 1) {
+            ps.lives++;
+          }
+          this.audio.playExtraLife();
+        }
+      }
+
+      _randRange(min, max) {
+        return min + Math.floor(Math.random() * Math.max(1, max - min + 1));
+      }
+
+      _getMushroom(col, row) {
+        if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return null;
+        return this.mushrooms[row][col];
+      }
+
+      _setMushroom(col, row, obj) {
+        if (row < MUSH_MIN_ROW || row > MUSH_MAX_ROW || col < 0 || col >= COLS) return;
+        this.mushrooms[row][col] = obj;
+      }
+
+      countMushroomsInPlayerArea() {
+        let count = 0;
+        for (let r = PLAYER_AREA_TOP_ROW; r <= PLAYER_AREA_BOT_ROW; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (this.mushrooms[r][c]) count++;
+          }
+        }
+        return count;
+      }
+
+      _spawnExplosion(x, y, large = false) {
+        this.explosions.push({
+          x,
+          y,
+          large,
+          timer: 0,
+          maxTimer: large ? 22 : 16
+        });
+      }
+
+      _spawnPopup(x, y, text) {
+        this.popups.push({
+          x: Math.max(4, Math.min(SCREEN_W - text.length * 8 - 4, Math.round(x))),
+          y: Math.max(16, Math.min(SCREEN_H - 16, Math.round(y))),
+          text,
+          timer: 54
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // MAIN FIXED-TIMESTEP 60Hz SIMULATION
+      // -----------------------------------------------------------------------
+      stepFrame() {
+        if (this.paused) return;
+        this.frame++;
+
+        if (this.mode === "ATTRACT") {
+          this._stepAttract();
+          return;
+        }
+        if (this.mode === "READY") {
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this.mode = "PLAYING";
+            this._spawnWaveCentipedes(this.currentPlayerState.wave, false);
+          }
+          return;
+        }
+        if (this.mode === "PLAYING") {
+          this._stepGameplay(false);
+          return;
+        }
+        if (this.mode === "PLAYER_DYING") {
+          this._stepExplosionsAndPopups();
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this._beginRegeneration();
+          }
+          return;
+        }
+        if (this.mode === "REGENERATING") {
+          this._stepExplosionsAndPopups();
+          this._stepRegeneration();
+          return;
+        }
+        if (this.mode === "HIGH_SCORE_ENTRY") {
+          this._stepHighScoreEntry();
+          return;
+        }
+        if (this.mode === "GAME_OVER") {
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this._initAttractDemo();
+          }
+        }
+      }
+
+      _stepAttract() {
+        this.modeTimer++;
+        // Alternate attract overlay between Title+HighScores and Live Gameplay Demo
+        this.attractPhase = (Math.floor(this.modeTimer / 420) % 2);
+        this._stepAttractAI();
+        this._stepGameplay(true);
+      }
+
+      _stepAttractAI() {
+        // Smart autonomous demo blaster that dodges threats and shoots centipedes/spiders
+        let targetX = this.player.x;
+        let targetY = 236;
+        let threat = null;
+
+        if (this.spider) {
+          threat = { x: this.spider.x + 4, y: this.spider.y };
+        } else {
+          let lowestY = -1;
+          for (const tr of this.trains) {
+            for (const seg of tr.segments) {
+              if (seg.visible && seg.y > lowestY) {
+                lowestY = seg.y;
+                threat = seg;
+              }
+            }
+          }
+        }
+
+        if (threat) {
+          // Track horizontally under threat, but dodge if too close vertically
+          const dx = threat.x - this.player.x;
+          const dy = Math.abs(threat.y - this.player.y);
+          if (dy < 26 && Math.abs(dx) < 28) {
+            targetX = this.player.x + (dx >= 0 ? -36 : 36);
+            targetY = threat.y > 224 ? 204 : 240;
+          } else {
+            targetX = threat.x;
+            targetY = 236;
+          }
+        }
+
+        targetX = Math.max(8, Math.min(SCREEN_W - 16, targetX));
+        const dx = targetX - this.player.x;
+        const dy = targetY - this.player.y;
+        this.inputs.left = dx < -2;
+        this.inputs.right = dx > 2;
+        this.inputs.up = dy < -2;
+        this.inputs.down = dy > 2;
+        this.inputs.fire = (this.frame % 10) < 6;
+      }
+
+      _stepGameplay(isDemo) {
+        // 1. Player Movement & Shooting
+        this._stepPlayer(isDemo);
+        this._stepDart(isDemo);
+
+        // 2. Centipede Trains
+        this._stepCentipedes(isDemo);
+
+        // 3. Spider, Flea & Scorpion
+        this._stepSpider(isDemo);
+        this._stepFlea(isDemo);
+        this._stepScorpion(isDemo);
+
+        // 4. Effects
+        this._stepExplosionsAndPopups();
+
+        // 5. Player Collisions
+        if (this.player.alive) {
+          if (this._checkPlayerCollision()) {
+            if (isDemo) {
+              // In attract demo, simply respawn smoothly
+              this._spawnExplosion(this.player.x, this.player.y, true);
+              this.player.x = PLAYER_START_X;
+              this.player.y = PLAYER_START_Y;
+              this.spider = null;
+              this.flea = null;
+            } else {
+              this._killPlayer();
+              return;
+            }
+          }
+        }
+
+        // 6. Wave Clear Check (all centipede segments destroyed!)
+        if (this.trains.length === 0) {
+          if (isDemo) {
+            this.attractWave = (this.attractWave % 12) + 1;
+            this._spawnWaveCentipedes(this.attractWave, true);
+          } else {
+            this.currentPlayerState.wave++;
+            this.audio.playUiTick(880);
+            this._spawnWaveCentipedes(this.currentPlayerState.wave, false);
+          }
+        }
+
+        this.fireEdge = false;
+      }
+
+      _stepPlayer(isDemo) {
+        if (!this.player.alive) return;
+
+        let vx = 0;
+        let vy = 0;
+
+        // Keyboard / Touch D-Pad movement takes priority and cancels stale mouse target
+        const kbX = (this.inputs.right ? 1 : 0) - (this.inputs.left ? 1 : 0);
+        const kbY = (this.inputs.down ? 1 : 0) - (this.inputs.up ? 1 : 0);
+
+        if (kbX !== 0 || kbY !== 0) {
+          this.pointerTarget = null;
+          const inv = (kbX !== 0 && kbY !== 0) ? 0.7071 : 1;
+          vx = kbX * PLAYER_SPEED * inv;
+          vy = kbY * PLAYER_SPEED * inv;
+        } else if (!isDemo && this.trackballEnabled && this.pointerTarget) {
+          const dx = this.pointerTarget.x - this.player.x;
+          const dy = this.pointerTarget.y - this.player.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.4) {
+            const step = Math.min(dist, PLAYER_TRACKBALL_MAX_STEP);
+            vx = (dx / dist) * step;
+            vy = (dy / dist) * step;
+          }
+        }
+
+        // Authentic sliding mushroom collision (X axis then Y axis)
+        if (vx !== 0) {
+          const nextX = Math.max(PLAYER_MIN_X, Math.min(PLAYER_MAX_X, this.player.x + vx));
+          if (!this._playerHitsMushroom(nextX, this.player.y)) {
+            this.player.x = nextX;
+          }
+        }
+        if (vy !== 0) {
+          const nextY = Math.max(PLAYER_MIN_Y, Math.min(PLAYER_MAX_Y, this.player.y + vy));
+          if (!this._playerHitsMushroom(this.player.x, nextY)) {
+            this.player.y = nextY;
+          }
+        }
+
+        // Firing (authentic 1-dart auto-fire when held)
+        if (this.player.fireCooldown > 0) this.player.fireCooldown--;
+        const wantFire = this.inputs.fire || this.fireEdge || (!isDemo && this.pointerFiring);
+        if (wantFire && !this.dart && this.player.fireCooldown <= 0) {
+          this.dart = {
+            x: Math.round(this.player.x) + 3,
+            y: Math.round(this.player.y) - 2,
+            w: 2,
+            h: 6
+          };
+          this.player.fireCooldown = 3;
+          if (!isDemo) {
+            this.audio.playShot();
+          }
+        }
+      }
+
+      _playerHitsMushroom(px, py) {
+        // Forgiving 6x6 inner hitbox inside 8x8 player sprite so navigating between diagonal mushrooms feels authentic
+        const left = px + 1;
+        const right = px + PLAYER_W - 1.5;
+        const top = py + 1;
+        const bottom = py + PLAYER_H - 1.5;
+
+        const c0 = Math.max(0, Math.floor(left / TILE));
+        const c1 = Math.min(COLS - 1, Math.floor(right / TILE));
+        const r0 = Math.max(0, Math.floor(top / TILE));
+        const r1 = Math.min(ROWS - 1, Math.floor(bottom / TILE));
+
+        for (let r = r0; r <= r1; r++) {
+          for (let c = c0; c <= c1; c++) {
+            if (this.mushrooms[r][c]) return true;
+          }
+        }
+        return false;
+      }
+
+      _stepDart(isDemo) {
+        if (!this.dart) return;
+        // Sub-step vertical dart movement (4x ~2.375px) so fast darts never tunnel even point-blank
+        const steps = 4;
+        const dy = DART_SPEED / steps;
+        for (let s = 0; s < steps; s++) {
+          this.dart.y -= dy;
+          if (this.dart.y + this.dart.h < TOP_PLAY_ROW * TILE) {
+            this.dart = null;
+            return;
+          }
+          if (this._checkDartHits(isDemo)) {
+            this.dart = null;
+            return;
+          }
+        }
+      }
+
+      _checkDartHits(isDemo) {
+        const d = this.dart;
+        const dx0 = d.x;
+        const dx1 = d.x + d.w;
+        const dy0 = d.y;
+        const dy1 = d.y + d.h;
+
+        // 1. Check Spider (16x8)
+        if (this.spider) {
+          const sp = this.spider;
+          if (dx1 > sp.x + 1 && dx0 < sp.x + 15 && dy1 > sp.y && dy0 < sp.y + 8) {
+            const dist = Math.hypot((sp.x + 8) - (this.player.x + 4), (sp.y + 4) - (this.player.y + 4));
+            const pts = dist <= 24 ? 900 : (dist <= 48 ? 600 : 300);
+            this.addScore(pts);
+            this._spawnExplosion(sp.x + 4, sp.y, true);
+            this._spawnPopup(sp.x, sp.y, String(pts));
+            if (!isDemo) {
+              this.audio.stopSpider();
+              this.audio.playEnemyKill(true);
+            }
+            this.spider = null;
+            this.spiderCooldown = this._randRange(this.diff.spiderCooldownMin, this.diff.spiderCooldownMax);
+            return true;
+          }
+        }
+
+        // 2. Check Scorpion (16x8)
+        if (this.scorpion) {
+          const sc = this.scorpion;
+          if (dx1 > sc.x && dx0 < sc.x + 16 && dy1 > sc.y && dy0 < sc.y + 8) {
+            this.addScore(1000);
+            this._spawnExplosion(sc.x + 4, sc.y, true);
+            this._spawnPopup(sc.x, sc.y, "1000");
+            if (!isDemo) {
+              this.audio.stopScorpion();
+              this.audio.playEnemyKill(true);
+            }
+            this.scorpion = null;
+            this.scorpionCooldown = this._randRange(this.diff.scorpionCooldownMin, this.diff.scorpionCooldownMax);
+            return true;
+          }
+        }
+
+        // 3. Check Flea (8x8) — Authentic 2-Hit Mechanic!
+        if (this.flea) {
+          const fl = this.flea;
+          if (dx1 > fl.x && dx0 < fl.x + 8 && dy1 > fl.y && dy0 < fl.y + 8) {
+            if (fl.hits === 0) {
+              fl.hits = 1;
+              fl.speed *= 2.0; // Angry double-speed dive on 1st hit!
+              if (!isDemo) this.audio.playFleaHit();
+            } else {
+              this.addScore(200);
+              this._spawnExplosion(fl.x, fl.y, false);
+              if (!isDemo) {
+                this.audio.stopFlea();
+                this.audio.playEnemyKill(false);
+              }
+              this.flea = null;
+              this.fleaCooldown = this._randRange(this.diff.fleaCooldownMin, this.diff.fleaCooldownMax);
+            }
+            return true;
+          }
+        }
+
+        // 4. Check Centipede Segments (8x8) — Authentic Splitting + Mushroom Spawn!
+        for (let ti = 0; ti < this.trains.length; ti++) {
+          const tr = this.trains[ti];
+          if (tr.delayFrames > 0) continue;
+          for (let si = 0; si < tr.segments.length; si++) {
+            const seg = tr.segments[si];
+            if (!seg.visible) continue;
+            if (dx1 > seg.x && dx0 < seg.x + 8 && dy1 > seg.y && dy0 < seg.y + 8) {
+              this._hitCentipedeSegment(ti, si, isDemo);
+              return true;
+            }
+          }
+        }
+
+        // 5. Check Mushrooms (8x8) — 4 Hits to Destroy (1 pt on 4th hit)
+        const col = Math.floor((d.x + 1) / TILE);
+        const row = Math.floor(d.y / TILE);
+        const m = this._getMushroom(col, row);
+        if (m) {
+          m.hp--;
+          if (m.hp <= 0) {
+            this.mushrooms[row][col] = null;
+            this.addScore(1);
+            if (!isDemo) this.audio.playMushroomHit(true);
+          } else {
+            if (!isDemo) this.audio.playMushroomHit(false);
+          }
+          return true;
+        }
+
+        return false;
+      }
+
+      _hitCentipedeSegment(trainIndex, segIndex, isDemo) {
+        const tr = this.trains[trainIndex];
+        const seg = tr.segments[segIndex];
+        const pts = seg.isHead ? 100 : 10;
+        this.addScore(pts);
+        this._spawnExplosion(seg.x, seg.y, false);
+        if (!isDemo) this.audio.playEnemyKill(false);
+
+        // Spawn a fresh normal mushroom at the killed segment's grid tile
+        const mCol = Math.max(0, Math.min(COLS - 1, Math.round(seg.x / TILE)));
+        const mRow = Math.max(MUSH_MIN_ROW, Math.min(MUSH_MAX_ROW, Math.round(seg.y / TILE)));
+        if (!this.mushrooms[mRow][mCol]) {
+          this.mushrooms[mRow][mCol] = { hp: 4, poison: false };
+        }
+
+        // Split the train into front half (0..segIndex-1) and trailing half (segIndex+1..end)
+        const frontSegs = tr.segments.slice(0, segIndex);
+        const backSegs = tr.segments.slice(segIndex + 1);
+
+        // Remove original train
+        this.trains.splice(trainIndex, 1);
+
+        // Re-insert front half if any segments remain
+        if (frontSegs.length > 0) {
+          this.trains.push({
+            id: tr.id,
+            speed: tr.speed,
+            fast: tr.fast,
+            delayFrames: 0,
+            poisonShiftRem: tr.poisonShiftRem,
+            segments: frontSegs,
+            trail: tr.trail
+          });
+        }
+
+        // Trailing half becomes a brand new independent Centipede led by a new Head!
+        if (backSegs.length > 0) {
+          const newHead = backSegs[0];
+          newHead.isHead = true;
+          newHead.visible = true;
+          // Preserve trail slice starting at newHead's position
+          const headDist = (segIndex + 1) * TILE;
+          const headTrailIdx = Math.max(0, tr.trail.length - 1 - headDist);
+          const newTrail = tr.trail.slice(0, headTrailIdx + 1);
+          if (newTrail.length === 0) {
+            newTrail.push({
+              x: newHead.x,
+              y: newHead.y,
+              dirX: newHead.dirX,
+              dirY: newHead.dirY,
+              state: newHead.state,
+              turnTargetY: newHead.turnTargetY,
+              poisonDiving: newHead.poisonDiving
+            });
+          }
+
+          this.trains.push({
+            id: this.nextEntityId++,
+            speed: tr.speed,
+            fast: tr.fast,
+            delayFrames: 0,
+            poisonShiftRem: 0,
+            segments: backSegs,
+            trail: newTrail
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // CENTIPEDE AI (TILE TURNS, POISON DIVES, PLAYER-ZONE BOUNCE, SIDE HEADS)
+      // -----------------------------------------------------------------------
+      _stepCentipedes(isDemo) {
+        let anyInPlayerZone = false;
+        let anyFast = false;
+
+        for (let i = 0; i < this.trains.length; i++) {
+          const tr = this.trains[i];
+          if (tr.delayFrames > 0) {
+            tr.delayFrames--;
+            if (tr.delayFrames === 0 && tr.segments[0]) {
+              tr.segments[0].visible = true;
+            }
+            continue;
+          }
+
+          const head = tr.segments[0];
+          if (!head) continue;
+          if (tr.fast) anyFast = true;
+
+          // Advance head in 1px sub-steps so trail breadcrumbs are exact 1px arc-length intervals!
+          const effSpeed = head.poisonDiving ? Math.max(tr.speed, this.diff.poisonDiveSpeed) : tr.speed;
+          tr.moveAccum = (tr.moveAccum || 0) + effSpeed;
+          const steps = Math.floor(tr.moveAccum);
+          tr.moveAccum -= steps;
+
+          for (let s = 0; s < steps; s++) {
+            this._advanceCentipedeHead1Px(tr, head);
+            tr.trail.push({
+              x: head.x,
+              y: head.y,
+              dirX: head.dirX,
+              dirY: head.dirY,
+              state: head.state,
+              turnTargetY: head.turnTargetY,
+              poisonDiving: head.poisonDiving
+            });
+          }
+
+          // Trim trail to needed length
+          const maxTrail = tr.segments.length * TILE + 24;
+          if (tr.trail.length > maxTrail) {
+            tr.trail.splice(0, tr.trail.length - maxTrail);
+          }
+
+          // Position every trailing body segment cleanly at exact 8px arc-length intervals along trail
+          const lastIdx = tr.trail.length - 1;
+          for (let si = 1; si < tr.segments.length; si++) {
+            const seg = tr.segments[si];
+            const idx = lastIdx - si * TILE;
+            if (idx >= 0) {
+              const p = tr.trail[idx];
+              seg.x = p.x;
+              seg.y = p.y;
+              seg.dirX = p.dirX;
+              seg.dirY = p.dirY;
+              seg.state = p.state;
+              seg.turnTargetY = p.turnTargetY;
+              seg.poisonDiving = p.poisonDiving;
+              seg.visible = (seg.x >= -TILE && seg.x <= SCREEN_W && seg.y >= TOP_PLAY_ROW * TILE);
+            }
+          }
+
+          head.visible = true;
+          if (head.y >= PLAYER_MIN_Y) {
+            anyInPlayerZone = true;
+          }
+        }
+
+        // Iconic Atari Centipede march heartbeat audio
+        if (!isDemo && this.trains.length > 0) {
+          this.centStepTick++;
+          const stepRate = anyFast ? 7 : 10;
+          if (this.centStepTick >= stepRate) {
+            this.centStepTick = 0;
+            this.audio.playCentipedeStep(anyFast);
+          }
+        }
+
+        // Anti-camping extra side-spawning fast heads when a head lingers in Player Area
+        if (anyInPlayerZone) {
+          this.sideHeadTimer--;
+          if (this.sideHeadTimer <= 0) {
+            this.sideHeadTimer = this.diff.sideHeadInterval;
+            if (this.trains.length < this.diff.maxSideHeads + 2) {
+              this._spawnSideHead();
+            }
+          }
+        } else {
+          this.sideHeadTimer = Math.min(this.sideHeadTimer + 1, this.diff.sideHeadInterval);
+        }
+      }
+
+      _advanceCentipedeHead1Px(tr, head) {
+        // Poison Dive Mode: frantic straight plunge zig-zagging 1 tile wide to Row 30!
+        if (head.poisonDiving) {
+          if (head.state === "TURNING") {
+            head.y += 1;
+            if (head.y >= PLAYER_MAX_Y) {
+              head.y = PLAYER_MAX_Y;
+              head.poisonDiving = false;
+              head.dirY = -1;
+              head.state = "HORIZONTAL";
+              return;
+            }
+            if (head.y >= head.turnTargetY) {
+              head.y = head.turnTargetY;
+              head.state = "HORIZONTAL";
+              tr.poisonShiftRem = TILE;
+            }
+            return;
+          } else {
+            // Short 1-tile horizontal zig-zag step then plunge another row
+            const nextX = head.x + head.dirX;
+            if (nextX < 0 || nextX > SCREEN_W - TILE || tr.poisonShiftRem <= 0) {
+              head.dirX = -head.dirX;
+              head.state = "TURNING";
+              head.turnTargetY = Math.min(PLAYER_MAX_Y, head.y + TILE);
+              return;
+            }
+            head.x = nextX;
+            tr.poisonShiftRem--;
+            if (tr.poisonShiftRem <= 0) {
+              head.dirX = -head.dirX;
+              head.state = "TURNING";
+              head.turnTargetY = Math.min(PLAYER_MAX_Y, head.y + TILE);
+            }
+            return;
+          }
+        }
+
+        // Turning vertically (dropping 1 row down or climbing 1 row up in Player Area)
+        if (head.state === "TURNING") {
+          head.y += head.dirY;
+          if ((head.dirY > 0 && head.y >= head.turnTargetY) || (head.dirY < 0 && head.y <= head.turnTargetY)) {
+            head.y = head.turnTargetY;
+            head.state = "HORIZONTAL";
+            // Clamp and bounce vertical direction at playfield bottom / Player Area ceiling
+            if (head.y >= PLAYER_MAX_Y) {
+              head.y = PLAYER_MAX_Y;
+              head.dirY = -1;
+            } else if (head.dirY < 0 && head.y <= PLAYER_MIN_Y) {
+              head.y = PLAYER_MIN_Y;
+              head.dirY = 1;
+            }
+          }
+          return;
+        }
+
+        // Normal horizontal crawling
+        const nextX = head.x + head.dirX;
+        const row = Math.round(head.y / TILE);
+
+        // Hit left or right screen boundary?
+        if (nextX < 0 || nextX > SCREEN_W - TILE) {
+          this._startHeadTurn(head);
+          return;
+        }
+
+        // Check tile immediately ahead when aligned to an 8px tile boundary (or about to enter next tile)
+        if (head.x % TILE === 0) {
+          const curCol = head.x / TILE;
+          const aheadCol = curCol + head.dirX;
+          const m = this._getMushroom(aheadCol, row);
+          if (m) {
+            if (m.poison && head.y < PLAYER_MAX_Y) {
+              // Trigger iconic POISON DIVE!
+              head.poisonDiving = true;
+              head.dirY = 1;
+              head.dirX = -head.dirX;
+              head.state = "TURNING";
+              head.turnTargetY = Math.min(PLAYER_MAX_Y, head.y + TILE);
+              return;
+            }
+            this._startHeadTurn(head);
+            return;
+          }
+        }
+
+        head.x = nextX;
+      }
+
+      _startHeadTurn(head) {
+        head.dirX = -head.dirX;
+        // Check vertical bounds before choosing turnTargetY
+        if (head.dirY > 0 && head.y >= PLAYER_MAX_Y) {
+          head.dirY = -1;
+        } else if (head.dirY < 0 && head.y <= PLAYER_MIN_Y) {
+          head.dirY = 1;
+        }
+        const nextY = head.y + head.dirY * TILE;
+        head.turnTargetY = Math.max(TOP_PLAY_ROW * TILE, Math.min(PLAYER_MAX_Y, nextY));
+        head.state = "TURNING";
+      }
+
+      // -----------------------------------------------------------------------
+      // SPIDER AI (BOUNCING PLAYER-AREA HUNTER, EATS MUSHROOMS, 300/600/900)
+      // -----------------------------------------------------------------------
+      _stepSpider(isDemo) {
+        if (!this.spider) {
+          this.spiderCooldown--;
+          if (this.spiderCooldown <= 0) {
+            const ps = this.currentPlayerState;
+            const d = this.diff;
+            const fromLeft = Math.random() < 0.5;
+            const scoreFactor = Math.min(1, ps.score / 40000);
+            const speed = d.spiderBaseSpeed + (d.spiderMaxSpeed - d.spiderBaseSpeed) * scoreFactor;
+            // Higher score narrows spider ceiling closer to player (authentic Atari rule!)
+            const minY = (PLAYER_AREA_TOP_ROW - 2) * TILE + Math.floor(scoreFactor * 24);
+            this.spider = {
+              x: fromLeft ? -16 : SCREEN_W,
+              y: minY + Math.floor(Math.random() * 24),
+              dirX: fromLeft ? 1 : -1,
+              vx: fromLeft ? speed * 0.72 : -speed * 0.72,
+              vy: speed,
+              speed,
+              minY,
+              maxY: PLAYER_MAX_Y,
+              segTimer: 16 + Math.floor(Math.random() * 20)
+            };
+            if (!isDemo) this.audio.startSpider();
+          }
+          return;
+        }
+
+        const sp = this.spider;
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+
+        // Vertical bounces within spider zone
+        if (sp.y <= sp.minY) {
+          sp.y = sp.minY;
+          sp.vy = Math.abs(sp.speed);
+        } else if (sp.y >= sp.maxY) {
+          sp.y = sp.maxY;
+          sp.vy = -Math.abs(sp.speed);
+        }
+
+        // Authentic alternating vertical-only and diagonal zig-zag legs
+        sp.segTimer--;
+        if (sp.segTimer <= 0) {
+          sp.segTimer = 14 + Math.floor(Math.random() * 24);
+          const diagonal = Math.random() < 0.62;
+          sp.vx = diagonal ? sp.dirX * sp.speed * 0.74 : 0;
+          if (Math.random() < 0.45) {
+            sp.vy = -sp.vy;
+          }
+        }
+
+        // Spider eats mushrooms it touches!
+        const c0 = Math.max(0, Math.floor((sp.x + 2) / TILE));
+        const c1 = Math.min(COLS - 1, Math.floor((sp.x + 13) / TILE));
+        const r = Math.max(MUSH_MIN_ROW, Math.min(MUSH_MAX_ROW, Math.floor((sp.y + 4) / TILE)));
+        for (let c = c0; c <= c1; c++) {
+          if (this.mushrooms[r][c] && Math.random() < 0.14) {
+            this.mushrooms[r][c] = null;
+          }
+        }
+
+        // Exit off opposite screen edge
+        if ((sp.dirX > 0 && sp.x > SCREEN_W + 4) || (sp.dirX < 0 && sp.x < -20)) {
+          this.spider = null;
+          if (!isDemo) this.audio.stopSpider();
+          this.spiderCooldown = this._randRange(this.diff.spiderCooldownMin, this.diff.spiderCooldownMax);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // FLEA AI (MUSHROOM DROPPER WHEN PLAYER AREA MUSHROOMS < THRESHOLD)
+      // -----------------------------------------------------------------------
+      _stepFlea(isDemo) {
+        if (!this.flea) {
+          const wave = isDemo ? this.attractWave : this.currentPlayerState.wave;
+          if (wave < this.diff.fleaMinWave) return;
+
+          if (this.fleaCooldown > 0) {
+            this.fleaCooldown--;
+            return;
+          }
+
+          if (this.countMushroomsInPlayerArea() < this.diff.fleaMushroomThreshold) {
+            const col = 1 + Math.floor(Math.random() * (COLS - 2));
+            this.flea = {
+              x: col * TILE,
+              y: TOP_PLAY_ROW * TILE,
+              col,
+              speed: this.diff.fleaSpeed,
+              hits: 0,
+              lastRow: TOP_PLAY_ROW
+            };
+            if (!isDemo) this.audio.startFlea();
+          }
+          return;
+        }
+
+        const fl = this.flea;
+        fl.y += fl.speed;
+
+        // Drop mushrooms as flea crosses new rows (only while unhit, or rarely if hit)
+        const curRow = Math.floor(fl.y / TILE);
+        if (curRow > fl.lastRow && curRow >= 2 && curRow <= 29) {
+          fl.lastRow = curRow;
+          const dropChance = fl.hits === 0 ? this.diff.fleaDropChance : 0.0;
+          if (!this.mushrooms[curRow][fl.col] && Math.random() < dropChance) {
+            this.mushrooms[curRow][fl.col] = { hp: 4, poison: false };
+          }
+        }
+
+        if (fl.y >= SCREEN_H - TILE) {
+          this.flea = null;
+          if (!isDemo) this.audio.stopFlea();
+          this.fleaCooldown = this._randRange(this.diff.fleaCooldownMin, this.diff.fleaCooldownMax);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SCORPION AI (HORIZONTAL POISONER ACROSS UPPER PLAYFIELD, 1000 PTS)
+      // -----------------------------------------------------------------------
+      _stepScorpion(isDemo) {
+        if (!this.scorpion) {
+          const wave = isDemo ? this.attractWave : this.currentPlayerState.wave;
+          const score = isDemo ? 2000 : this.currentPlayerState.score;
+          if (wave < this.diff.scorpionMinWave && score < this.diff.scorpionMinScore) return;
+
+          this.scorpionCooldown--;
+          if (this.scorpionCooldown <= 0) {
+            const fromLeft = Math.random() < 0.5;
+            const row = 2 + Math.floor(Math.random() * 19); // Rows 2..20 (above player area)
+            this.scorpion = {
+              x: fromLeft ? -16 : SCREEN_W,
+              y: row * TILE,
+              row,
+              dirX: fromLeft ? 1 : -1,
+              speed: this.diff.scorpionSpeed
+            };
+            if (!isDemo) this.audio.startScorpion();
+          }
+          return;
+        }
+
+        const sc = this.scorpion;
+        sc.x += sc.dirX * sc.speed;
+
+        // Poison every mushroom it touches!
+        const c0 = Math.max(0, Math.floor((sc.x + 2) / TILE));
+        const c1 = Math.min(COLS - 1, Math.floor((sc.x + 13) / TILE));
+        for (let c = c0; c <= c1; c++) {
+          const m = this.mushrooms[sc.row][c];
+          if (m) m.poison = true;
+        }
+
+        if ((sc.dirX > 0 && sc.x > SCREEN_W + 4) || (sc.dirX < 0 && sc.x < -20)) {
+          this.scorpion = null;
+          if (!isDemo) this.audio.stopScorpion();
+          this.scorpionCooldown = this._randRange(this.diff.scorpionCooldownMin, this.diff.scorpionCooldownMax);
+        }
+      }
+
+      _stepExplosionsAndPopups() {
+        for (let i = this.explosions.length - 1; i >= 0; i--) {
+          this.explosions[i].timer++;
+          if (this.explosions[i].timer >= this.explosions[i].maxTimer) {
+            this.explosions.splice(i, 1);
+          }
+        }
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          this.popups[i].timer--;
+          if (this.popups[i].timer <= 0) {
+            this.popups.splice(i, 1);
+          }
+        }
+      }
+
+      _checkPlayerCollision() {
+        // Forgiving 6x6 inner collision box on player
+        const px0 = this.player.x + 1.5;
+        const px1 = this.player.x + 6.5;
+        const py0 = this.player.y + 1.5;
+        const py1 = this.player.y + 6.5;
+
+        // Centipede segments
+        for (const tr of this.trains) {
+          if (tr.delayFrames > 0) continue;
+          for (const seg of tr.segments) {
+            if (!seg.visible) continue;
+            if (px1 > seg.x + 1 && px0 < seg.x + 7 && py1 > seg.y + 1 && py0 < seg.y + 7) {
+              return true;
+            }
+          }
+        }
+
+        // Spider
+        if (this.spider) {
+          const sp = this.spider;
+          if (px1 > sp.x + 2 && px0 < sp.x + 14 && py1 > sp.y + 1 && py0 < sp.y + 7) {
+            return true;
+          }
+        }
+
+        // Flea
+        if (this.flea) {
+          const fl = this.flea;
+          if (px1 > fl.x + 1 && px0 < fl.x + 7 && py1 > fl.y + 1 && py0 < fl.y + 7) {
+            return true;
+          }
+        }
+
+        return false;
+      }
+
+      _killPlayer() {
+        this.player.alive = false;
+        this.dart = null;
+        this._spawnExplosion(this.player.x, this.player.y, true);
+        this.audio.playPlayerDeath();
+        this.mode = "PLAYER_DYING";
+        this.modeTimer = 64;
+      }
+
+      // -----------------------------------------------------------------------
+      // END-OF-LIFE MUSHROOM REGENERATION (5 PTS EACH + RISING BLIP!)
+      // -----------------------------------------------------------------------
+      _beginRegeneration() {
+        this.trains = [];
+        this.spider = null;
+        this.flea = null;
+        this.scorpion = null;
+        this.audio.stopAllLoops();
+
+        this.regenQueue = [];
+        for (let r = MUSH_MIN_ROW; r <= MUSH_MAX_ROW; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const m = this.mushrooms[r][c];
+            if (m && (m.hp < 4 || m.poison)) {
+              this.regenQueue.push({ r, c });
+            }
+          }
+        }
+        this.regenCount = 0;
+        this.regenTimer = 6;
+        this.mode = "REGENERATING";
+      }
+
+      _stepRegeneration() {
+        if (this.regenQueue.length === 0) {
+          this.regenTimer--;
+          if (this.regenTimer <= 0) {
+            this._finishLifeLost();
+          }
+          return;
+        }
+
+        this.regenTimer--;
+        if (this.regenTimer <= 0) {
+          this.regenTimer = 5;
+          const item = this.regenQueue.shift();
+          const m = this.mushrooms[item.r][item.c];
+          if (m) {
+            m.hp = 4;
+            m.poison = false;
+            this.addScore(5);
+            this._spawnExplosion(item.c * TILE, item.r * TILE, false);
+            this.audio.playRegenBlip(this.regenCount++);
+          }
+          if (this.regenQueue.length === 0) {
+            this.regenTimer = 28;
+          }
+        }
+      }
+
+      _finishLifeLost() {
+        const ps = this.currentPlayerState;
+        ps.lives--;
+
+        // Determine next player (in 2P alternating mode, switch to the other player if alive)
+        if (this.numPlayers === 2) {
+          const other = 1 - this.activePlayer;
+          if (this.players[other].lives > 0) {
+            this.activePlayer = other;
+            this._beginPlayerTurn();
+            return;
+          }
+        }
+
+        if (ps.lives > 0) {
+          this._beginPlayerTurn();
+          return;
+        }
+
+        // All players out of lives — check High Score Table qualification!
+        this.hsQueue = [];
+        const lowest = this.highScores[this.highScores.length - 1].score;
+        for (let i = 0; i < this.numPlayers; i++) {
+          if (this.players[i].score > lowest && this.players[i].score > 0) {
+            this.hsQueue.push({ playerIndex: i, score: this.players[i].score });
+          }
+        }
+
+        if (this.hsQueue.length > 0) {
+          this._startNextHighScoreEntry();
+        } else {
+          this.mode = "GAME_OVER";
+          this.modeTimer = 180;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 3-INITIAL HIGH SCORE ENTRY
+      // -----------------------------------------------------------------------
+      _startNextHighScoreEntry() {
+        const next = this.hsQueue.shift();
+        this.hsActive = {
+          playerIndex: next.playerIndex,
+          score: next.score,
+          chars: [0, 0, 0], // Index into HS_ALPHABET
+          cursor: 0,
+          moveCooldown: 0
+        };
+        this.mode = "HIGH_SCORE_ENTRY";
+      }
+
+      _stepHighScoreEntry() {
+        if (!this.hsActive) return;
+        const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+        if (this.hsActive.moveCooldown > 0) {
+          this.hsActive.moveCooldown--;
+        } else {
+          if (this.inputs.left || this.inputs.down) {
+            this.hsActive.chars[this.hsActive.cursor] =
+              (this.hsActive.chars[this.hsActive.cursor] - 1 + alpha.length) % alpha.length;
+            this.hsActive.moveCooldown = 9;
+            this.audio.playUiTick(520);
+          } else if (this.inputs.right || this.inputs.up) {
+            this.hsActive.chars[this.hsActive.cursor] =
+              (this.hsActive.chars[this.hsActive.cursor] + 1) % alpha.length;
+            this.hsActive.moveCooldown = 9;
+            this.audio.playUiTick(620);
+          }
+        }
+
+        if (this.fireEdge) {
+          this.fireEdge = false;
+          this.confirmHighScoreChar();
+        }
+      }
+
+      typeHighScoreChar(ch) {
+        if (this.mode !== "HIGH_SCORE_ENTRY" || !this.hsActive) return;
+        const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+        const idx = alpha.indexOf(ch.toUpperCase());
+        if (idx >= 0) {
+          this.hsActive.chars[this.hsActive.cursor] = idx;
+          this.confirmHighScoreChar();
+        }
+      }
+
+      backspaceHighScoreChar() {
+        if (this.mode !== "HIGH_SCORE_ENTRY" || !this.hsActive) return;
+        if (this.hsActive.cursor > 0) {
+          this.hsActive.cursor--;
+          this.audio.playUiTick(400);
+        }
+      }
+
+      confirmHighScoreChar() {
+        if (this.mode !== "HIGH_SCORE_ENTRY" || !this.hsActive) return;
+        const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+        this.audio.playUiTick(860);
+        this.hsActive.cursor++;
+        if (this.hsActive.cursor >= 3) {
+          const initials = this.hsActive.chars.map((i) => alpha[i]).join("");
+          this.highScores.push({ score: this.hsActive.score, initials });
+          this._saveHighScores();
+          this.hsActive = null;
+          if (this.hsQueue.length > 0) {
+            this._startNextHighScoreEntry();
+          } else {
+            this.mode = "GAME_OVER";
+            this.modeTimer = 150;
+          }
+        }
+      }
+
+      // =======================================================================
+      // 5. PIXEL-PERFECT 240x256 CRT RENDERER
+      // =======================================================================
+      render() {
+        const ctx = this.ctx;
+        const pal = this.palette;
+
+        // Pure CRT black background
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, SCREEN_W * SCALE, SCREEN_H * SCALE);
+
+        // 1. Top HUD Row (Row 0: P1 Score + Lives, Hi-Score, P2 Score + Lives)
+        this._renderHud(pal);
+
+        // 2. High Score Entry Screen (dedicated crisp arcade overlay)
+        if (this.mode === "HIGH_SCORE_ENTRY") {
+          this._renderHighScoreEntry(pal);
+          return;
+        }
+
+        // 3. Playfield Mushrooms
+        this._renderMushrooms(pal);
+
+        // 4. Entities (Dart, Centipedes, Spider, Flea, Scorpion, Player, Explosions, Popups)
+        this._renderDart(pal);
+        this._renderCentipedes(pal);
+        this._renderSpider(pal);
+        this._renderFlea(pal);
+        this._renderScorpion(pal);
+        this._renderPlayer(pal);
+        this._renderExplosions(pal);
+        this._renderPopups(pal);
+
+        // 5. Mode Overlays (Attract Title & High Scores, Ready Banner, Game Over, Paused)
+        if (this.mode === "ATTRACT") {
+          this._renderAttractOverlay(pal);
+        } else if (this.mode === "READY") {
+          this._renderReadyBanner(pal);
+        } else if (this.mode === "GAME_OVER") {
+          this._renderGameOverOverlay(pal);
+        }
+
+        if (this.paused) {
+          this._renderPauseOverlay();
+        }
+      }
+
+      _drawSprite(rows, ox, oy, c1, c2, c3, flipX = false) {
+        const ctx = this.ctx;
+        const rx = Math.round(ox);
+        const ry = Math.round(oy);
+        const h = rows.length;
+        for (let r = 0; r < h; r++) {
+          const line = rows[r];
+          const w = line.length;
+          for (let c = 0; c < w; c++) {
+            const ch = line[flipX ? (w - 1 - c) : c];
+            if (ch === ".") continue;
+            ctx.fillStyle = ch === "1" ? c1 : (ch === "2" ? c2 : c3);
+            ctx.fillRect((rx + c) * SCALE, (ry + r) * SCALE, SCALE, SCALE);
+          }
+        }
+      }
+
+      _drawText(text, x, y, color, align = "left") {
+        const str = String(text).toUpperCase();
+        let drawX = x;
+        if (align === "center") {
+          drawX = Math.round(x - (str.length * 8) / 2);
+        } else if (align === "right") {
+          drawX = Math.round(x - str.length * 8);
+        }
+        const ctx = this.ctx;
+        ctx.fillStyle = color;
+        for (let i = 0; i < str.length; i++) {
+          const glyph = FONT_GLYPHS[str[i]] || FONT_GLYPHS[" "];
+          const gx = drawX + i * 8;
+          for (let r = 0; r < 8; r++) {
+            const row = glyph[r];
+            for (let c = 0; c < 8; c++) {
+              if (row[c] === "X") {
+                ctx.fillRect((gx + c) * SCALE, (y + r) * SCALE, SCALE, SCALE);
+              }
+            }
+          }
+        }
+      }
+
+      _renderHud(pal) {
+        const p1Score = this.mode === "ATTRACT" ? this.players[0].score : this.players[0].score;
+        const p1Str = String(p1Score).padStart(2, "0");
+        const hiStr = String(this.hiScore).padStart(2, "0");
+
+        // Blink active player score in 2P mode during active play
+        const showP1 = !(this.numPlayers === 2 && this.activePlayer === 0 && this.mode === "PLAYING" && (Math.floor(this.frame / 16) % 2 === 0));
+        if (showP1) {
+          this._drawText(p1Str, 48, 0, pal.hudColor, "right");
+        }
+
+        // Player 1 reserve blasters immediately right of P1 score (authentic Atari layout!)
+        if (this.mode !== "ATTRACT") {
+          const p1Reserves = Math.min(MAX_DISPLAY_LIVES, Math.max(0, this.players[0].lives - (this.activePlayer === 0 ? 1 : 0)));
+          for (let i = 0; i < p1Reserves; i++) {
+            this._drawSprite(SPRITES.player, 50 + i * 8, 0, pal.playerBody, pal.playerAccent, pal.playerTip);
+          }
+        }
+
+        // Center High Score
+        this._drawText(hiStr, 128, 0, pal.hudColor, "center");
+
+        // Player 2 Score + Reserves (when in 2P game)
+        if (this.numPlayers === 2 && this.mode !== "ATTRACT") {
+          const showP2 = !(this.activePlayer === 1 && this.mode === "PLAYING" && (Math.floor(this.frame / 16) % 2 === 0));
+          if (showP2) {
+            this._drawText(String(this.players[1].score).padStart(2, "0"), 238, 0, pal.hudColor, "right");
+          }
+          const p2Reserves = Math.min(MAX_DISPLAY_LIVES, Math.max(0, this.players[1].lives - (this.activePlayer === 1 ? 1 : 0)));
+          for (let i = 0; i < p2Reserves; i++) {
+            this._drawSprite(SPRITES.player, 182 - i * 8, 0, pal.playerBody, pal.playerAccent, pal.playerTip);
+          }
+        } else if (this.mode !== "ATTRACT") {
+          // Subtle right-aligned wave indicator in 1P mode
+          this._drawText("W" + String(this.currentPlayerState.wave).padStart(2, "0"), 238, 0, pal.popupColor, "right");
+        }
+      }
+
+      _renderMushrooms(pal) {
+        const poisonShimmer = (Math.floor(this.frame / 8) % 2) === 0;
+        for (let r = MUSH_MIN_ROW; r <= MUSH_MAX_ROW; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const m = this.mushrooms[r][c];
+            if (!m) continue;
+            const hp = Math.max(1, Math.min(4, m.hp));
+            if (m.poison) {
+              const spr = SPRITES.mushroomPoison[hp];
+              const body = poisonShimmer ? pal.poisonBody : pal.poisonRim;
+              const rim = poisonShimmer ? pal.poisonRim : pal.poisonBody;
+              this._drawSprite(spr, c * TILE, r * TILE, body, rim, pal.poisonStem);
+            } else {
+              const spr = SPRITES.mushroom[hp];
+              this._drawSprite(spr, c * TILE, r * TILE, pal.mushBody, pal.mushRim, pal.mushStem);
+            }
+          }
+        }
+      }
+
+      _renderDart(pal) {
+        if (!this.dart) return;
+        const ctx = this.ctx;
+        ctx.fillStyle = pal.shotColor;
+        ctx.fillRect(
+          Math.round(this.dart.x) * SCALE,
+          Math.round(this.dart.y) * SCALE,
+          this.dart.w * SCALE,
+          this.dart.h * SCALE
+        );
+      }
+
+      _renderCentipedes(pal) {
+        const animFrame = Math.floor(this.frame / 4);
+        for (const tr of this.trains) {
+          if (tr.delayFrames > 0) continue;
+          // Draw tail-to-head so heads always layer cleanly on top!
+          for (let si = tr.segments.length - 1; si >= 0; si--) {
+            const seg = tr.segments[si];
+            if (!seg.visible) continue;
+            if (seg.isHead) {
+              if (seg.state === "TURNING") {
+                const spr = SPRITES.centHeadVert[animFrame % 2];
+                this._drawSprite(spr, seg.x, seg.y, pal.centBody, pal.centEyes, pal.centLegs);
+              } else {
+                const spr = SPRITES.centHeadRight[animFrame % 2];
+                this._drawSprite(spr, seg.x, seg.y, pal.centBody, pal.centEyes, pal.centLegs, seg.dirX < 0);
+              }
+            } else {
+              const spr = SPRITES.centBody[(animFrame + si) % 4];
+              this._drawSprite(spr, seg.x, seg.y, pal.centBody, pal.centEyes, pal.centLegs);
+            }
+          }
+        }
+      }
+
+      _renderSpider(pal) {
+        if (!this.spider) return;
+        const f = Math.floor(this.frame / 4) % 4;
+        this._drawSprite(SPRITES.spider[f], this.spider.x, this.spider.y, pal.spiderBody, pal.spiderEyes, pal.spiderLegs);
+      }
+
+      _renderFlea(pal) {
+        if (!this.flea) return;
+        const f = Math.floor(this.frame / 3) % 2;
+        this._drawSprite(SPRITES.flea[f], this.flea.x, this.flea.y, pal.fleaBody, pal.fleaEyes, pal.fleaLegs);
+      }
+
+      _renderScorpion(pal) {
+        if (!this.scorpion) return;
+        const f = Math.floor(this.frame / 4) % 4;
+        this._drawSprite(
+          SPRITES.scorpionRight[f],
+          this.scorpion.x,
+          this.scorpion.y,
+          pal.scorpBody,
+          pal.scorpEyes,
+          pal.scorpLegs,
+          this.scorpion.dirX < 0
+        );
+      }
+
+      _renderPlayer(pal) {
+        if (!this.player.alive) return;
+        this._drawSprite(SPRITES.player, this.player.x, this.player.y, pal.playerBody, pal.playerAccent, pal.playerTip);
+        // Tiny primed dart tip pixel when ready to fire
+        if (!this.dart) {
+          this.ctx.fillStyle = pal.shotColor;
+          this.ctx.fillRect((Math.round(this.player.x) + 3) * SCALE, (Math.round(this.player.y) - 1) * SCALE, 2 * SCALE, SCALE);
+        }
+      }
+
+      _renderExplosions(pal) {
+        for (const ex of this.explosions) {
+          const idx = Math.min(3, Math.floor((ex.timer / ex.maxTimer) * 4));
+          const c1 = (ex.timer % 2 === 0) ? "#ffffff" : pal.popupColor;
+          const c2 = pal.shotColor;
+          const c3 = pal.centBody;
+          this._drawSprite(SPRITES.explosion[idx], ex.x, ex.y, c1, c2, c3);
+          if (ex.large && idx < 3) {
+            this._drawSprite(SPRITES.explosion[idx], ex.x - 4, ex.y - 2, c2, c1, c3);
+            this._drawSprite(SPRITES.explosion[idx], ex.x + 4, ex.y + 2, c3, c1, c2);
+          }
+        }
+      }
+
+      _renderPopups(pal) {
+        for (const pop of this.popups) {
+          const col = (Math.floor(pop.timer / 4) % 2 === 0) ? pal.popupColor : "#ffffff";
+          this._drawText(pop.text, pop.x, pop.y, col, "left");
+        }
+      }
+
+      _renderAttractOverlay(pal) {
+        const ctx = this.ctx;
+        if (this.attractPhase === 0) {
+          // Dark translucent backdrop card over live attract demo for crisp readability
+          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+          ctx.fillRect(16 * SCALE, 22 * SCALE, 208 * SCALE, 198 * SCALE);
+
+          // Iconic CENTIPEDE marquee title
+          this._drawText("CENTIPEDE", 120, 30, "#38ff50", "center");
+          this._drawText("DIFF: " + this.diff.label, 120, 44, pal.popupColor, "center");
+
+          // HIGH SCORES table
+          this._drawText("HIGH SCORES", 120, 62, pal.hudColor, "center");
+          for (let i = 0; i < 8; i++) {
+            const entry = this.highScores[i];
+            const y = 76 + i * 11;
+            const rowColor = i === 0 ? "#ffe830" : (i < 3 ? "#38f0ff" : "#f0f4ff");
+            const scoreText = String(entry.score).padStart(6, " ");
+            this._drawText(scoreText + " " + entry.initials, 120, y, rowColor, "center");
+          }
+
+          // Bonus & Credit prompt
+          this._drawText("BONUS EVERY " + this.bonusInterval, 120, 174, pal.centBody, "center");
+          if (Math.floor(this.frame / 22) % 2 === 0) {
+            const prompt = this.credits > 0 ? "PUSH 1 OR 2 START" : "1 COIN 1 PLAY";
+            this._drawText(prompt, 120, 192, "#ffe830", "center");
+          }
+          this._drawText("CREDITS " + String(this.credits).padStart(2, "0"), 120, 206, "#ffffff", "center");
+        } else {
+          // Phase 1: Live attract demo visible with compact scoring legend banner
+          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+          ctx.fillRect(22 * SCALE, 28 * SCALE, 196 * SCALE, 108 * SCALE);
+
+          this._drawText("CENTIPEDE", 120, 34, "#38ff50", "center");
+          this._drawSprite(SPRITES.centHeadRight[0], 42, 50, pal.centBody, pal.centEyes, pal.centLegs);
+          this._drawText("HEAD   100", 62, 50, "#f0f4ff", "left");
+
+          this._drawSprite(SPRITES.centBody[0], 42, 62, pal.centBody, pal.centEyes, pal.centLegs);
+          this._drawText("BODY    10", 62, 62, "#f0f4ff", "left");
+
+          this._drawSprite(SPRITES.flea[0], 42, 74, pal.fleaBody, pal.fleaEyes, pal.fleaLegs);
+          this._drawText("FLEA   200", 62, 74, "#f0f4ff", "left");
+
+          this._drawSprite(SPRITES.spider[0], 34, 86, pal.spiderBody, pal.spiderEyes, pal.spiderLegs);
+          this._drawText("SPIDER 3/6/900", 54, 86, "#ffe830", "left");
+
+          this._drawSprite(SPRITES.scorpionRight[0], 34, 98, pal.scorpBody, pal.scorpEyes, pal.scorpLegs);
+          this._drawText("SCORP 1000", 62, 98, "#38f0ff", "left");
+
+          if (Math.floor(this.frame / 20) % 2 === 0) {
+            this._drawText("PRESS 1P OR 2P START", 120, 118, "#ffe830", "center");
+          }
+        }
+
+        // Authentic Atari footer
+        this._drawText("@ 1980 ATARI", 120, FOOTER_ROW * TILE, pal.hudColor, "center");
+      }
+
+      _renderReadyBanner(pal) {
+        const ctx = this.ctx;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.76)";
+        ctx.fillRect(42 * SCALE, 106 * SCALE, 156 * SCALE, 44 * SCALE);
+        this._drawText("PLAYER " + (this.activePlayer + 1), 120, 114, "#ffe830", "center");
+        this._drawText("WAVE " + this.currentPlayerState.wave + " - " + this.diff.shortLabel, 120, 130, pal.centBody, "center");
+      }
+
+      _renderGameOverOverlay(pal) {
+        const ctx = this.ctx;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+        ctx.fillRect(46 * SCALE, 110 * SCALE, 148 * SCALE, 36 * SCALE);
+        this._drawText("GAME OVER", 120, 118, "#ff3838", "center");
+        this._drawText("PLAYER " + (this.activePlayer + 1), 120, 132, pal.popupColor, "center");
+      }
+
+      _renderHighScoreEntry(pal) {
+        const hs = this.hsActive;
+        if (!hs) return;
+        const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+        this._drawText("GREAT SCORE", 120, 44, "#ffe830", "center");
+        this._drawText("PLAYER " + (hs.playerIndex + 1), 120, 62, pal.centBody, "center");
+        this._drawText(String(hs.score), 120, 80, "#ffffff", "center");
+        this._drawText("ENTER YOUR INITIALS", 120, 106, pal.hudColor, "center");
+
+        // Draw 3 large slots
+        const startX = 96;
+        for (let i = 0; i < 3; i++) {
+          const ch = alpha[hs.chars[i]];
+          const active = i === hs.cursor;
+          const color = active ? ((Math.floor(this.frame / 10) % 2 === 0) ? "#ffe830" : "#ffffff") : "#38f0ff";
+          const cx = startX + i * 20;
+          this._drawText(ch === " " ? "_" : ch, cx, 132, color, "left");
+          if (active) {
+            this._drawText("_", cx, 142, "#ffe830", "left");
+          }
+        }
+
+        this._drawText("ARROWS OR TYPE A-Z", 120, 174, "#9aa8b8", "center");
+        this._drawText("FIRE OR ENTER TO SET", 120, 190, "#9aa8b8", "center");
+      }
+
+      _renderPauseOverlay() {
+        const ctx = this.ctx;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+        ctx.fillRect(0, 0, SCREEN_W * SCALE, SCREEN_H * SCALE);
+        this._drawText("PAUSED", 120, 118, "#ffe830", "center");
+        this._drawText("PRESS P TO RESUME", 120, 136, "#ffffff", "center");
+      }
+    }
+
+    // =========================================================================
+    // 6. DOM WIRING, TRACKBALL / KEYBOARD / TOUCH CONTROLS & FULLSCREEN
+    // =========================================================================
+    const cabinetEl = document.getElementById("cabinet");
+    const viewportEl = document.getElementById("crt-viewport");
+    const screenEl = document.getElementById("screen");
+    const scanlinesEl = document.getElementById("crt-scanlines");
+
+    const btnCoin = document.getElementById("btn-coin");
+    const btn1P = document.getElementById("btn-1p");
+    const btn2P = document.getElementById("btn-2p");
+    const btnDifficulty = document.getElementById("btn-difficulty");
+    const btnPause = document.getElementById("btn-pause");
+    const btnMute = document.getElementById("btn-mute");
+    const btnDip = document.getElementById("btn-dip");
+    const btnDipClose = document.getElementById("btn-dip-close");
+    const btnFullscreen = document.getElementById("btn-fullscreen");
+    const btnFsExit = document.getElementById("btn-fs-exit");
+    const btnResetCabinet = document.getElementById("btn-reset-cabinet");
+    const btnResetHi = document.getElementById("btn-reset-hi");
+
+    const dipPanel = document.getElementById("dip-panel");
+    const dipDifficulty = document.getElementById("dip-difficulty");
+    const dipLives = document.getElementById("dip-lives");
+    const dipBonus = document.getElementById("dip-bonus");
+    const dipTrackball = document.getElementById("dip-trackball");
+    const dipScanlines = document.getElementById("dip-scanlines");
+
+    const audio = new PokeyAudio();
+    const engine = new CentipedeEngine(screenEl, audio);
+
+    let dipOpen = false;
+    function toggleDip(force) {
+      dipOpen = typeof force === "boolean" ? force : !dipOpen;
+      dipPanel.classList.toggle("is-open", dipOpen);
+      btnDip.classList.toggle("is-active", dipOpen);
+      btnDip.setAttribute("aria-expanded", dipOpen ? "true" : "false");
+    }
+
+    function isNativeFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function isFullscreenActive() {
+      return isNativeFullscreen() || document.body.classList.contains("is-theater");
+    }
+
+    function enterFullscreen() {
+      const req = cabinetEl.requestFullscreen || cabinetEl.webkitRequestFullscreen;
+      if (req) {
+        try {
+          const res = req.call(cabinetEl);
+          if (res && typeof res.catch === "function") {
+            res.catch(() => {
+              document.body.classList.add("is-theater");
+              syncUI();
+            });
+          }
+        } catch (_) {
+          document.body.classList.add("is-theater");
+        }
+      } else {
+        document.body.classList.add("is-theater");
+      }
+      syncUI();
+    }
+
+    function exitFullscreen() {
+      document.body.classList.remove("is-theater");
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (isNativeFullscreen() && exit) {
+        try {
+          exit.call(document);
+        } catch (_) {}
+      }
+      syncUI();
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreenActive()) exitFullscreen();
+      else enterFullscreen();
+    }
+
+    function syncUI() {
+      const d = engine.diff;
+      btnDifficulty.textContent = "DIFF: " + d.shortLabel;
+      btnDifficulty.classList.remove("is-diff-easy", "is-diff-hard", "is-diff-very-hard");
+      if (d.id === "easy") btnDifficulty.classList.add("is-diff-easy");
+      else if (d.id === "hard") btnDifficulty.classList.add("is-diff-hard");
+      else if (d.id === "very_hard") btnDifficulty.classList.add("is-diff-very-hard");
+
+      dipDifficulty.value = d.id;
+      dipLives.value = String(engine.startingLives);
+      dipBonus.value = String(engine.bonusInterval);
+      dipTrackball.value = engine.trackballEnabled ? "on" : "off";
+      dipScanlines.value = engine.scanlinesEnabled ? "on" : "off";
+
+      viewportEl.classList.toggle("is-trackball-active", engine.trackballEnabled);
+      scanlinesEl.classList.toggle("is-off", !engine.scanlinesEnabled);
+
+      btnPause.textContent = engine.paused ? "RESUME" : "PAUSE";
+      btnPause.classList.toggle("is-active", engine.paused);
+
+      btnMute.textContent = audio.muted ? "SOUND: OFF" : "SOUND: ON";
+      btnMute.classList.toggle("is-active", audio.muted);
+
+      const fs = isFullscreenActive();
+      btnFullscreen.classList.toggle("is-active", fs);
+      btnFullscreen.setAttribute("aria-pressed", fs ? "true" : "false");
+    }
+
+    // Control Deck Buttons
+    btnCoin.addEventListener("click", () => {
+      audio.ensure();
+      engine.insertCoin();
+      syncUI();
+    });
+    btn1P.addEventListener("click", () => {
+      engine.startGame(1);
+      syncUI();
+    });
+    btn2P.addEventListener("click", () => {
+      engine.startGame(2);
+      syncUI();
+    });
+    btnDifficulty.addEventListener("click", () => {
+      audio.ensure();
+      engine.cycleDifficulty();
+      audio.playUiTick(740);
+      syncUI();
+    });
+    btnPause.addEventListener("click", () => {
+      engine.togglePause();
+      syncUI();
+    });
+    btnMute.addEventListener("click", () => {
+      audio.setMuted(!audio.muted);
+      syncUI();
+    });
+    btnDip.addEventListener("click", () => toggleDip());
+    btnDipClose.addEventListener("click", () => toggleDip(false));
+    btnFullscreen.addEventListener("click", () => toggleFullscreen());
+    btnFsExit.addEventListener("click", () => exitFullscreen());
+
+    btnResetCabinet.addEventListener("click", () => {
+      engine.resetCabinet();
+      toggleDip(false);
+      syncUI();
+    });
+    btnResetHi.addEventListener("click", () => {
+      engine.resetHighScores();
+      syncUI();
+    });
+
+    // DIP Switch Selects
+    dipDifficulty.addEventListener("change", () => {
+      engine.setDifficulty(dipDifficulty.value);
+      syncUI();
+    });
+    dipLives.addEventListener("change", () => {
+      engine.startingLives = Math.max(2, Math.min(5, Number(dipLives.value) || 3));
+      syncUI();
+    });
+    dipBonus.addEventListener("change", () => {
+      engine.bonusInterval = Math.max(10000, Number(dipBonus.value) || 12000);
+      syncUI();
+    });
+    dipTrackball.addEventListener("change", () => {
+      engine.trackballEnabled = dipTrackball.value === "on";
+      if (!engine.trackballEnabled) {
+        engine.pointerTarget = null;
+        engine.pointerFiring = false;
+      }
+      syncUI();
+    });
+    dipScanlines.addEventListener("change", () => {
+      engine.scanlinesEnabled = dipScanlines.value === "on";
+      syncUI();
+    });
+
+    document.addEventListener("fullscreenchange", syncUI);
+    document.addEventListener("webkitfullscreenchange", syncUI);
+
+    // Mouse / Trackball Pointer Controls on CRT Viewport
+    function updatePointerTargetFromEvent(e) {
+      if (!engine.trackballEnabled) return;
+      if (engine.mode !== "PLAYING") return;
+      const rect = screenEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * SCREEN_W - PLAYER_W / 2;
+      const ny = ((e.clientY - rect.top) / rect.height) * SCREEN_H - PLAYER_H / 2;
+      engine.pointerTarget = {
+        x: Math.max(PLAYER_MIN_X, Math.min(PLAYER_MAX_X, nx)),
+        y: Math.max(PLAYER_MIN_Y, Math.min(PLAYER_MAX_Y, ny))
+      };
+    }
+
+    let touchTrackId = null;
+    let lastTouchPos = null;
+
+    screenEl.addEventListener("pointermove", (e) => {
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      if (e.pointerType === "touch") {
+        if (touchTrackId === e.pointerId && lastTouchPos && engine.mode === "PLAYING") {
+          const rect = screenEl.getBoundingClientRect();
+          const dx = ((e.clientX - lastTouchPos.x) / rect.width) * SCREEN_W * 1.15;
+          const dy = ((e.clientY - lastTouchPos.y) / rect.height) * SCREEN_H * 1.15;
+          lastTouchPos = { x: e.clientX, y: e.clientY };
+          const base = engine.pointerTarget || { x: engine.player.x, y: engine.player.y };
+          engine.pointerTarget = {
+            x: Math.max(PLAYER_MIN_X, Math.min(PLAYER_MAX_X, base.x + dx)),
+            y: Math.max(PLAYER_MIN_Y, Math.min(PLAYER_MAX_Y, base.y + dy))
+          };
+        }
+        return;
+      }
+      updatePointerTargetFromEvent(e);
+    });
+
+    screenEl.addEventListener("pointerdown", (e) => {
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      audio.ensure();
+      if (engine.mode === "HIGH_SCORE_ENTRY") {
+        engine.confirmHighScoreChar();
+        return;
+      }
+      if (e.pointerType === "touch") {
+        touchTrackId = e.pointerId;
+        lastTouchPos = { x: e.clientX, y: e.clientY };
+        engine.pointerFiring = true;
+        engine.fireEdge = true;
+      } else if (e.button === 0) {
+        updatePointerTargetFromEvent(e);
+        engine.pointerFiring = true;
+        engine.fireEdge = true;
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "touch" && e.pointerId === touchTrackId) {
+        touchTrackId = null;
+        lastTouchPos = null;
+      }
+      engine.pointerFiring = false;
+    });
+
+    screenEl.addEventListener("pointerleave", () => {
+      engine.pointerTarget = null;
+    });
+
+    // Touch D-Pad & Fire Buttons
+    function bindTouchHold(el, key) {
+      if (!el) return;
+      const onDown = (e) => {
+        e.preventDefault();
+        audio.ensure();
+        el.classList.add("is-pressed");
+        engine.inputs[key] = true;
+        if (key === "fire") engine.fireEdge = true;
+      };
+      const onUp = (e) => {
+        e.preventDefault();
+        el.classList.remove("is-pressed");
+        engine.inputs[key] = false;
+      };
+      el.addEventListener("pointerdown", onDown);
+      el.addEventListener("pointerup", onUp);
+      el.addEventListener("pointercancel", onUp);
+      el.addEventListener("pointerleave", onUp);
+    }
+
+    bindTouchHold(document.getElementById("touch-up"), "up");
+    bindTouchHold(document.getElementById("touch-down"), "down");
+    bindTouchHold(document.getElementById("touch-left"), "left");
+    bindTouchHold(document.getElementById("touch-right"), "right");
+    bindTouchHold(document.getElementById("touch-fire"), "fire");
+
+    // Keyboard Controls
+    window.addEventListener("keydown", (e) => {
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      const code = e.code;
+
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(code)) {
+        if (e.preventDefault) e.preventDefault();
+      }
+      audio.ensure();
+
+      // Direct keyboard typing during High Score Initials entry!
+      if (engine.mode === "HIGH_SCORE_ENTRY") {
+        if (code === "Backspace" && !e.repeat) {
+          engine.backspaceHighScoreChar();
+          return;
+        }
+        if ((code === "Enter" || code === "Space") && !e.repeat) {
+          engine.confirmHighScoreChar();
+          return;
+        }
+        if (e.key && e.key.length === 1 && /^[a-zA-Z]$/.test(e.key) && !e.repeat) {
+          engine.typeHighScoreChar(e.key);
+          return;
+        }
+      }
+
+      if (code === "ArrowLeft" || code === "KeyA") {
+        engine.inputs.left = true;
+      } else if (code === "ArrowRight" || code === "KeyD") {
+        engine.inputs.right = true;
+      } else if (code === "ArrowUp" || code === "KeyW") {
+        engine.inputs.up = true;
+      } else if (code === "ArrowDown" || code === "KeyS") {
+        engine.inputs.down = true;
+      } else if (code === "Space" || code === "KeyZ" || code === "KeyX") {
+        if (!e.repeat) engine.fireEdge = true;
+        engine.inputs.fire = true;
+      } else if ((code === "Digit5" || code === "KeyC") && !e.repeat) {
+        engine.insertCoin();
+      } else if ((code === "Digit1" || code === "Enter") && !e.repeat) {
+        if (engine.mode === "ATTRACT" || engine.mode === "GAME_OVER") {
+          engine.startGame(1);
+          syncUI();
+        }
+      } else if (code === "Digit2" && !e.repeat) {
+        if (engine.mode === "ATTRACT" || engine.mode === "GAME_OVER") {
+          engine.startGame(2);
+          syncUI();
+        }
+      } else if (code === "KeyP" && !e.repeat) {
+        engine.togglePause();
+        syncUI();
+      } else if (code === "KeyM" && !e.repeat) {
+        audio.setMuted(!audio.muted);
+        syncUI();
+      } else if (code === "KeyF" && !e.repeat) {
+        toggleFullscreen();
+      } else if (code === "Escape") {
+        toggleDip(false);
+        if (isFullscreenActive()) exitFullscreen();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const code = e.code;
+      if (code === "ArrowLeft" || code === "KeyA") {
+        engine.inputs.left = false;
+      } else if (code === "ArrowRight" || code === "KeyD") {
+        engine.inputs.right = false;
+      } else if (code === "ArrowUp" || code === "KeyW") {
+        engine.inputs.up = false;
+      } else if (code === "ArrowDown" || code === "KeyS") {
+        engine.inputs.down = false;
+      } else if (code === "Space" || code === "KeyZ" || code === "KeyX") {
+        engine.inputs.fire = false;
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      engine.inputs.left = false;
+      engine.inputs.right = false;
+      engine.inputs.up = false;
+      engine.inputs.down = false;
+      engine.inputs.fire = false;
+      engine.pointerFiring = false;
+      engine.pointerTarget = null;
+      audio.stopAllLoops();
+    });
+
+    // Expose engine for verification & inspection
+    window.__CENTIPEDE__ = {
+      engine,
+      audio,
+      CONSTANTS: {
+        SCREEN_W,
+        SCREEN_H,
+        SCALE,
+        TILE,
+        COLS,
+        ROWS,
+        PLAYER_AREA_TOP_ROW,
+        PLAYER_AREA_BOT_ROW,
+        STORAGE_KEY,
+        HI_TABLE_STORAGE_KEY,
+        DIFFICULTY_STORAGE_KEY,
+        DIFFICULTY_ORDER,
+        DIFFICULTY_PRESETS,
+        WAVE_PALETTES
+      },
+      SPRITES,
+      FONT_GLYPHS,
+      toggleFullscreen,
+      exitFullscreen,
+      isFullscreenActive
+    };
+
+    syncUI();
+    engine.render();
+
+    if (!window.__CENTIPEDE_NO_RAF__ && typeof requestAnimationFrame === "function") {
+      const STEP_MS = 1000 / 60;
+      let lastTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+      let accumulator = 0;
+
+      const loop = (now) => {
+        const dt = Math.min(100, Math.max(0, now - lastTime));
+        lastTime = now;
+        accumulator += dt;
+        while (accumulator >= STEP_MS) {
+          engine.stepFrame();
+          accumulator -= STEP_MS;
+        }
+        engine.render();
+        requestAnimationFrame(loop);
+      };
+
+      requestAnimationFrame(loop);
+    }
+  })();
+  </script>
+</body>
+</html>

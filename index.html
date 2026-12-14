@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Jase's Arcade — Classic Cabinet Selector</title>
-  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Galaga (1981), Asteroids (1979), Pac-Man (1980), Defender (1981), Frogger (1981), Out Run (1986), and upcoming classic arcade replicas." />
+  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Galaga (1981), Asteroids (1979), Pac-Man (1980), Defender (1981), Frogger (1981), Centipede (1981), Out Run (1986), and upcoming classic arcade replicas." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23050608'/%3E%3Cpath fill='%2338ff5b' d='M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./arcade-config.js"></script>
@@ -1216,8 +1216,155 @@
       ctx.fillRect(93, 124, 16, 3);
     }
 
+    function drawCentipedePreview(canvas, frame) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const W = 112;
+      const H = 128;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
+
+      const colors = {
+        G: "#30e840",
+        R: "#ff3828",
+        Y: "#ffe830",
+        O: "#ffb838",
+        C: "#28f4ff",
+        W: "#ffffff",
+        M: "#ff38c8"
+      };
+
+      const drawColorSprite = (rows, ox, oy) => {
+        for (let r = 0; r < rows.length; r++) {
+          for (let c = 0; c < rows[r].length; c++) {
+            const ch = rows[r][c];
+            if (ch !== "." && colors[ch]) {
+              ctx.fillStyle = colors[ch];
+              ctx.fillRect(ox + c, oy + r, 1, 1);
+            }
+          }
+        }
+      };
+
+      // Top Atari HUD row (score + reserve blasters + high score)
+      ctx.fillStyle = colors.R;
+      ctx.fillRect(6, 3, 18, 2);
+      ctx.fillRect(46, 3, 20, 2);
+      ctx.fillStyle = colors.O;
+      ctx.fillRect(28, 3, 3, 3);
+      ctx.fillRect(33, 3, 3, 3);
+
+      const mush = [
+        ".RRRR.",
+        "RGGGGR",
+        "RGGGGR",
+        "RROORR",
+        "..OO.."
+      ];
+      const mushPoison = frame === 0
+        ? [".WWWW.", "WCCCCW", "WCMMCW", "WWMMWW", "..MM.."]
+        : [".CCCC.", "CWWWWC", "CWMMWC", "CCMMCC", "..MM.."];
+      const mushChipped = [
+        ".RRRR.",
+        "RGG.GR",
+        ".R..R.",
+        "..O..."
+      ];
+
+      // Scattered mushroom garden (with glowing poisoned mushrooms!)
+      const mushrooms = [
+        [10, 14], [32, 16], [68, 15], [94, 18],
+        [20, 28], [52, 26], [84, 30], [100, 38],
+        [12, 46], [42, 44], [74, 48], [26, 62],
+        [62, 60], [92, 64], [14, 78], [46, 76],
+        [82, 82], [22, 96], [88, 98], [36, 108]
+      ];
+      for (let i = 0; i < mushrooms.length; i++) {
+        const [mx, my] = mushrooms[i];
+        if (i === 5 || i === 10) {
+          drawColorSprite(mushPoison, mx, my);
+        } else if (i === 12 || i === 15) {
+          drawColorSprite(mushChipped, mx, my);
+        } else {
+          drawColorSprite(mush, mx, my);
+        }
+      }
+
+      // Winding multi-segment Centipede crawling across upper-mid field
+      const headSpr = [
+        ".Y....",
+        ".GGGG.",
+        "GGGRRG",
+        "GGGRRG",
+        ".GGGG.",
+        "...Y.."
+      ];
+      const bodySpr = frame === 0
+        ? ["..Y...", ".GGGG.", "GGGGGG", "GGGGGG", ".GGGG.", "...Y.."]
+        : ["...Y..", ".GGGG.", "GGGGGG", "GGGGGG", ".GGGG.", "..Y..."];
+
+      const shift = frame === 0 ? 0 : 3;
+      const segPositions = [
+        [62 + shift, 35], [56 + shift, 35], [50 + shift, 35],
+        [44 + shift, 35], [38 + shift, 35], [32 + shift, 35],
+        [28 + shift, 30], [34 + shift, 24], [40 + shift, 24]
+      ];
+      for (let i = segPositions.length - 1; i >= 0; i--) {
+        const [sx, sy] = segPositions[i];
+        drawColorSprite(i === 0 ? headSpr : bodySpr, sx, sy);
+      }
+
+      // Iconic bouncing Spider in lower-right player zone
+      const spider = frame === 0
+        ? [
+            "G.......G",
+            ".G.MMM.G.",
+            "G.MYMYM.G",
+            "..MMMMM..",
+            ".G..M..G.",
+            "G.......G"
+          ]
+        : [
+            ".G.....G.",
+            "G..MMM..G",
+            ".GMYMYMG.",
+            "..MMMMM..",
+            "G..G.G..G",
+            "..G...G.."
+          ];
+      drawColorSprite(spider, 70 - (frame === 1 ? 3 : 0), 92 + (frame === 1 ? -4 : 0));
+
+      // Falling Flea on left
+      const flea = [
+        ".RRR.",
+        "RYRYR",
+        "RRRRR",
+        ".C.C."
+      ];
+      drawColorSprite(flea, 18, frame === 0 ? 54 : 62);
+
+      // Iconic Atari Bug Blaster shooting a crisp red dart upward!
+      const shooter = [
+        "..CC..",
+        ".CRRC.",
+        "RRRRRR",
+        "RYRRYR",
+        "RRRRRR",
+        ".R..R."
+      ];
+      const px = 52;
+      const py = 114;
+      drawColorSprite(shooter, px, py);
+      ctx.fillStyle = colors.R;
+      ctx.fillRect(px + 2, frame === 0 ? 92 : 78, 2, 6);
+    }
+
     function drawGamePreview(id, canvas, frame) {
-      if (id === "frogger") {
+      if (id === "centipede") {
+        drawCentipedePreview(canvas, frame);
+      } else if (id === "frogger") {
         drawFroggerPreview(canvas, frame);
       } else if (id === "asteroids") {
         drawAsteroidsPreview(canvas, frame);

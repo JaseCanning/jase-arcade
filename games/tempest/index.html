@@ -1,0 +1,5206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Tempest (1981 Arcade Replica)</title>
+  <meta name="description" content="Hardware-faithful 1981 Atari Tempest arcade replica featuring 768x1024 vertical Color Quadrascan X-Y vector CRT with phosphor bloom, all 16 authentic 3D tube webs, 6 color banks including Invisible levels, Flippers, Tankers, Spikers, Fuseballs, Pulsars, Superzapper, warp tunnels, level selector, Dual-POKEY Web Audio synth, and 4-tier difficulty selector." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23040507'/%3E%3Cpolygon points='8,1 14,5 14,11 8,15 2,11 2,5' fill='none' stroke='%232878ff' stroke-width='1.2'/%3E%3Cpolygon points='5,13 8,10 11,13 8,12' fill='none' stroke='%23ffee22' stroke-width='1.3'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #0b0d10;
+      color: #e6ebe8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px 18px;
+      gap: 10px;
+    }
+
+    .cabinet-shell {
+      width: 100%;
+      max-width: 580px;
+      background: linear-gradient(180deg, #1b1e24 0%, #12151a 100%);
+      border: 1px solid #2b303a;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .marquee-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid #252932;
+      margin-bottom: 10px;
+    }
+
+    .marquee-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-arcade-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #dbe2df;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .back-arcade-link:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .marquee-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: #ffee38;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(255, 224, 48, 0.5), 0 0 24px rgba(48, 128, 255, 0.35);
+    }
+
+    .marquee-meta {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #8f99a6;
+      white-space: nowrap;
+    }
+
+    .crt-bezel {
+      position: relative;
+      background: #040507;
+      border-radius: 10px;
+      padding: 10px;
+      border: 2px solid #22262e;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.96);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Authentic 3:4 Vertical Atari Color Quadrascan X-Y CRT */
+    .crt-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 3 / 4;
+      max-height: min(73vh, 640px);
+      margin: 0 auto;
+      background: #000000;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #14171c, inset 0 0 32px rgba(56, 136, 255, 0.06);
+      touch-action: none;
+    }
+
+    #screen {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+
+    /* Authentic Color X-Y vector CRT glass reflection & vignette (no raster scanlines) */
+    .crt-glass {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 48%, transparent 62%, rgba(0, 0, 0, 0.44) 100%),
+        linear-gradient(135deg, rgba(160, 208, 255, 0.03) 0%, transparent 40%, transparent 100%);
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .crt-glass.is-off {
+      opacity: 0;
+    }
+
+    .control-deck {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arcade-btn {
+      appearance: none;
+      border: 1px solid #353b47;
+      background: #20242c;
+      color: #e6ebe8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 7px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+
+    .arcade-btn:hover {
+      background: #2b313c;
+      border-color: #4b5363;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(1px);
+    }
+
+    .arcade-btn.is-coin {
+      background: #2b2214;
+      border-color: #6b4f21;
+      color: #ffd37a;
+    }
+
+    .arcade-btn.is-coin:hover {
+      background: #3a2d18;
+    }
+
+    .arcade-btn.is-start {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-start:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-active {
+      background: #2f3847;
+      border-color: #6f7c91;
+      color: #ffffff;
+    }
+
+    .arcade-btn.is-diff-easy {
+      background: #142a1c;
+      border-color: #29633e;
+      color: #7effa6;
+    }
+
+    .arcade-btn.is-diff-easy:hover {
+      background: #1a3825;
+    }
+
+    .arcade-btn.is-diff-hard {
+      background: #2e1d14;
+      border-color: #704024;
+      color: #ffab70;
+    }
+
+    .arcade-btn.is-diff-hard:hover {
+      background: #3d261a;
+    }
+
+    .arcade-btn.is-diff-very-hard {
+      background: #33131b;
+      border-color: #82293e;
+      color: #ff7e9c;
+    }
+
+    .arcade-btn.is-diff-very-hard:hover {
+      background: #451924;
+    }
+
+    .arcade-btn.is-danger {
+      background: #2e1518;
+      border-color: #6b2b32;
+      color: #ff99a2;
+    }
+
+    .arcade-btn.is-danger:hover {
+      background: #3d1c20;
+    }
+
+    .dip-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: #14171d;
+      border: 1px solid #2c313b;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .dip-panel.is-open {
+      display: flex;
+    }
+
+    .dip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #242933;
+      padding-bottom: 6px;
+      color: #cdd5de;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .dip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dip-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dip-row.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .dip-label {
+      color: #9aa3b0;
+      font-size: 12px;
+    }
+
+    .dip-select {
+      appearance: none;
+      background: #1d2129;
+      color: #e6ebe8;
+      border: 1px solid #353b47;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #242933;
+    }
+
+    /* Authentic Atari Tempest Spinner + Fire + Superzapper touch deck */
+    .touch-deck {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      touch-action: none;
+    }
+
+    .touch-spin-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .touch-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .touch-btn {
+      appearance: none;
+      background: #1e222a;
+      border: 1px solid #39414f;
+      color: #eef3f0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 9px;
+      min-width: 62px;
+      min-height: 54px;
+      padding: 8px 10px;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: 0.06em;
+    }
+
+    .touch-btn:active,
+    .touch-btn.is-pressed {
+      background: #2f3847;
+      border-color: #9ecbff;
+      color: #ffffff;
+      transform: translateY(1px);
+    }
+
+    .touch-spin {
+      min-width: 64px;
+      min-height: 56px;
+      font-size: 18px;
+    }
+
+    .touch-fire {
+      min-width: 84px;
+      min-height: 56px;
+      background: #2b2410;
+      border-color: #7d6720;
+      color: #ffee55;
+      letter-spacing: 0.1em;
+    }
+
+    .touch-fire:active,
+    .touch-fire.is-pressed {
+      background: #423717;
+    }
+
+    .touch-zap {
+      min-width: 78px;
+      min-height: 56px;
+      background: #17273b;
+      border-color: #366294;
+      color: #66d8ff;
+      letter-spacing: 0.08em;
+    }
+
+    .touch-zap:active,
+    .touch-zap.is-pressed {
+      background: #213a58;
+    }
+
+    .key-legend {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #22262e;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: #8c96a4;
+    }
+
+    .key-cap {
+      display: inline-block;
+      padding: 1px 5px;
+      background: #1c2028;
+      border: 1px solid #323844;
+      border-radius: 4px;
+      color: #d6dde5;
+      font-size: 12px;
+    }
+
+    .fs-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+      appearance: none;
+      border: 1px solid #3c4352;
+      background: rgba(16, 19, 24, 0.85);
+      color: #d6dde5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .fs-exit-btn:hover {
+      opacity: 1;
+      background: rgba(32, 37, 46, 0.96);
+    }
+
+    body.is-theater {
+      overflow: hidden;
+      padding: 0;
+      background: #000000;
+    }
+
+    #cabinet:fullscreen,
+    #cabinet:-webkit-full-screen,
+    body.is-theater #cabinet {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #cabinet:fullscreen .marquee-bar,
+    #cabinet:-webkit-full-screen .marquee-bar,
+    body.is-theater #cabinet .marquee-bar,
+    #cabinet:fullscreen .control-deck,
+    #cabinet:-webkit-full-screen .control-deck,
+    body.is-theater #cabinet .control-deck,
+    #cabinet:fullscreen .dip-panel,
+    #cabinet:-webkit-full-screen .dip-panel,
+    body.is-theater #cabinet .dip-panel,
+    #cabinet:fullscreen .key-legend,
+    #cabinet:-webkit-full-screen .key-legend,
+    body.is-theater #cabinet .key-legend {
+      display: none;
+    }
+
+    #cabinet:fullscreen .fs-exit-btn,
+    #cabinet:-webkit-full-screen .fs-exit-btn,
+    body.is-theater #cabinet .fs-exit-btn {
+      display: inline-flex;
+    }
+
+    #cabinet:fullscreen .crt-bezel,
+    #cabinet:-webkit-full-screen .crt-bezel,
+    body.is-theater #cabinet .crt-bezel {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      box-shadow: none;
+    }
+
+    #cabinet:fullscreen .crt-viewport,
+    #cabinet:-webkit-full-screen .crt-viewport,
+    body.is-theater #cabinet .crt-viewport {
+      width: min(calc(100vw - 16px), calc((100dvh - 16px) * 3 / 4));
+      height: min(calc(100dvh - 16px), calc((100vw - 16px) * 4 / 3));
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+      .touch-deck {
+        display: flex;
+      }
+      .key-legend {
+        display: none;
+      }
+      #cabinet:fullscreen .touch-deck,
+      #cabinet:-webkit-full-screen .touch-deck,
+      body.is-theater #cabinet .touch-deck {
+        display: flex;
+        width: 100%;
+        max-width: 520px;
+        padding: 8px 12px 12px;
+        margin-top: 0;
+      }
+      #cabinet:fullscreen .crt-viewport,
+      #cabinet:-webkit-full-screen .crt-viewport,
+      body.is-theater #cabinet .crt-viewport {
+        width: min(calc(100vw - 16px), calc((100dvh - 96px) * 3 / 4));
+        height: min(calc(100dvh - 96px), calc((100vw - 16px) * 4 / 3));
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 6px;
+      }
+      .cabinet-shell {
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .crt-bezel {
+        padding: 6px;
+      }
+      .dip-grid {
+        grid-template-columns: 1fr;
+      }
+      .arcade-btn {
+        padding: 6px 8px;
+      }
+      .marquee-title {
+        font-size: 14px;
+        letter-spacing: 0.14em;
+      }
+      .marquee-meta {
+        font-size: 10px;
+      }
+      .back-arcade-link {
+        padding: 3px 6px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="cabinet" class="cabinet-shell" aria-label="Tempest Arcade Cabinet">
+    <header class="marquee-bar">
+      <div class="marquee-left">
+        <a id="btn-back-arcade" href="../../index.html" class="back-arcade-link">&larr; ARCADE</a>
+        <h1 class="marquee-title">Tempest</h1>
+      </div>
+      <span class="marquee-meta">ATARI 1981 &middot; COLOR QUADRASCAN</span>
+    </header>
+
+    <section class="crt-bezel" aria-label="Color Vector CRT Arcade Screen">
+      <div id="crt-viewport" class="crt-viewport">
+        <canvas id="screen" width="768" height="1024" aria-label="Tempest vector game screen"></canvas>
+        <div id="crt-glass" class="crt-glass" aria-hidden="true"></div>
+      </div>
+      <button id="btn-fs-exit" type="button" class="fs-exit-btn" aria-label="Exit Fullscreen">EXIT [ESC]</button>
+    </section>
+
+    <nav class="control-deck" aria-label="Cabinet Controls">
+      <div class="btn-group">
+        <button id="btn-coin" type="button" class="arcade-btn is-coin">COIN</button>
+        <button id="btn-1p" type="button" class="arcade-btn is-start">1P START</button>
+        <button id="btn-2p" type="button" class="arcade-btn is-start">2P START</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-difficulty" type="button" class="arcade-btn" title="Cycle Difficulty (Easy / Normal / Hard / Very Hard)">DIFF: NORMAL</button>
+        <button id="btn-pause" type="button" class="arcade-btn">PAUSE</button>
+        <button id="btn-mute" type="button" class="arcade-btn">SOUND: ON</button>
+        <button id="btn-dip" type="button" class="arcade-btn" aria-expanded="false" aria-controls="dip-panel">DIP</button>
+        <button id="btn-fullscreen" type="button" class="arcade-btn" aria-pressed="false" title="Toggle Fullscreen (F)">FULL</button>
+      </div>
+    </nav>
+
+    <section id="dip-panel" class="dip-panel" aria-label="DIP Switch Settings">
+      <div class="dip-header">
+        <span>CABINET DIP SWITCHES (ATARI AVG PCB)</span>
+        <button id="btn-dip-close" type="button" class="arcade-btn">CLOSE</button>
+      </div>
+      <div class="dip-grid">
+        <div class="dip-row is-full">
+          <label for="dip-difficulty" class="dip-label">Difficulty (Enemy Speed, Flipping, Wave Density &amp; Pulsars)</label>
+          <select id="dip-difficulty" class="dip-select">
+            <option value="easy">Easy (Casual — Slower Enemies, Gentler Flips, Wider Grace)</option>
+            <option value="normal" selected>Normal (1981 Arcade — Exact Atari Tempest ROM Spec)</option>
+            <option value="hard">Hard (Arcade Pro — Faster Climb, Earlier Fuseballs &amp; Pulsars)</option>
+            <option value="very_hard">Very Hard (Master — Relentless Speed, Dense Waves, Fast Shock)</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-lives" class="dip-label">Starting Blasters</label>
+          <select id="dip-lives" class="dip-select">
+            <option value="3" selected>3 Blasters (1981 Arcade)</option>
+            <option value="4">4 Blasters</option>
+            <option value="5">5 Blasters</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-bonus" class="dip-label">Bonus Blaster Every</label>
+          <select id="dip-bonus" class="dip-select">
+            <option value="10000">10,000 Points</option>
+            <option value="20000" selected>20,000 Points (Arcade)</option>
+            <option value="30000">30,000 Points</option>
+            <option value="0">None</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-spinner" class="dip-label">Mouse / Wheel Spinner</label>
+          <select id="dip-spinner" class="dip-select">
+            <option value="on" selected>Enabled (Mouse Drag &amp; Wheel + Keys)</option>
+            <option value="off">Keyboard Only</option>
+          </select>
+        </div>
+        <div class="dip-row">
+          <label for="dip-phosphor" class="dip-label">Color Vector CRT Phosphor</label>
+          <select id="dip-phosphor" class="dip-select">
+            <option value="bloom" selected>Bloom + Persistence (Quadrascan)</option>
+            <option value="crisp">Crisp Vector (No Persistence)</option>
+          </select>
+        </div>
+        <div class="dip-row is-full">
+          <label for="dip-start-levels" class="dip-label">Level Select ("Rate Yourself") Pool</label>
+          <select id="dip-start-levels" class="dip-select">
+            <option value="authentic" selected>Authentic (Levels 1–9 + Highest Reached)</option>
+            <option value="all">All Color Banks Unlocked (Levels 1–81)</option>
+          </select>
+        </div>
+      </div>
+      <div class="dip-actions">
+        <button id="btn-reset-cabinet" type="button" class="arcade-btn is-danger">RESET CABINET</button>
+        <button id="btn-reset-hi" type="button" class="arcade-btn">RESET HI-SCORES</button>
+      </div>
+    </section>
+
+    <div class="touch-deck" aria-label="Touch Controls">
+      <div class="touch-spin-group">
+        <button id="touch-left" type="button" class="touch-btn touch-spin" aria-label="Spin Left">&#9664;</button>
+        <button id="touch-right" type="button" class="touch-btn touch-spin" aria-label="Spin Right">&#9654;</button>
+      </div>
+      <div class="touch-actions">
+        <button id="touch-zap" type="button" class="touch-btn touch-zap" aria-label="Superzapper">ZAP</button>
+        <button id="touch-fire" type="button" class="touch-btn touch-fire" aria-label="Fire">FIRE</button>
+      </div>
+    </div>
+
+    <footer class="key-legend" aria-label="Keyboard Controls">
+      <span><span class="key-cap">&larr;</span><span class="key-cap">&rarr;</span> / <span class="key-cap">A</span><span class="key-cap">D</span> / Mouse Spin</span>
+      <span><span class="key-cap">Space</span>/<span class="key-cap">Z</span>/Click Fire &middot; <span class="key-cap">X</span>/<span class="key-cap">Shift</span>/R-Click Superzapper</span>
+      <span><span class="key-cap">5</span> Coin &middot; <span class="key-cap">1</span>/<span class="key-cap">2</span> Start &middot; <span class="key-cap">P</span> Pause &middot; <span class="key-cap">M</span> Mute &middot; <span class="key-cap">F</span> Full</span>
+    </footer>
+  </main>
+
+  <script src="../../arcade-config.js"></script>
+  <script src="../../gate.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. 1981 ATARI TEMPEST HARDWARE CONSTANTS, PALETTE BANKS & DIFFICULTY
+    // =========================================================================
+    // Vertical 3:4 Atari Color Quadrascan X-Y Vector CRT (Wells-Gardner 6100)
+    const SCREEN_W = 768;
+    const SCREEN_H = 1024;
+    const NUM_LANES = 16;
+
+    const STORAGE_KEY = "tempest_1981_hi_score_v1";
+    const HIGH_TABLE_STORAGE_KEY = "tempest_1981_high_table_v1";
+    const DIFFICULTY_STORAGE_KEY = "tempest_1981_difficulty_v1";
+    const MAX_LEVEL_STORAGE_KEY = "tempest_1981_max_level_v1";
+    const DIFFICULTY_ORDER = ["easy", "normal", "hard", "very_hard"];
+
+    // Authentic 1981 Atari Tempest scoring table
+    const SCORE_TABLE = {
+      FLIPPER: 150,
+      TANKER: 100,
+      SPIKER: 50,
+      SPIKE_CHIP: 1,
+      SPIKE_DESTROY: 50,
+      PULSAR: 200,
+      FUSEBALL_NEAR: 250,
+      FUSEBALL_MID: 500,
+      FUSEBALL_DEEP: 750
+    };
+
+    // Authentic Atari Tempest Level Skip ("Rate Yourself") bonus table
+    const LEVEL_SKIP_BONUS = {
+      1: 0,
+      3: 6000,
+      5: 16000,
+      7: 32000,
+      9: 56000,
+      11: 80000,
+      13: 104000,
+      15: 128000,
+      17: 156000,
+      20: 196000,
+      24: 244000,
+      28: 296000,
+      33: 360000,
+      40: 452000,
+      49: 580000,
+      65: 760000,
+      81: 960000
+    };
+
+    // Authentic 6 Color Banks (16 levels per bank: Blue, Red, Yellow, Cyan, Black/Invisible, Green)
+    const COLOR_BANKS = [
+      {
+        name: "BLUE",
+        web: "#2472ff",
+        webFar: "#143ea8",
+        activeLane: "#ffee22",
+        blaster: "#ffee22",
+        blasterCore: "#ffffff",
+        flipper: "#ff2638",
+        tanker: "#dd40ff",
+        tankerCore: "#30e8ff",
+        spiker: "#32ff52",
+        spike: "#32ff52",
+        pulsar: "#ffee22",
+        pulsarShock: "#40f0ff",
+        shot: "#ffee40",
+        enemyShot: "#ffffff",
+        hud: "#38a8ff",
+        invisible: false
+      },
+      {
+        name: "RED",
+        web: "#ff2638",
+        webFar: "#991220",
+        activeLane: "#38f0ff",
+        blaster: "#38f0ff",
+        blasterCore: "#ffffff",
+        flipper: "#32ff52",
+        tanker: "#3888ff",
+        tankerCore: "#ffee22",
+        spiker: "#38f0ff",
+        spike: "#38f0ff",
+        pulsar: "#ffee22",
+        pulsarShock: "#ffffff",
+        shot: "#38f0ff",
+        enemyShot: "#ffee22",
+        hud: "#ff5060",
+        invisible: false
+      },
+      {
+        name: "YELLOW",
+        web: "#ffe824",
+        webFar: "#9e8c10",
+        activeLane: "#3898ff",
+        blaster: "#3898ff",
+        blasterCore: "#ffffff",
+        flipper: "#38f0ff",
+        tanker: "#ff2838",
+        tankerCore: "#32ff52",
+        spiker: "#ff3044",
+        spike: "#ff3044",
+        pulsar: "#32ff52",
+        pulsarShock: "#38f0ff",
+        shot: "#38f0ff",
+        enemyShot: "#ff3850",
+        hud: "#ffee48",
+        invisible: false
+      },
+      {
+        name: "CYAN",
+        web: "#28e8ff",
+        webFar: "#127d91",
+        activeLane: "#ff3848",
+        blaster: "#ffee22",
+        blasterCore: "#ffffff",
+        flipper: "#3878ff",
+        tanker: "#ffee22",
+        tankerCore: "#ff3848",
+        spiker: "#ffee22",
+        spike: "#ffee22",
+        pulsar: "#ff3848",
+        pulsarShock: "#ffffff",
+        shot: "#ffee40",
+        enemyShot: "#ff4868",
+        hud: "#40f4ff",
+        invisible: false
+      },
+      {
+        // Legendary Levels 65-80 "Invisible / Black" webs!
+        // Web edges vanish except active lane, Pulsar flashes, and Superzapper strobe
+        name: "INVISIBLE",
+        web: "#0d1324",
+        webFar: "#05070e",
+        activeLane: "#ffee22",
+        blaster: "#ffee22",
+        blasterCore: "#ffffff",
+        flipper: "#ff2638",
+        tanker: "#dd40ff",
+        tankerCore: "#ffee22",
+        spiker: "#32ff52",
+        spike: "#32ff52",
+        pulsar: "#38f0ff",
+        pulsarShock: "#ffffff",
+        shot: "#ffee40",
+        enemyShot: "#ff4858",
+        hud: "#e068ff",
+        invisible: true
+      },
+      {
+        // Legendary Levels 81-96 Green webs!
+        name: "GREEN",
+        web: "#28ee48",
+        webFar: "#127d24",
+        activeLane: "#ff3848",
+        blaster: "#ffee22",
+        blasterCore: "#ffffff",
+        flipper: "#ffee22",
+        tanker: "#dd40ff",
+        tankerCore: "#38f0ff",
+        spiker: "#ff3044",
+        spike: "#ff3044",
+        pulsar: "#38f0ff",
+        pulsarShock: "#ffee22",
+        shot: "#ffee40",
+        enemyShot: "#ffffff",
+        hud: "#48ff68",
+        invisible: false
+      }
+    ];
+
+    const FUSEBALL_COLORS = ["#ff2638", "#ffee22", "#32ff52", "#28e8ff", "#3878ff", "#dd40ff"];
+
+    // 4-tier Difficulty Selector presets (Normal = exact 1981 Atari Tempest ROM spec)
+    const DIFFICULTY_PRESETS = {
+      easy: {
+        id: "easy",
+        label: "EASY",
+        shortLabel: "EASY",
+        enemySpeedScale: 0.76,
+        spawnIntervalScale: 1.28,
+        waveCountScale: 0.78,
+        flipCooldownScale: 1.40,
+        enemyShotRateScale: 0.65,
+        enemyShotSpeedScale: 0.80,
+        captureGraceFrames: 16,
+        midFlipStartLevel: 3,
+        tankerStartLevel: 3,
+        spikerStartLevel: 4,
+        fuseballStartLevel: 12,
+        pulsarStartLevel: 17,
+        pulsarChargeFrames: 76,
+        pulsarShockFrames: 42,
+        maxPlayerShots: 8,
+        warpSpeedScale: 0.86
+      },
+      normal: {
+        id: "normal",
+        label: "NORMAL",
+        shortLabel: "NORMAL",
+        // Exact 1981 Atari Tempest ROM progression:
+        // L1 Flippers, L2 mid-tube flipping, L3 Tankers, L4 Spikers, L11 Fuseballs, L17 Pulsars
+        enemySpeedScale: 1.0,
+        spawnIntervalScale: 1.0,
+        waveCountScale: 1.0,
+        flipCooldownScale: 1.0,
+        enemyShotRateScale: 1.0,
+        enemyShotSpeedScale: 1.0,
+        captureGraceFrames: 10,
+        midFlipStartLevel: 2,
+        tankerStartLevel: 3,
+        spikerStartLevel: 4,
+        fuseballStartLevel: 11,
+        pulsarStartLevel: 17,
+        pulsarChargeFrames: 56,
+        pulsarShockFrames: 48,
+        maxPlayerShots: 8,
+        warpSpeedScale: 1.0
+      },
+      hard: {
+        id: "hard",
+        label: "HARD",
+        shortLabel: "HARD",
+        enemySpeedScale: 1.20,
+        spawnIntervalScale: 0.82,
+        waveCountScale: 1.18,
+        flipCooldownScale: 0.78,
+        enemyShotRateScale: 1.32,
+        enemyShotSpeedScale: 1.18,
+        captureGraceFrames: 6,
+        midFlipStartLevel: 1,
+        tankerStartLevel: 2,
+        spikerStartLevel: 3,
+        fuseballStartLevel: 7,
+        pulsarStartLevel: 11,
+        pulsarChargeFrames: 44,
+        pulsarShockFrames: 52,
+        maxPlayerShots: 8,
+        warpSpeedScale: 1.12
+      },
+      very_hard: {
+        id: "very_hard",
+        label: "VERY HARD",
+        shortLabel: "V.HARD",
+        enemySpeedScale: 1.38,
+        spawnIntervalScale: 0.68,
+        waveCountScale: 1.34,
+        flipCooldownScale: 0.62,
+        enemyShotRateScale: 1.65,
+        enemyShotSpeedScale: 1.34,
+        captureGraceFrames: 3,
+        midFlipStartLevel: 1,
+        tankerStartLevel: 2,
+        spikerStartLevel: 2,
+        fuseballStartLevel: 5,
+        pulsarStartLevel: 8,
+        pulsarChargeFrames: 34,
+        pulsarShockFrames: 58,
+        maxPlayerShots: 8,
+        warpSpeedScale: 1.22
+      }
+    };
+
+    // Authentic 1981 Atari Tempest default Top-8 High Score Table (honoring Dave Theurer & Atari team)
+    const DEFAULT_HIGH_SCORES = [
+      { initials: "DJT", score: 16052 },
+      { initials: "MHL", score: 15100 },
+      { initials: "EDL", score: 14250 },
+      { initials: "MJO", score: 13400 },
+      { initials: "HSL", score: 12100 },
+      { initials: "SJB", score: 11050 },
+      { initials: "JRM", score: 10200 },
+      { initials: "ATR", score: 9400 }
+    ];
+
+    // =========================================================================
+    // 2. ALL 16 AUTHENTIC 1981 ATARI TEMPEST 3D WEB GEOMETRIES
+    // =========================================================================
+    // Convention:
+    // - Closed webs have 16 rim vertices; lane i connects vert[i] -> vert[(i+1)%16].
+    //   Winding is counter-clockwise starting at bottom so moving RIGHT (+1 lane)
+    //   moves RIGHT across the bottom rim (matching Tempest's spinner feel!).
+    // - Open webs have 17 rim vertices; lane i (0..15) connects vert[i] -> vert[i+1]
+    //   strictly from left (lane 0) to right (lane 15).
+    function buildWebGeometries() {
+      const webs = [];
+
+      // Helper to linearly interpolate N segments along a polyline of control points
+      function samplePolyline(pts, totalSegments, closed) {
+        const segLens = [];
+        let totalLen = 0;
+        const count = closed ? pts.length : pts.length - 1;
+        for (let i = 0; i < count; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % pts.length];
+          const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          segLens.push(d);
+          totalLen += d;
+        }
+        const out = [];
+        const numVerts = closed ? totalSegments : totalSegments + 1;
+        for (let i = 0; i < numVerts; i++) {
+          let target = (i / totalSegments) * totalLen;
+          if (!closed && i === numVerts - 1) {
+            out.push([pts[pts.length - 1][0], pts[pts.length - 1][1]]);
+            continue;
+          }
+          let acc = 0;
+          let placed = false;
+          for (let s = 0; s < count; s++) {
+            const len = segLens[s];
+            if (target <= acc + len + 1e-9 || s === count - 1) {
+              const t = len > 0 ? Math.max(0, Math.min(1, (target - acc) / len)) : 0;
+              const a = pts[s];
+              const b = pts[(s + 1) % pts.length];
+              out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+              placed = true;
+              break;
+            }
+            acc += len;
+          }
+          if (!placed) out.push([pts[0][0], pts[0][1]]);
+        }
+        return out;
+      }
+
+      // 1. CIRCLE (Level 1 — Closed 16-gon, flat bottom lane at 6 o'clock)
+      {
+        const verts = [];
+        for (let i = 0; i < 16; i++) {
+          // Start slightly left of bottom (90 deg + 11.25 deg) and go CCW (-angle in screen Y-down)
+          const a = Math.PI * 0.5 + Math.PI / 16 - (i / 16) * Math.PI * 2;
+          verts.push([Math.cos(a) * 0.96, Math.sin(a) * 0.96]);
+        }
+        webs.push({
+          id: 1,
+          name: "CIRCLE",
+          closed: true,
+          verts,
+          centerY: 540,
+          vanishY: 500,
+          scaleX: 306,
+          scaleY: 306,
+          depth: 3.35,
+          startLane: 0
+        });
+      }
+
+      // 2. SQUARE (Level 2 — Closed, 4 lanes per side)
+      {
+        const r = 0.88;
+        const pts = [
+          [-r, r], [r, r], [r, -r], [-r, -r]
+        ];
+        // Shift start so lane 0 is bottom-center-left
+        const verts = samplePolyline(pts, 16, true);
+        webs.push({
+          id: 2,
+          name: "SQUARE",
+          closed: true,
+          verts,
+          centerY: 540,
+          vanishY: 505,
+          scaleX: 302,
+          scaleY: 302,
+          depth: 3.35,
+          startLane: 1
+        });
+      }
+
+      // 3. PLUS / GREEK CROSS (Level 3 — Closed 16-segment symmetric plus)
+      {
+        const a = 0.34;
+        const b = 0.96;
+        // 16 vertices around a classic chunky plus (2 lanes per arm end, 1 per inner step)
+        const verts = [
+          [-a,  b], [ 0,  b], [ a,  b],
+          [ a,  a], [ b,  a], [ b,  0], [ b, -a],
+          [ a, -a], [ a, -b], [ 0, -b], [-a, -b],
+          [-a, -a], [-b, -a], [-b,  0], [-b,  a],
+          [-a,  a]
+        ];
+        webs.push({
+          id: 3,
+          name: "PLUS",
+          closed: true,
+          verts,
+          centerY: 540,
+          vanishY: 505,
+          scaleX: 310,
+          scaleY: 310,
+          depth: 3.4,
+          startLane: 0
+        });
+      }
+
+      // 4. BOWTIE (Level 4 — Closed pinched hourglass/bowtie)
+      {
+        const verts = [
+          [-0.42,  0.42], [ 0.00,  0.34], [ 0.42,  0.42], [ 0.96,  0.76],
+          [ 1.00,  0.36], [ 1.00,  0.00], [ 1.00, -0.36], [ 0.96, -0.76],
+          [ 0.42, -0.42], [ 0.00, -0.34], [-0.42, -0.42], [-0.96, -0.76],
+          [-1.00, -0.36], [-1.00,  0.00], [-1.00,  0.36], [-0.96,  0.76]
+        ];
+        webs.push({
+          id: 4,
+          name: "BOWTIE",
+          closed: true,
+          verts,
+          centerY: 545,
+          vanishY: 505,
+          scaleX: 316,
+          scaleY: 300,
+          depth: 3.4,
+          startLane: 1
+        });
+      }
+
+      // 5. CROSS / DIAGONAL X-STAR (Level 5 — Closed 4-pointed diagonal cross)
+      {
+        const verts = [
+          [-0.24,  0.42], [ 0.24,  0.42], [ 0.64,  0.86], [ 0.92,  0.58],
+          [ 0.48,  0.18], [ 0.48, -0.22], [ 0.92, -0.62], [ 0.64, -0.90],
+          [ 0.24, -0.46], [-0.24, -0.46], [-0.64, -0.90], [-0.92, -0.62],
+          [-0.48, -0.22], [-0.48,  0.18], [-0.92,  0.58], [-0.64,  0.86]
+        ];
+        webs.push({
+          id: 5,
+          name: "CROSS",
+          closed: true,
+          verts,
+          centerY: 545,
+          vanishY: 505,
+          scaleX: 310,
+          scaleY: 310,
+          depth: 3.4,
+          startLane: 0
+        });
+      }
+
+      // 6. TRIANGLE (Level 6 — Closed equilateral triangle, 6 bottom + 5 right + 5 left)
+      {
+        const top = [0.0, -0.95];
+        const botL = [-0.98, 0.78];
+        const botR = [0.98, 0.78];
+        const verts = [];
+        // Bottom edge: 6 segments (indices 0..5)
+        for (let i = 0; i < 6; i++) {
+          const t = i / 6;
+          verts.push([botL[0] + (botR[0] - botL[0]) * t, botL[1] + (botR[1] - botL[1]) * t]);
+        }
+        // Right slope: 5 segments (indices 6..10)
+        for (let i = 0; i < 5; i++) {
+          const t = i / 5;
+          verts.push([botR[0] + (top[0] - botR[0]) * t, botR[1] + (top[1] - botR[1]) * t]);
+        }
+        // Left slope: 5 segments (indices 11..15)
+        for (let i = 0; i < 5; i++) {
+          const t = i / 5;
+          verts.push([top[0] + (botL[0] - top[0]) * t, top[1] + (botL[1] - top[1]) * t]);
+        }
+        webs.push({
+          id: 6,
+          name: "TRIANGLE",
+          closed: true,
+          verts,
+          centerY: 560,
+          vanishY: 525,
+          scaleX: 312,
+          scaleY: 312,
+          depth: 3.45,
+          startLane: 2
+        });
+      }
+
+      // 7. CLOVER (Level 7 — Closed 4-lobe scalloped clover)
+      {
+        const verts = [];
+        for (let i = 0; i < 16; i++) {
+          const a = Math.PI * 0.5 + Math.PI / 16 - (i / 16) * Math.PI * 2;
+          // 4 lobes peaking along the diagonals, pinched gently at cardinals
+          const r = 0.72 + 0.28 * Math.abs(Math.sin(2 * a));
+          verts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        webs.push({
+          id: 7,
+          name: "CLOVER",
+          closed: true,
+          verts,
+          centerY: 540,
+          vanishY: 505,
+          scaleX: 312,
+          scaleY: 312,
+          depth: 3.35,
+          startLane: 0
+        });
+      }
+
+      // 8. V-SHAPE (Level 8 — Open deep V trough, 8 left + 8 right)
+      {
+        const verts = [];
+        for (let i = 0; i <= 16; i++) {
+          const t = i / 16; // 0..1
+          const x = -1.0 + 2.0 * t;
+          const y = 0.84 - Math.abs(x) * 1.24;
+          verts.push([x, y]);
+        }
+        webs.push({
+          id: 8,
+          name: "V-SHAPE",
+          closed: false,
+          verts,
+          centerY: 575,
+          vanishY: 390,
+          scaleX: 316,
+          scaleY: 280,
+          depth: 3.4,
+          startLane: 7
+        });
+      }
+
+      // 9. STEPS (Level 9 — Open terraced staircase trough)
+      {
+        // Exact symmetric 17 vertices (16 lanes: 4 descending steps, 2 flat bottom, 4 ascending steps)
+        const symSteps = [
+          [-1.00, -0.50], [-0.76, -0.50], [-0.76, -0.14],
+          [-0.52, -0.14], [-0.52,  0.22], [-0.28,  0.22],
+          [-0.28,  0.58], [-0.14,  0.72], [ 0.00,  0.72],
+          [ 0.14,  0.72], [ 0.28,  0.58], [ 0.28,  0.22],
+          [ 0.52,  0.22], [ 0.52, -0.14], [ 0.76, -0.14],
+          [ 0.76, -0.50], [ 1.00, -0.50]
+        ];
+        webs.push({
+          id: 9,
+          name: "STEPS",
+          closed: false,
+          verts: symSteps,
+          centerY: 585,
+          vanishY: 405,
+          scaleX: 318,
+          scaleY: 270,
+          depth: 3.45,
+          startLane: 7
+        });
+      }
+
+      // 10. U-SHAPE (Level 10 — Open deep horseshoe U)
+      {
+        const verts = [];
+        for (let i = 0; i <= 16; i++) {
+          const u = i / 16;
+          if (i <= 4) {
+            // Left vertical wall descending
+            const t = i / 4;
+            verts.push([-0.92, -0.62 + t * 0.92]);
+          } else if (i >= 12) {
+            // Right vertical wall ascending
+            const t = (i - 12) / 4;
+            verts.push([0.92, 0.30 - t * 0.92]);
+          } else {
+            // Semicircular bottom arc (i = 5..11)
+            const t = (i - 4) / 8; // 0..1 across bottom
+            const a = Math.PI - t * Math.PI; // PI -> 0
+            verts.push([Math.cos(a) * 0.92, 0.30 + Math.sin(a) * 0.58]);
+          }
+        }
+        webs.push({
+          id: 10,
+          name: "U-SHAPE",
+          closed: false,
+          verts,
+          centerY: 565,
+          vanishY: 405,
+          scaleX: 312,
+          scaleY: 280,
+          depth: 3.4,
+          startLane: 7
+        });
+      }
+
+      // 11. FLAT (Level 11 — Iconic open flat horizontal plane!)
+      {
+        const verts = [];
+        for (let i = 0; i <= 16; i++) {
+          const t = i / 16;
+          verts.push([-1.02 + t * 2.04, 0.62]);
+        }
+        webs.push({
+          id: 11,
+          name: "FLAT",
+          closed: false,
+          verts,
+          centerY: 615,
+          vanishY: 365,
+          scaleX: 326,
+          scaleY: 275,
+          depth: 3.6,
+          startLane: 7
+        });
+      }
+
+      // 12. HEART (Level 12 — Closed iconic arcade heart)
+      {
+        const verts = [
+          [ 0.00,  0.96], [ 0.38,  0.66], [ 0.72,  0.30], [ 0.94, -0.10],
+          [ 0.96, -0.48], [ 0.78, -0.80], [ 0.44, -0.88], [ 0.16, -0.66],
+          [ 0.00, -0.40], [-0.16, -0.66], [-0.44, -0.88], [-0.78, -0.80],
+          [-0.96, -0.48], [-0.94, -0.10], [-0.72,  0.30], [-0.38,  0.66]
+        ];
+        webs.push({
+          id: 12,
+          name: "HEART",
+          closed: true,
+          verts,
+          centerY: 555,
+          vanishY: 505,
+          scaleX: 314,
+          scaleY: 304,
+          depth: 3.4,
+          startLane: 0
+        });
+      }
+
+      // 13. STAR (Level 13 — Closed 8-pointed star)
+      {
+        const verts = [];
+        for (let i = 0; i < 16; i++) {
+          const a = Math.PI * 0.5 - (i / 16) * Math.PI * 2;
+          const r = (i % 2 === 0) ? 1.00 : 0.56;
+          verts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        webs.push({
+          id: 13,
+          name: "STAR",
+          closed: true,
+          verts,
+          centerY: 545,
+          vanishY: 505,
+          scaleX: 312,
+          scaleY: 312,
+          depth: 3.4,
+          startLane: 0
+        });
+      }
+
+      // 14. W-SHAPE (Level 14 — Open double-valley W)
+      {
+        const pts = [
+          [-1.02, -0.46], [-0.52, 0.78], [0.00, -0.18], [0.52, 0.78], [1.02, -0.46]
+        ];
+        const verts = samplePolyline(pts, 16, false);
+        webs.push({
+          id: 14,
+          name: "W-SHAPE",
+          closed: false,
+          verts,
+          centerY: 585,
+          vanishY: 395,
+          scaleX: 320,
+          scaleY: 270,
+          depth: 3.45,
+          startLane: 7
+        });
+      }
+
+      // 15. FAN / ARCH (Level 15 — Open wide semicircular arch)
+      {
+        const verts = [];
+        for (let i = 0; i <= 16; i++) {
+          const t = i / 16;
+          const a = Math.PI * 1.08 - t * Math.PI * 1.16; // Sweeping left-over-top-to-right arch
+          verts.push([Math.cos(a) * 1.00, -Math.sin(a) * 0.84 + 0.34]);
+        }
+        webs.push({
+          id: 15,
+          name: "ARCH",
+          closed: false,
+          verts,
+          centerY: 575,
+          vanishY: 525,
+          scaleX: 320,
+          scaleY: 295,
+          depth: 3.4,
+          startLane: 7
+        });
+      }
+
+      // 16. INFINITY (Level 16 — Closed horizontal pinched figure-8 / infinity loop)
+      {
+        // Clean symmetric 16-vertex pinched infinity / peanut loop
+        const symInf = [
+          [-0.26,  0.30], [ 0.26,  0.30], [ 0.56,  0.64], [ 0.88,  0.60],
+          [ 1.02,  0.22], [ 1.02, -0.22], [ 0.88, -0.60], [ 0.56, -0.64],
+          [ 0.26, -0.30], [-0.26, -0.30], [-0.56, -0.64], [-0.88, -0.60],
+          [-1.02, -0.22], [-1.02,  0.22], [-0.88,  0.60], [-0.56,  0.64]
+        ];
+        webs.push({
+          id: 16,
+          name: "INFINITY",
+          closed: true,
+          verts: symInf,
+          centerY: 545,
+          vanishY: 505,
+          scaleX: 318,
+          scaleY: 300,
+          depth: 3.45,
+          startLane: 0
+        });
+      }
+
+      // Precompute inward rim normals for every lane so entities always face the pit cleanly
+      for (const web of webs) {
+        web.laneNormals = [];
+        for (let l = 0; l < NUM_LANES; l++) {
+          const v0 = web.verts[l];
+          const v1 = web.verts[(l + 1) % web.verts.length];
+          const mx = (v0[0] + v1[0]) * 0.5;
+          const my = (v0[1] + v1[1]) * 0.5;
+          const dx = v1[0] - v0[0];
+          const dy = v1[1] - v0[1];
+          const len = Math.hypot(dx, dy) || 1;
+          // Two perpendicular candidates
+          let nx = dy / len;
+          let ny = -dx / len;
+          // Ensure normal points inward toward the vanishing center (0, 0) for closed webs,
+          // or upward/inward toward the vanishing point for open webs.
+          const targetY = web.closed ? 0 : (web.vanishY - web.centerY) / web.scaleY;
+          const toCenterX = 0 - mx;
+          const toCenterY = targetY - my;
+          if (nx * toCenterX + ny * toCenterY < 0) {
+            nx = -nx;
+            ny = -ny;
+          }
+          web.laneNormals.push([nx, ny]);
+        }
+      }
+
+      return webs;
+    }
+
+    const WEB_GEOMETRIES = buildWebGeometries();
+
+    // =========================================================================
+    // 3. AUTHENTIC ATARI AVG VECTOR STROKE FONT (0-9, A-Z, ©, punctuation)
+    // =========================================================================
+    const AVG_FONT = {
+      "0": [[[0,0],[4,0],[4,6],[0,6],[0,0]], [[0,5],[4,1]]],
+      "1": [[[1,1],[2,0],[2,6]], [[1,6],[3,6]]],
+      "2": [[[0,0],[4,0],[4,3],[0,3],[0,6],[4,6]]],
+      "3": [[[0,0],[4,0],[4,6],[0,6]], [[1,3],[4,3]]],
+      "4": [[[0,0],[0,3],[4,3]], [[4,0],[4,6]]],
+      "5": [[[4,0],[0,0],[0,3],[4,3],[4,6],[0,6]]],
+      "6": [[[4,0],[0,0],[0,6],[4,6],[4,3],[0,3]]],
+      "7": [[[0,0],[4,0],[2,6]]],
+      "8": [[[0,0],[4,0],[4,6],[0,6],[0,0]], [[0,3],[4,3]]],
+      "9": [[[4,6],[4,0],[0,0],[0,3],[4,3]]],
+      "A": [[[0,6],[0,2],[2,0],[4,2],[4,6]], [[0,4],[4,4]]],
+      "B": [[[0,0],[3,0],[4,1],[4,2],[3,3],[0,3]], [[3,3],[4,4],[4,5],[3,6],[0,6],[0,0]]],
+      "C": [[[4,0],[1,0],[0,1],[0,5],[1,6],[4,6]]],
+      "D": [[[0,0],[3,0],[4,1.5],[4,4.5],[3,6],[0,6],[0,0]]],
+      "E": [[[4,0],[0,0],[0,6],[4,6]], [[0,3],[3,3]]],
+      "F": [[[4,0],[0,0],[0,6]], [[0,3],[3,3]]],
+      "G": [[[4,1],[3,0],[1,0],[0,1],[0,5],[1,6],[4,6],[4,3],[2,3]]],
+      "H": [[[0,0],[0,6]], [[4,0],[4,6]], [[0,3],[4,3]]],
+      "I": [[[1,0],[3,0]], [[2,0],[2,6]], [[1,6],[3,6]]],
+      "J": [[[4,0],[4,5],[3,6],[1,6],[0,5]]],
+      "K": [[[0,0],[0,6]], [[4,0],[0,3],[4,6]]],
+      "L": [[[0,0],[0,6],[4,6]]],
+      "M": [[[0,6],[0,0],[2,3],[4,0],[4,6]]],
+      "N": [[[0,6],[0,0],[4,6],[4,0]]],
+      "O": [[[1,0],[3,0],[4,1],[4,5],[3,6],[1,6],[0,5],[0,1],[1,0]]],
+      "P": [[[0,6],[0,0],[3,0],[4,1],[4,2.5],[3,3.5],[0,3.5]]],
+      "Q": [[[1,0],[3,0],[4,1],[4,5],[3,6],[1,6],[0,5],[0,1],[1,0]], [[2.5,4.2],[4.3,6.2]]],
+      "R": [[[0,6],[0,0],[3,0],[4,1],[4,2.5],[3,3.5],[0,3.5]], [[2.2,3.5],[4,6]]],
+      "S": [[[4,0.8],[3,0],[1,0],[0,1],[0,2.2],[1,3],[3,3],[4,3.8],[4,5],[3,6],[1,6],[0,5.2]]],
+      "T": [[[0,0],[4,0]], [[2,0],[2,6]]],
+      "U": [[[0,0],[0,5],[1,6],[3,6],[4,5],[4,0]]],
+      "V": [[[0,0],[2,6],[4,0]]],
+      "W": [[[0,0],[0.7,6],[2,3],[3.3,6],[4,0]]],
+      "X": [[[0,0],[4,6]], [[4,0],[0,6]]],
+      "Y": [[[0,0],[2,3],[4,0]], [[2,3],[2,6]]],
+      "Z": [[[0,0],[4,0],[0,6],[4,6]]],
+      "-": [[[0.5,3],[3.5,3]]],
+      ".": [[[1.7,5.4],[2.3,5.4],[2.3,6],[1.7,6],[1.7,5.4]]],
+      ",": [[[2.2,5.3],[1.5,6.6]]],
+      ":": [[[1.8,1.5],[2.2,1.5]], [[1.8,4.8],[2.2,4.8]]],
+      "/": [[[0.5,6],[3.5,0]]],
+      "!": [[[2,0],[2,4.2]], [[2,5.4],[2,6]]],
+      "+": [[[2,1],[2,5]], [[0,3],[4,3]]],
+      "<": [[[3.5,0.5],[0.5,3],[3.5,5.5]]],
+      ">": [[[0.5,0.5],[3.5,3],[0.5,5.5]]],
+      "(": [[[3,0],[1,1.5],[1,4.5],[3,6]]],
+      ")": [[[1,0],[3,1.5],[3,4.5],[1,6]]],
+      "©": [
+        [[1,0],[3,0],[4,1],[4,5],[3,6],[1,6],[0,5],[0,1],[1,0]],
+        [[3,2],[1.5,2],[1.2,2.5],[1.2,3.5],[1.5,4],[3,4]]
+      ],
+      " ": []
+    };
+
+    // =========================================================================
+    // 4. DUAL-POKEY (C012294) WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    class TempestAudio {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.noiseBuffer = null;
+        this.muted = false;
+      }
+
+      ensure() {
+        if (this.ctx) {
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return true;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        try {
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0 : 0.30;
+          this.masterGain.connect(this.ctx.destination);
+
+          // 17-bit poly-counter POKEY noise buffer
+          const sr = this.ctx.sampleRate;
+          const len = sr * 2;
+          const buf = this.ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          let lfsr = 0x1A5E3;
+          for (let i = 0; i < len; i++) {
+            const bit = ((lfsr >> 0) ^ (lfsr >> 5)) & 1;
+            lfsr = ((lfsr >> 1) | (bit << 16)) & 0x1FFFF;
+            data[i] = (lfsr & 1) ? 0.85 : -0.85;
+          }
+          this.noiseBuffer = buf;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      setMuted(flag) {
+        this.muted = Boolean(flag);
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.30, this.ctx.currentTime, 0.015);
+        }
+      }
+
+      // Crisp Blaster shot (iconic downward POKEY chirp)
+      playFire() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(1680, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.085);
+        gain.gain.setValueAtTime(0.20, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      }
+
+      // Subtle tactile lane-step click as Blaster spins around the rim
+      playMoveTick(lane) {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        const freq = 260 + (lane % 8) * 18;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.022);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.026);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }
+
+      // Spike chip ping
+      playSpikeHit() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(1100, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.035);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      // Enemy kill POKEY burst (distinct tones by class)
+      playEnemyKill(kind) {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+
+        // Pitched square sweep
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = kind === "fuseball" ? "sawtooth" : "square";
+
+        const startFreq =
+          kind === "fuseball" ? 1320 :
+          kind === "pulsar" ? 980 :
+          kind === "tanker" ? 540 :
+          kind === "spiker" ? 760 : 660;
+        const endFreq =
+          kind === "tanker" ? 190 :
+          kind === "fuseball" ? 280 : 120;
+        const dur = kind === "tanker" ? 0.20 : 0.16;
+
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+
+        // POKEY poly noise crunch
+        if (this.noiseBuffer) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.playbackRate.setValueAtTime(kind === "tanker" ? 0.35 : 0.62, now);
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = kind === "fuseball" ? 1400 : 750;
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.18, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.masterGain);
+          src.start(now, Math.random() * 0.5, dur + 0.02);
+        }
+      }
+
+      // Flipper enemy fire ping
+      playEnemyFire() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.055);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+
+      // Iconic Tempest Superzapper massive electric discharge!
+      playSuperzapper(fullClear) {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const dur = fullClear ? 0.62 : 0.30;
+
+        const freqs = fullClear ? [220, 330, 520, 880] : [360, 640];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx % 2 === 0 ? "sawtooth" : "square";
+          osc.frequency.setValueAtTime(f * 2.2, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.45, now + dur);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        });
+
+        if (this.noiseBuffer) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.playbackRate.setValueAtTime(0.85, now);
+          src.playbackRate.exponentialRampToValueAtTime(0.24, now + dur);
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.26, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(nGain);
+          nGain.connect(this.masterGain);
+          src.start(now, Math.random() * 0.5, dur + 0.02);
+        }
+      }
+
+      // Pulsar electric lane shock buzz
+      playPulsarShock() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(145, now);
+        lfo.type = "square";
+        lfo.frequency.setValueAtTime(34, now);
+        lfoGain.gain.setValueAtTime(75, now);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 0.38);
+        lfo.stop(now + 0.38);
+      }
+
+      // Iconic Flipper capture wail ("WHOOP-WHOOP-WHOOP" spiral)
+      playCaptureWail() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        for (let i = 0; i < 4; i++) {
+          const t = now + i * 0.14;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(980 - i * 110, t);
+          osc.frequency.exponentialRampToValueAtTime(220, t + 0.12);
+          gain.gain.setValueAtTime(0.24, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.14);
+        }
+      }
+
+      // Massive Blaster explosion
+      playPlayerDeath() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.72);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.76);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.78);
+
+        if (this.noiseBuffer) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.playbackRate.setValueAtTime(0.32, now);
+          src.playbackRate.exponentialRampToValueAtTime(0.10, now + 0.85);
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(620, now);
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.42, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          src.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.masterGain);
+          src.start(now, Math.random() * 0.4, 0.88);
+        }
+      }
+
+      // Iconic Tempest Warp Tube zoom arpeggio & rising sweep!
+      playWarpTunnel() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const dur = 1.45;
+
+        // Dual rising POKEY harmonies
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc1.type = "sawtooth";
+        osc2.type = "square";
+
+        osc1.frequency.setValueAtTime(110, now);
+        osc1.frequency.exponentialRampToValueAtTime(1240, now + dur);
+        osc2.frequency.setValueAtTime(165, now);
+        osc2.frequency.exponentialRampToValueAtTime(1860, now + dur);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.14);
+        gain.gain.setValueAtTime(0.18, now + dur - 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.04);
+        osc2.stop(now + dur + 0.04);
+
+        // Stepped POKEY warp notes overlaid
+        const notes = [220, 277, 330, 440, 554, 659, 880, 1109, 1318];
+        notes.forEach((n, idx) => {
+          const t = now + idx * 0.14;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = "square";
+          o.frequency.setValueAtTime(n, t);
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          o.connect(g);
+          g.connect(this.masterGain);
+          o.start(t);
+          o.stop(t + 0.13);
+        });
+      }
+
+      // Coin insert / Extra life / UI chimes
+      playCoin() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const notes = [988, 1319];
+        notes.forEach((freq, i) => {
+          const t = now + i * 0.075;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.15);
+        });
+      }
+
+      playExtraLife() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const notes = [523, 659, 784, 1047, 784, 1047];
+        notes.forEach((freq, i) => {
+          const t = now + i * 0.085;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.20, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.10);
+        });
+      }
+
+      playUiTick(freq = 680) {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      }
+
+      playGameStart() {
+        if (this.muted || !this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const notes = [330, 440, 554, 659, 880];
+        notes.forEach((freq, i) => {
+          const t = now + i * 0.06;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.13);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. TEMPEST ARCADE ENGINE (MATHBOX 3D PROJECTION + FULL WAVE STATE)
+    // =========================================================================
+    class TempestEngine {
+      constructor(canvas, audio) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.audio = audio;
+
+        // Cabinet DIP & settings
+        this.difficulty = this.loadDifficulty();
+        this.dipLives = 3;
+        this.dipBonus = 20000;
+        this.spinnerEnabled = true;
+        this.phosphorMode = "bloom";
+        this.dipStartLevelsMode = "authentic"; // "authentic" | "all"
+        this.credits = 2; // Pre-loaded for instant play + COIN adds more
+        this.paused = false;
+        this.needsHardClear = true;
+
+        // Persistent High Scores & Highest Unlocked Level
+        this.highTable = this.loadHighTable();
+        this.hiScore = this.computeTopScore();
+        this.highestLevelReached = this.loadHighestLevel();
+
+        // Game state machine:
+        // "ATTRACT" | "LEVEL_SELECT" | "PLAYER_BANNER" | "LEVEL_INTRO" |
+        // "PLAYING" | "PLAYER_DYING" | "WARP" | "GAME_OVER" | "HIGH_SCORE_ENTRY"
+        this.mode = "ATTRACT";
+        this.tick = 0;
+        this.modeTimer = 0;
+
+        // Attract mode sub-pages (0 = 3D Logo, 1 = Live AI Demo, 2 = High Scores)
+        this.attractPage = 0;
+        this.attractTimer = 0;
+
+        // Players (1P or 2P alternating)
+        this.numPlayers = 1;
+        this.activePlayerIdx = 0;
+        this.players = [this.createPlayerState(1), this.createPlayerState(2)];
+
+        // Level Select ("Rate Yourself") state
+        this.selectableLevels = [1, 3, 5, 7, 9];
+        this.selectedLevelIdx = 0;
+        this.levelSelectTimer = 0;
+
+        // Active Web & 3D Tunnel camera state
+        this.level = 1;
+        this.web = WEB_GEOMETRIES[0];
+        this.palette = COLOR_BANKS[0];
+        this.warpOffset = 0;       // 0 = normal play; <0 = intro zoom-in; >0 = warp zoom-out
+        this.webFlashTimer = 0;    // Superzapper / Pulsar flash
+        this.webFlashColor = "#ffffff";
+        this.screenShake = 0;
+
+        // Blaster state
+        this.blaster = {
+          lane: 0,
+          visualLane: 0,           // Smoothly interpolated visual lane
+          alive: true,
+          capturedBy: null,        // Flipper reference during capture pull-down
+          captureDepth: 0,
+          fireCooldown: 0,
+          moveAccum: 0,            // Keyboard hold repeat accumulator
+          spinnerAccum: 0,         // Mouse/wheel fractional lane accumulator
+          invulnTimer: 0
+        };
+
+        // Superzapper state (2 uses per level: 2 = FULL CLEAR, 1 = SINGLE ZAP, 0 = EMPTY)
+        this.superzapperCharges = 2;
+        this.zapArcs = [];
+
+        // Entities
+        this.playerShots = [];
+        this.enemyShots = [];
+        this.enemies = [];
+        this.spikes = new Array(NUM_LANES).fill(0); // Spike length per lane (0..0.90 from pit depth 1.0 toward rim)
+        this.particles = [];
+        this.floatingScores = [];
+
+        // Wave Spawner
+        this.spawnQueue = [];
+        this.spawnTimer = 0;
+        this.waveClearedTimer = 0;
+        this.pendingSkipBonus = 0;
+
+        // Inputs
+        this.inputs = {
+          left: false,
+          right: false,
+          fire: false,
+          zap: false
+        };
+        this.prevInputs = {
+          left: false,
+          right: false,
+          fire: false,
+          zap: false
+        };
+        this.fireEdge = false;
+        this.zapEdge = false;
+
+        // High score initials entry
+        this.hsEntry = {
+          active: false,
+          playerIdx: 0,
+          score: 0,
+          chars: ["A", "A", "A"],
+          cursor: 0,
+          alphabet: "ABCDEFGHIJKLMNOPQRSTUVWXYZ ",
+          letterIdx: 0,
+          stepCooldown: 0
+        };
+
+        // Start in Attract Mode with demo web ready
+        this.initAttractMode();
+      }
+
+      // -----------------------------------------------------------------------
+      // Persistence Helpers
+      // -----------------------------------------------------------------------
+      loadDifficulty() {
+        try {
+          const saved = localStorage.getItem(DIFFICULTY_STORAGE_KEY);
+          if (saved && DIFFICULTY_PRESETS[saved]) return saved;
+        } catch {}
+        return "normal";
+      }
+
+      saveDifficulty() {
+        try {
+          localStorage.setItem(DIFFICULTY_STORAGE_KEY, this.difficulty);
+        } catch {}
+      }
+
+      loadHighestLevel() {
+        try {
+          const val = parseInt(localStorage.getItem(MAX_LEVEL_STORAGE_KEY), 10);
+          if (Number.isFinite(val) && val >= 1 && val <= 99) return val;
+        } catch {}
+        return 9;
+      }
+
+      saveHighestLevel() {
+        try {
+          localStorage.setItem(MAX_LEVEL_STORAGE_KEY, String(this.highestLevelReached));
+        } catch {}
+      }
+
+      loadHighTable() {
+        try {
+          const raw = localStorage.getItem(HIGH_TABLE_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed
+                .filter(e => e && typeof e.score === "number" && typeof e.initials === "string")
+                .slice(0, 8);
+            }
+          }
+        } catch {}
+        return DEFAULT_HIGH_SCORES.map(e => ({ ...e }));
+      }
+
+      saveHighTable() {
+        try {
+          localStorage.setItem(HIGH_TABLE_STORAGE_KEY, JSON.stringify(this.highTable));
+          localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+        } catch {}
+      }
+
+      computeTopScore() {
+        let top = 0;
+        for (const row of this.highTable) {
+          if (row.score > top) top = row.score;
+        }
+        try {
+          const stored = parseInt(localStorage.getItem(STORAGE_KEY), 10);
+          if (Number.isFinite(stored) && stored > top) top = stored;
+        } catch {}
+        return top;
+      }
+
+      getPreset() {
+        return DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.normal;
+      }
+
+      setDifficulty(diff) {
+        if (!DIFFICULTY_PRESETS[diff]) return;
+        this.difficulty = diff;
+        this.saveDifficulty();
+      }
+
+      cycleDifficulty() {
+        const idx = DIFFICULTY_ORDER.indexOf(this.difficulty);
+        const next = DIFFICULTY_ORDER[(idx + 1) % DIFFICULTY_ORDER.length];
+        this.setDifficulty(next);
+      }
+
+      createPlayerState(num) {
+        return {
+          num,
+          score: 0,
+          lives: this.dipLives,
+          nextBonusScore: this.dipBonus > 0 ? this.dipBonus : Infinity,
+          level: 1,
+          startLevel: 1,
+          skipBonusPending: 0,
+          spikes: new Array(NUM_LANES).fill(0),
+          superzapperCharges: 2,
+          blasterLane: 0,
+          alive: true
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // Cabinet Actions (Coin, Start, Reset, Pause)
+      // -----------------------------------------------------------------------
+      insertCoin() {
+        this.credits = Math.min(99, this.credits + 1);
+        this.audio.playCoin();
+      }
+
+      togglePause() {
+        if (this.mode === "ATTRACT" || this.mode === "GAME_OVER" || this.mode === "HIGH_SCORE_ENTRY") return;
+        this.paused = !this.paused;
+        this.audio.playUiTick(this.paused ? 440 : 660);
+      }
+
+      resetCabinet() {
+        this.paused = false;
+        this.credits = Math.max(2, this.credits);
+        this.initAttractMode();
+        this.needsHardClear = true;
+      }
+
+      resetHighScores() {
+        this.highTable = DEFAULT_HIGH_SCORES.map(e => ({ ...e }));
+        this.hiScore = this.computeTopScore();
+        this.highestLevelReached = 9;
+        try {
+          localStorage.removeItem(HIGH_TABLE_STORAGE_KEY);
+          localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+          localStorage.setItem(MAX_LEVEL_STORAGE_KEY, "9");
+        } catch {}
+        this.audio.playUiTick(520);
+      }
+
+      startGame(numPlayers) {
+        const needed = numPlayers === 2 ? 2 : 1;
+        if (this.credits < needed) {
+          // Auto-insert credit for smooth web-arcade UX if empty
+          this.credits = needed;
+        }
+        this.credits = Math.max(0, this.credits - needed);
+        this.paused = false;
+        this.numPlayers = needed;
+        this.activePlayerIdx = 0;
+        this.players = [this.createPlayerState(1), this.createPlayerState(2)];
+        this.audio.playGameStart();
+        this.enterLevelSelect();
+      }
+
+      buildSelectableLevels() {
+        const base = [1, 3, 5, 7, 9];
+        if (this.dipStartLevelsMode === "all") {
+          return [1, 3, 5, 7, 9, 13, 17, 24, 33, 49, 65, 81];
+        }
+        const candidates = [11, 13, 15, 17, 20, 24, 28, 33, 40, 49, 65, 81];
+        for (const lvl of candidates) {
+          if (lvl <= this.highestLevelReached) base.push(lvl);
+        }
+        return base;
+      }
+
+      enterLevelSelect() {
+        this.mode = "LEVEL_SELECT";
+        this.selectableLevels = this.buildSelectableLevels();
+        this.selectedLevelIdx = 0;
+        this.levelSelectTimer = 60 * 12; // 12 second auto-launch timer
+        this.needsHardClear = true;
+        this.previewSelectedWeb();
+      }
+
+      previewSelectedWeb() {
+        const lvl = this.selectableLevels[this.selectedLevelIdx] || 1;
+        this.level = lvl;
+        this.web = this.getWebForLevel(lvl);
+        this.palette = this.getPaletteForLevel(lvl);
+        this.warpOffset = 0;
+      }
+
+      confirmLevelSelect() {
+        const chosen = this.selectableLevels[this.selectedLevelIdx] || 1;
+        const skipBonus = LEVEL_SKIP_BONUS[chosen] || Math.max(0, (chosen - 1) * 4000);
+        for (let i = 0; i < this.numPlayers; i++) {
+          this.players[i].level = chosen;
+          this.players[i].startLevel = chosen;
+          this.players[i].skipBonusPending = skipBonus;
+          this.players[i].blasterLane = this.getWebForLevel(chosen).startLane;
+        }
+        this.audio.playUiTick(960);
+        this.beginPlayerTurn(0, true);
+      }
+
+      beginPlayerTurn(playerIdx, isFreshLevel) {
+        this.activePlayerIdx = playerIdx;
+        const p = this.players[playerIdx];
+        this.level = p.level;
+        this.web = this.getWebForLevel(this.level);
+        this.palette = this.getPaletteForLevel(this.level);
+        this.spikes = p.spikes.slice();
+        this.superzapperCharges = p.superzapperCharges;
+
+        this.blaster.lane = p.blasterLane;
+        this.blaster.visualLane = p.blasterLane;
+        this.blaster.alive = true;
+        this.blaster.capturedBy = null;
+        this.blaster.captureDepth = 0;
+        this.blaster.fireCooldown = 0;
+        this.blaster.invulnTimer = 50;
+
+        this.playerShots = [];
+        this.enemyShots = [];
+        this.particles = [];
+        this.floatingScores = [];
+        this.zapArcs = [];
+        this.webFlashTimer = 0;
+        this.screenShake = 0;
+
+        if (isFreshLevel) {
+          this.spikes = new Array(NUM_LANES).fill(0);
+          p.spikes = this.spikes.slice();
+          this.superzapperCharges = 2;
+          p.superzapperCharges = 2;
+          this.setupWave(this.level, false);
+        } else {
+          // Resuming level after a death: clear active rim threats, keep spikes & remaining wave
+          this.enemies = [];
+          this.setupWave(this.level, false, true);
+        }
+
+        if (this.numPlayers === 2) {
+          this.mode = "PLAYER_BANNER";
+          this.modeTimer = 85;
+          this.warpOffset = -5.8;
+        } else {
+          this.mode = "LEVEL_INTRO";
+          this.modeTimer = 46;
+          this.warpOffset = -5.8;
+        }
+        this.needsHardClear = true;
+      }
+
+      getWebForLevel(lvl) {
+        const idx = (Math.max(1, lvl) - 1) % WEB_GEOMETRIES.length;
+        return WEB_GEOMETRIES[idx];
+      }
+
+      getPaletteForLevel(lvl) {
+        const bank = Math.floor((Math.max(1, lvl) - 1) / 16) % COLOR_BANKS.length;
+        return COLOR_BANKS[bank];
+      }
+
+      // -----------------------------------------------------------------------
+      // Attract Mode & Demo AI
+      // -----------------------------------------------------------------------
+      initAttractMode() {
+        this.mode = "ATTRACT";
+        this.attractPage = 0;
+        this.attractTimer = 0;
+        this.setupAttractDemoWeb(1);
+      }
+
+      setupAttractDemoWeb(lvl) {
+        this.level = lvl;
+        this.web = this.getWebForLevel(lvl);
+        this.palette = this.getPaletteForLevel(lvl);
+        this.warpOffset = 0;
+        this.spikes = new Array(NUM_LANES).fill(0);
+        this.playerShots = [];
+        this.enemyShots = [];
+        this.enemies = [];
+        this.particles = [];
+        this.floatingScores = [];
+        this.zapArcs = [];
+        this.superzapperCharges = 2;
+        this.blaster.lane = this.web.startLane;
+        this.blaster.visualLane = this.web.startLane;
+        this.blaster.alive = true;
+        this.blaster.capturedBy = null;
+        this.blaster.fireCooldown = 0;
+        this.setupWave(lvl, true);
+      }
+
+      // -----------------------------------------------------------------------
+      // Wave Generation (Authentic 1981 Enemy Progression)
+      // -----------------------------------------------------------------------
+      setupWave(lvl, isAttract, isRetry = false) {
+        const preset = this.getPreset();
+        this.enemies = [];
+        this.spawnQueue = [];
+        this.waveClearedTimer = 0;
+
+        // Number of enemies scales smoothly with level & difficulty
+        const baseCount = Math.min(34, 8 + Math.floor(lvl * 1.45));
+        const total = Math.max(6, Math.round(baseCount * preset.waveCountScale * (isRetry ? 0.65 : 1.0)));
+
+        const allowTankers = lvl >= preset.tankerStartLevel;
+        const allowSpikers = lvl >= preset.spikerStartLevel;
+        const allowFuseballs = lvl >= preset.fuseballStartLevel;
+        const allowPulsars = lvl >= preset.pulsarStartLevel;
+
+        // Determine tanker payload class by level (authentic Tempest progression)
+        const getTankerPayload = () => {
+          if (allowPulsars && Math.random() < 0.36) return "pulsar";
+          if (allowFuseballs && Math.random() < 0.42) return "fuseball";
+          return "flipper";
+        };
+
+        for (let i = 0; i < total; i++) {
+          const r = Math.random();
+          let type = "flipper";
+          let payload = "flipper";
+
+          if (allowPulsars && r < 0.17) {
+            type = "pulsar";
+          } else if (allowFuseballs && r < 0.32) {
+            type = "fuseball";
+          } else if (allowSpikers && r < 0.50) {
+            type = "spiker";
+          } else if (allowTankers && r < 0.72) {
+            type = "tanker";
+            payload = getTankerPayload();
+          } else {
+            type = "flipper";
+          }
+
+          // Guarantee early signature enemies appear cleanly on their debut levels
+          if (lvl === preset.tankerStartLevel && i === 2) {
+            type = "tanker";
+            payload = "flipper";
+          } else if (lvl === preset.spikerStartLevel && i === 3) {
+            type = "spiker";
+          } else if (lvl === preset.fuseballStartLevel && i === 3) {
+            type = "fuseball";
+          } else if (lvl === preset.pulsarStartLevel && i === 3) {
+            type = "pulsar";
+          }
+
+          this.spawnQueue.push({
+            type,
+            payload,
+            lane: Math.floor(Math.random() * NUM_LANES)
+          });
+        }
+
+        // Pre-seed a few pit stars / early enemies so wave starts energetically
+        this.spawnTimer = isAttract ? 24 : 36;
+      }
+
+      spawnEnemyFromQueue(isAttract) {
+        if (this.spawnQueue.length === 0) return;
+        const spec = this.spawnQueue.shift();
+        const preset = this.getPreset();
+        const lvlBoost = 1 + Math.min(1.65, (this.level - 1) * 0.032);
+        const speedMult = preset.enemySpeedScale * lvlBoost * (isAttract ? 0.85 : 1.0);
+
+        const e = {
+          id: Math.random(),
+          type: spec.type,
+          payload: spec.payload || "flipper",
+          lane: spec.lane,
+          // Fuseballs ride lane divider rails (railIndex 0..16), others ride lane centers
+          rail: spec.lane,
+          depth: 1.02, // 1.0 = far pit, 0.0 = rim
+          speed: 0.0046 * speedMult,
+          dir: Math.random() < 0.5 ? -1 : 1,
+          // Flipping animation state (Flippers & Pulsars)
+          flipping: false,
+          flipFromLane: spec.lane,
+          flipToLane: spec.lane,
+          flipProgress: 0,
+          flipCooldown: Math.round((44 + Math.random() * 65) * preset.flipCooldownScale),
+          // Firing cooldown
+          fireCooldown: Math.round((58 + Math.random() * 95) / preset.enemyShotRateScale),
+          // Spiker state
+          spikerPeakDepth: 0.16 + Math.random() * 0.44,
+          spikerRetreating: false,
+          // Fuseball state
+          fuseShiftTimer: 26 + Math.floor(Math.random() * 35),
+          fuseCrossing: false,
+          fuseCrossProgress: 0,
+          fuseCrossDir: 1,
+          fuseRetreat: false,
+          // Pulsar state
+          pulsarState: "idle", // "idle" | "charging" | "shocking"
+          pulsarTimer: 75 + Math.floor(Math.random() * 75),
+          // Visual spin phase
+          phase: Math.random() * Math.PI * 2,
+          // Rim capture grace timer
+          rimContactTimer: 0
+        };
+
+        if (e.type === "tanker") {
+          e.speed = 0.0042 * speedMult;
+        } else if (e.type === "spiker") {
+          e.speed = 0.0054 * speedMult;
+        } else if (e.type === "fuseball") {
+          e.speed = 0.0050 * speedMult;
+        } else if (e.type === "pulsar") {
+          e.speed = 0.0040 * speedMult;
+        }
+
+        this.enemies.push(e);
+      }
+
+      // -----------------------------------------------------------------------
+      // Lane Wrapping / Clamping Helpers
+      // -----------------------------------------------------------------------
+      stepLane(lane, delta) {
+        if (this.web.closed) {
+          return (lane + delta + NUM_LANES) % NUM_LANES;
+        }
+        return Math.max(0, Math.min(NUM_LANES - 1, lane + delta));
+      }
+
+      shortestLaneDelta(fromLane, toLane) {
+        if (!this.web.closed) {
+          return toLane - fromLane;
+        }
+        let d = (toLane - fromLane) % NUM_LANES;
+        if (d > NUM_LANES / 2) d -= NUM_LANES;
+        if (d < -NUM_LANES / 2) d += NUM_LANES;
+        return d;
+      }
+
+      // -----------------------------------------------------------------------
+      // 3D Mathbox Perspective Projection
+      // -----------------------------------------------------------------------
+      projectVertex(vertIdx, depth, webOverride, warpOverride) {
+        const web = webOverride || this.web;
+        const warp = warpOverride !== undefined ? warpOverride : this.warpOffset;
+        const v = web.verts[vertIdx % web.verts.length];
+
+        // Subtle authentic 3D tube parallax lean toward the Blaster
+        let leanX = 0;
+        let leanY = 0;
+        if (!webOverride && this.mode !== "LEVEL_SELECT") {
+          const bLane = Math.floor(this.blaster.lane) % NUM_LANES;
+          const bv0 = web.verts[bLane];
+          const bv1 = web.verts[(bLane + 1) % web.verts.length];
+          const bx = (bv0[0] + bv1[0]) * 0.5;
+          const by = (bv0[1] + bv1[1]) * 0.5;
+          leanX = -bx * 24;
+          leanY = -by * 16;
+        }
+
+        const zNear = 1.0;
+        const z = zNear + depth * web.depth - warp;
+        if (z <= 0.06) {
+          return { x: SCREEN_W * 0.5, y: web.vanishY, s: 16, z, behind: true };
+        }
+        const s = zNear / z;
+        const cx = SCREEN_W * 0.5;
+        const vx = cx + leanX;
+        const vy = web.vanishY + leanY;
+
+        const rimX = cx + v[0] * web.scaleX;
+        const rimY = web.centerY + v[1] * web.scaleY;
+
+        return {
+          x: vx + (rimX - vx) * s,
+          y: vy + (rimY - vy) * s,
+          s,
+          z,
+          behind: false
+        };
+      }
+
+      // Get screen-space lane frame at given depth: left rail, right rail, center, width, inward normal
+      getLaneFrame(laneIdx, depth, webOverride, warpOverride) {
+        const web = webOverride || this.web;
+        const l = ((laneIdx % NUM_LANES) + NUM_LANES) % NUM_LANES;
+        const p0 = this.projectVertex(l, depth, web, warpOverride);
+        const p1 = this.projectVertex(l + 1, depth, web, warpOverride);
+        const mx = (p0.x + p1.x) * 0.5;
+        const my = (p0.y + p1.y) * 0.5;
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        const width = Math.hypot(dx, dy);
+        const tx = width > 0.001 ? dx / width : 1;
+        const ty = width > 0.001 ? dy / width : 0;
+
+        // Use precomputed web inward normal projected into screen direction
+        const wn = web.laneNormals[l];
+        let nx = ty;
+        let ny = -tx;
+        if (nx * wn[0] + ny * wn[1] < 0) {
+          nx = -nx;
+          ny = -ny;
+        }
+
+        return {
+          p0,
+          p1,
+          mx,
+          my,
+          tx,
+          ty,
+          nx,
+          ny,
+          width,
+          s: (p0.s + p1.s) * 0.5,
+          behind: p0.behind || p1.behind
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // Scoring & Extra Lives
+      // -----------------------------------------------------------------------
+      addScore(pts, x, y, showFloat = false) {
+        if (this.mode === "ATTRACT") return;
+        const p = this.players[this.activePlayerIdx];
+        p.score += pts;
+        if (p.score > this.hiScore) {
+          this.hiScore = p.score;
+          try {
+            localStorage.setItem(STORAGE_KEY, String(this.hiScore));
+          } catch {}
+        }
+        if (this.dipBonus > 0 && p.score >= p.nextBonusScore) {
+          p.lives = Math.min(6, p.lives + 1);
+          p.nextBonusScore += this.dipBonus;
+          this.audio.playExtraLife();
+          this.floatingScores.push({
+            text: "1UP",
+            x: SCREEN_W * 0.5,
+            y: 160,
+            color: "#32ff52",
+            life: 75,
+            maxLife: 75
+          });
+        }
+        if (showFloat && x !== undefined && y !== undefined) {
+          this.floatingScores.push({
+            text: String(pts),
+            x,
+            y,
+            color: "#ffffff",
+            life: 44,
+            maxLife: 44
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Player Actions: Spinner Move, Fire, Superzapper
+      // -----------------------------------------------------------------------
+      applySpinnerDelta(deltaLanes) {
+        if (this.paused) return;
+        if (this.mode === "LEVEL_SELECT") {
+          this.blaster.spinnerAccum += deltaLanes;
+          while (this.blaster.spinnerAccum >= 1) {
+            this.blaster.spinnerAccum -= 1;
+            this.stepLevelSelect(1);
+          }
+          while (this.blaster.spinnerAccum <= -1) {
+            this.blaster.spinnerAccum += 1;
+            this.stepLevelSelect(-1);
+          }
+          return;
+        }
+        if (this.mode === "HIGH_SCORE_ENTRY") {
+          this.blaster.spinnerAccum += deltaLanes;
+          while (this.blaster.spinnerAccum >= 1) {
+            this.blaster.spinnerAccum -= 1;
+            this.stepHighScoreLetter(1);
+          }
+          while (this.blaster.spinnerAccum <= -1) {
+            this.blaster.spinnerAccum += 1;
+            this.stepHighScoreLetter(-1);
+          }
+          return;
+        }
+        if ((this.mode !== "PLAYING" && this.mode !== "WARP") || !this.blaster.alive || this.blaster.capturedBy) {
+          return;
+        }
+        this.blaster.spinnerAccum += deltaLanes;
+        while (this.blaster.spinnerAccum >= 1) {
+          this.blaster.spinnerAccum -= 1;
+          this.moveBlaster(1);
+        }
+        while (this.blaster.spinnerAccum <= -1) {
+          this.blaster.spinnerAccum += 1;
+          this.moveBlaster(-1);
+        }
+      }
+
+      moveBlaster(dir) {
+        const prev = this.blaster.lane;
+        const next = this.stepLane(prev, dir);
+        if (next !== prev) {
+          this.blaster.lane = next;
+          this.audio.playMoveTick(next);
+        }
+      }
+
+      fireBlaster(isAttract = false) {
+        const preset = this.getPreset();
+        if (!this.blaster.alive || this.blaster.capturedBy) return;
+        if (this.playerShots.length >= preset.maxPlayerShots) return;
+        if (this.blaster.fireCooldown > 0) return;
+
+        this.playerShots.push({
+          lane: this.blaster.lane,
+          depth: 0.02,
+          speed: 0.044
+        });
+        this.blaster.fireCooldown = 6; // Crisp rapid-fire cadence
+        if (!isAttract) {
+          this.audio.playFire();
+        }
+      }
+
+      triggerSuperzapper(isAttract = false) {
+        if (this.mode !== "PLAYING" && !isAttract) return;
+        if (!this.blaster.alive || this.blaster.capturedBy) return;
+        if (this.superzapperCharges <= 0) return;
+
+        const isFullClear = this.superzapperCharges === 2;
+        this.superzapperCharges--;
+        if (!isAttract) {
+          this.players[this.activePlayerIdx].superzapperCharges = this.superzapperCharges;
+          this.audio.playSuperzapper(isFullClear);
+        }
+
+        this.webFlashTimer = isFullClear ? 22 : 12;
+        this.webFlashColor = isFullClear ? "#ffffff" : "#40f0ff";
+        this.screenShake = isFullClear ? 10 : 5;
+
+        // Authentic 1981 Atari Tempest Superzapper:
+        // 1st use destroys ALL enemies currently on the web (without awarding kill points)
+        // 2nd use destroys ONE random enemy on the web
+        const activeEnemies = this.enemies.filter(e => e.depth <= 1.0);
+        if (isFullClear) {
+          for (const e of this.enemies) {
+            const pos = this.getEnemyScreenPos(e);
+            this.spawnExplosion(pos.x, pos.y, this.getEnemyColor(e), 10);
+            this.zapArcs.push({
+              x: pos.x,
+              y: pos.y,
+              life: 16
+            });
+          }
+          this.enemies = [];
+          this.enemyShots = [];
+        } else if (activeEnemies.length > 0) {
+          const victim = activeEnemies[Math.floor(Math.random() * activeEnemies.length)];
+          const pos = this.getEnemyScreenPos(victim);
+          this.spawnExplosion(pos.x, pos.y, this.getEnemyColor(victim), 12);
+          this.zapArcs.push({ x: pos.x, y: pos.y, life: 16 });
+          this.enemies = this.enemies.filter(e => e !== victim);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Explosions & Visual FX
+      // -----------------------------------------------------------------------
+      spawnExplosion(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+          const sp = 1.6 + Math.random() * 5.2;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            color: i % 3 === 0 ? "#ffffff" : color,
+            life: 18 + Math.floor(Math.random() * 18),
+            maxLife: 36,
+            len: 5 + Math.random() * 10
+          });
+        }
+      }
+
+      getEnemyColor(e) {
+        if (e.type === "flipper") return this.palette.flipper;
+        if (e.type === "tanker") return this.palette.tanker;
+        if (e.type === "spiker") return this.palette.spiker;
+        if (e.type === "pulsar") return e.pulsarState === "shocking" ? this.palette.pulsarShock : this.palette.pulsar;
+        if (e.type === "fuseball") return FUSEBALL_COLORS[Math.floor(this.tick / 3) % FUSEBALL_COLORS.length];
+        return "#ffffff";
+      }
+
+      getEnemyScreenPos(e) {
+        if (e.type === "fuseball") {
+          const railVert = e.rail % this.web.verts.length;
+          if (e.fuseCrossing) {
+            const nextVert = this.web.closed
+              ? (railVert + e.fuseCrossDir + NUM_LANES) % NUM_LANES
+              : Math.max(0, Math.min(this.web.verts.length - 1, railVert + e.fuseCrossDir));
+            const pA = this.projectVertex(railVert, e.depth);
+            const pB = this.projectVertex(nextVert, e.depth);
+            const t = e.fuseCrossProgress;
+            return {
+              x: pA.x + (pB.x - pA.x) * t,
+              y: pA.y + (pB.y - pA.y) * t,
+              s: (pA.s + pB.s) * 0.5
+            };
+          }
+          const p = this.projectVertex(railVert, e.depth);
+          return { x: p.x, y: p.y, s: p.s };
+        }
+        if (e.flipping) {
+          const fA = this.getLaneFrame(e.flipFromLane, e.depth);
+          const fB = this.getLaneFrame(e.flipToLane, e.depth);
+          const t = e.flipProgress;
+          return {
+            x: fA.mx + (fB.mx - fA.mx) * t,
+            y: fA.my + (fB.my - fA.my) * t,
+            s: (fA.s + fB.s) * 0.5
+          };
+        }
+        const f = this.getLaneFrame(e.lane, e.depth);
+        return { x: f.mx, y: f.my, s: f.s };
+      }
+
+      // -----------------------------------------------------------------------
+      // Level Select Controls
+      // -----------------------------------------------------------------------
+      stepLevelSelect(dir) {
+        const len = this.selectableLevels.length;
+        this.selectedLevelIdx = (this.selectedLevelIdx + dir + len) % len;
+        this.previewSelectedWeb();
+        this.audio.playUiTick(520 + this.selectedLevelIdx * 45);
+      }
+
+      // -----------------------------------------------------------------------
+      // High Score Initials Entry
+      // -----------------------------------------------------------------------
+      checkHighScoreQualification(playerIdx) {
+        const score = this.players[playerIdx].score;
+        if (score <= 0) return false;
+        if (this.highTable.length < 8) return true;
+        return score > this.highTable[this.highTable.length - 1].score;
+      }
+
+      enterHighScoreEntry(playerIdx) {
+        this.mode = "HIGH_SCORE_ENTRY";
+        this.hsEntry.active = true;
+        this.hsEntry.playerIdx = playerIdx;
+        this.hsEntry.score = this.players[playerIdx].score;
+        this.hsEntry.chars = ["A", "A", "A"];
+        this.hsEntry.cursor = 0;
+        this.hsEntry.letterIdx = 0;
+        this.hsEntry.stepCooldown = 0;
+        this.needsHardClear = true;
+      }
+
+      stepHighScoreLetter(dir) {
+        const alpha = this.hsEntry.alphabet;
+        this.hsEntry.letterIdx = (this.hsEntry.letterIdx + dir + alpha.length) % alpha.length;
+        this.hsEntry.chars[this.hsEntry.cursor] = alpha[this.hsEntry.letterIdx];
+        this.audio.playUiTick(620);
+      }
+
+      typeHighScoreChar(ch) {
+        const up = ch.toUpperCase();
+        const idx = this.hsEntry.alphabet.indexOf(up);
+        if (idx === -1) return;
+        this.hsEntry.chars[this.hsEntry.cursor] = up;
+        this.hsEntry.letterIdx = idx;
+        this.confirmHighScoreChar();
+      }
+
+      backspaceHighScoreChar() {
+        if (this.hsEntry.cursor > 0) {
+          this.hsEntry.cursor--;
+          const idx = this.hsEntry.alphabet.indexOf(this.hsEntry.chars[this.hsEntry.cursor]);
+          this.hsEntry.letterIdx = Math.max(0, idx);
+          this.audio.playUiTick(420);
+        }
+      }
+
+      confirmHighScoreChar() {
+        this.audio.playUiTick(880);
+        if (this.hsEntry.cursor < 2) {
+          this.hsEntry.cursor++;
+          const idx = this.hsEntry.alphabet.indexOf(this.hsEntry.chars[this.hsEntry.cursor]);
+          this.hsEntry.letterIdx = Math.max(0, idx);
+        } else {
+          // Commit high score entry
+          const initials = this.hsEntry.chars.join("").trim() || "AAA";
+          this.highTable.push({ initials: initials.padEnd(3, " "), score: this.hsEntry.score });
+          this.highTable.sort((a, b) => b.score - a.score);
+          this.highTable = this.highTable.slice(0, 8);
+          this.hiScore = this.computeTopScore();
+          this.saveHighTable();
+          this.hsEntry.active = false;
+
+          // If 2P mode and Player 2 also qualified
+          if (this.numPlayers === 2 && this.hsEntry.playerIdx === 0 && this.checkHighScoreQualification(1)) {
+            this.enterHighScoreEntry(1);
+          } else {
+            this.initAttractMode();
+            this.attractPage = 2; // Show updated High Scores table immediately!
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Main 60Hz Fixed-Timestep Simulation
+      // -----------------------------------------------------------------------
+      stepFrame() {
+        if (this.paused) return;
+        this.tick++;
+
+        if (this.webFlashTimer > 0) this.webFlashTimer--;
+        if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - 0.6);
+
+        // Compute rising edges for discrete presses
+        const leftEdge = this.inputs.left && !this.prevInputs.left;
+        const rightEdge = this.inputs.right && !this.prevInputs.right;
+        const fireEdge = this.fireEdge || (this.inputs.fire && !this.prevInputs.fire);
+        const zapEdge = this.zapEdge || (this.inputs.zap && !this.prevInputs.zap);
+        this.fireEdge = false;
+        this.zapEdge = false;
+
+        this.stepParticles();
+        this.stepFloatingScores();
+        this.stepZapArcs();
+
+        if (this.mode === "ATTRACT") {
+          this.stepAttractMode();
+        } else if (this.mode === "LEVEL_SELECT") {
+          this.stepLevelSelectMode(leftEdge, rightEdge, fireEdge);
+        } else if (this.mode === "PLAYER_BANNER") {
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            this.mode = "LEVEL_INTRO";
+            this.modeTimer = 46;
+          }
+        } else if (this.mode === "LEVEL_INTRO") {
+          this.modeTimer--;
+          this.warpOffset += (0 - this.warpOffset) * 0.16;
+          if (this.modeTimer <= 0) {
+            this.warpOffset = 0;
+            this.mode = "PLAYING";
+          }
+        } else if (this.mode === "PLAYING") {
+          this.stepGameplay(false, leftEdge, rightEdge, fireEdge, zapEdge);
+        } else if (this.mode === "PLAYER_DYING") {
+          this.stepPlayerDying();
+        } else if (this.mode === "WARP") {
+          this.stepWarpTunnel(leftEdge, rightEdge, fireEdge);
+        } else if (this.mode === "GAME_OVER") {
+          this.modeTimer--;
+          if (this.modeTimer <= 0) {
+            if (this.checkHighScoreQualification(0)) {
+              this.enterHighScoreEntry(0);
+            } else if (this.numPlayers === 2 && this.checkHighScoreQualification(1)) {
+              this.enterHighScoreEntry(1);
+            } else {
+              this.initAttractMode();
+            }
+          }
+        } else if (this.mode === "HIGH_SCORE_ENTRY") {
+          if (this.hsEntry.stepCooldown > 0) this.hsEntry.stepCooldown--;
+          if (leftEdge) {
+            this.stepHighScoreLetter(-1);
+            this.hsEntry.stepCooldown = 14;
+          } else if (rightEdge) {
+            this.stepHighScoreLetter(1);
+            this.hsEntry.stepCooldown = 14;
+          } else if (this.inputs.left && this.hsEntry.stepCooldown === 0) {
+            this.stepHighScoreLetter(-1);
+            this.hsEntry.stepCooldown = 7;
+          } else if (this.inputs.right && this.hsEntry.stepCooldown === 0) {
+            this.stepHighScoreLetter(1);
+            this.hsEntry.stepCooldown = 7;
+          }
+          if (fireEdge) {
+            this.confirmHighScoreChar();
+          }
+        }
+
+        this.prevInputs.left = this.inputs.left;
+        this.prevInputs.right = this.inputs.right;
+        this.prevInputs.fire = this.inputs.fire;
+        this.prevInputs.zap = this.inputs.zap;
+      }
+
+      stepAttractMode() {
+        this.attractTimer++;
+        const pageDurations = [360, 560, 340]; // Logo, Live Demo, High Scores
+        if (this.attractTimer >= pageDurations[this.attractPage]) {
+          this.attractTimer = 0;
+          this.attractPage = (this.attractPage + 1) % 3;
+          this.needsHardClear = true;
+          if (this.attractPage === 1) {
+            const demoLevels = [1, 2, 4, 6, 11, 13, 17];
+            const pick = demoLevels[Math.floor(Math.random() * demoLevels.length)];
+            this.setupAttractDemoWeb(pick);
+          }
+        }
+
+        if (this.attractPage === 1) {
+          // Autonomous demo AI Blaster!
+          this.stepDemoAI();
+          this.stepGameplay(true, false, false, false, false);
+        }
+      }
+
+      stepDemoAI() {
+        // Track closest enemy and spin toward it while firing
+        let targetLane = this.blaster.lane;
+        let bestDepth = 2.0;
+        for (const e of this.enemies) {
+          const lane = e.type === "fuseball" ? (e.rail % NUM_LANES) : e.lane;
+          if (e.depth < bestDepth) {
+            bestDepth = e.depth;
+            targetLane = lane;
+          }
+        }
+        const delta = this.shortestLaneDelta(this.blaster.lane, targetLane);
+        if (this.tick % 5 === 0 && delta !== 0) {
+          this.blaster.lane = this.stepLane(this.blaster.lane, delta > 0 ? 1 : -1);
+        }
+        if (Math.abs(delta) <= 1 && this.tick % 7 === 0) {
+          this.fireBlaster(true);
+        }
+        if (bestDepth < 0.08 && this.superzapperCharges > 0 && this.enemies.length >= 4) {
+          this.triggerSuperzapper(true);
+        }
+      }
+
+      stepLevelSelectMode(leftEdge, rightEdge, fireEdge) {
+        if (leftEdge) {
+          this.stepLevelSelect(-1);
+          this.blaster.moveAccum = 0;
+        } else if (rightEdge) {
+          this.stepLevelSelect(1);
+          this.blaster.moveAccum = 0;
+        } else if (this.inputs.left || this.inputs.right) {
+          this.blaster.moveAccum++;
+          if (this.blaster.moveAccum >= 12) {
+            this.blaster.moveAccum = 0;
+            this.stepLevelSelect(this.inputs.right ? 1 : -1);
+          }
+        } else {
+          this.blaster.moveAccum = 0;
+        }
+
+        if (fireEdge) {
+          this.confirmLevelSelect();
+          return;
+        }
+
+        this.levelSelectTimer--;
+        if (this.levelSelectTimer <= 0) {
+          this.confirmLevelSelect();
+        }
+      }
+
+      stepBlasterControls(isAttract, leftEdge, rightEdge, fireEdge, zapEdge) {
+        if (isAttract || !this.blaster.alive || this.blaster.capturedBy) return;
+
+        // Crisp keyboard movement (immediate on tap, smooth fast repeat on hold)
+        if (leftEdge) {
+          this.moveBlaster(-1);
+          this.blaster.moveAccum = -5; // Slight initial delay before auto-repeat
+        } else if (rightEdge) {
+          this.moveBlaster(1);
+          this.blaster.moveAccum = -5;
+        } else if (this.inputs.left && !this.inputs.right) {
+          this.blaster.moveAccum++;
+          if (this.blaster.moveAccum >= 4) {
+            this.blaster.moveAccum = 0;
+            this.moveBlaster(-1);
+          }
+        } else if (this.inputs.right && !this.inputs.left) {
+          this.blaster.moveAccum++;
+          if (this.blaster.moveAccum >= 4) {
+            this.blaster.moveAccum = 0;
+            this.moveBlaster(1);
+          }
+        } else {
+          this.blaster.moveAccum = 0;
+        }
+
+        if (fireEdge || this.inputs.fire) {
+          this.fireBlaster(false);
+        }
+
+        if (zapEdge) {
+          this.triggerSuperzapper(false);
+        }
+      }
+
+      stepGameplay(isAttract, leftEdge, rightEdge, fireEdge, zapEdge) {
+        const preset = this.getPreset();
+
+        if (this.blaster.fireCooldown > 0) this.blaster.fireCooldown--;
+        if (this.blaster.invulnTimer > 0) this.blaster.invulnTimer--;
+
+        this.stepBlasterControls(isAttract, leftEdge, rightEdge, fireEdge, zapEdge);
+
+        // Smooth visual lane interpolation for silky vector Blaster motion
+        const laneDiff = this.shortestLaneDelta(this.blaster.visualLane, this.blaster.lane);
+        this.blaster.visualLane += laneDiff * 0.48;
+        if (this.web.closed) {
+          this.blaster.visualLane = ((this.blaster.visualLane % NUM_LANES) + NUM_LANES) % NUM_LANES;
+        }
+
+        // Spawn queued wave enemies
+        if (this.spawnQueue.length > 0) {
+          this.spawnTimer--;
+          if (this.spawnTimer <= 0) {
+            this.spawnEnemyFromQueue(isAttract);
+            const baseGap = Math.max(20, 62 - this.level * 1.15);
+            this.spawnTimer = Math.max(
+              14,
+              Math.round((baseGap + Math.random() * 24) * preset.spawnIntervalScale)
+            );
+          }
+        }
+
+        // Step Player Shots
+        for (let i = this.playerShots.length - 1; i >= 0; i--) {
+          const s = this.playerShots[i];
+          s.depth += s.speed;
+
+          if (s.depth >= 1.04) {
+            this.playerShots.splice(i, 1);
+            continue;
+          }
+
+          // 1. Mid-air cancellation vs Enemy Shots in same lane (authentic Tempest!)
+          let hit = false;
+          for (let j = this.enemyShots.length - 1; j >= 0; j--) {
+            const es = this.enemyShots[j];
+            if (es.lane === s.lane && Math.abs(es.depth - s.depth) < 0.065) {
+              const f = this.getLaneFrame(s.lane, s.depth);
+              this.spawnExplosion(f.mx, f.my, "#ffffff", 5);
+              this.enemyShots.splice(j, 1);
+              this.playerShots.splice(i, 1);
+              hit = true;
+              break;
+            }
+          }
+          if (hit) continue;
+
+          // 2. Player Shot vs Enemies
+          for (let j = this.enemies.length - 1; j >= 0; j--) {
+            const e = this.enemies[j];
+            if (this.doesShotHitEnemy(s, e)) {
+              this.playerShots.splice(i, 1);
+              this.killEnemy(j, isAttract);
+              hit = true;
+              break;
+            }
+          }
+          if (hit) continue;
+
+          // 3. Player Shot vs Green Spikes (chips spike back toward the pit!)
+          const spikeLen = this.spikes[s.lane];
+          if (spikeLen > 0.01) {
+            const spikeTipDepth = 1.0 - spikeLen;
+            if (s.depth >= spikeTipDepth - 0.02) {
+              this.playerShots.splice(i, 1);
+              const f = this.getLaneFrame(s.lane, spikeTipDepth);
+              this.spikes[s.lane] = Math.max(0, spikeLen - 0.11);
+              if (this.spikes[s.lane] <= 0.01) {
+                this.spikes[s.lane] = 0;
+                this.addScore(SCORE_TABLE.SPIKE_DESTROY, f.mx, f.my, false);
+                this.spawnExplosion(f.mx, f.my, this.palette.spike, 6);
+              } else {
+                this.addScore(SCORE_TABLE.SPIKE_CHIP);
+                this.spawnExplosion(f.mx, f.my, this.palette.spike, 3);
+              }
+              if (!isAttract) this.audio.playSpikeHit();
+              continue;
+            }
+          }
+        }
+
+        // Step Enemy Shots
+        for (let i = this.enemyShots.length - 1; i >= 0; i--) {
+          const es = this.enemyShots[i];
+          es.depth -= es.speed;
+          es.phase += 0.25;
+          if (es.depth <= 0.0) {
+            // Check Blaster hit at rim!
+            if (
+              es.lane === this.blaster.lane &&
+              this.blaster.alive &&
+              this.blaster.invulnTimer <= 0 &&
+              !isAttract
+            ) {
+              this.enemyShots.splice(i, 1);
+              this.killBlaster("shot");
+              return;
+            }
+            this.enemyShots.splice(i, 1);
+          }
+        }
+
+        // Step All Enemies
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const e = this.enemies[i];
+          e.phase += 0.14;
+
+          if (e.type === "flipper") {
+            this.stepFlipper(e, isAttract);
+          } else if (e.type === "tanker") {
+            this.stepTanker(e, i, isAttract);
+          } else if (e.type === "spiker") {
+            this.stepSpiker(e, i, isAttract);
+          } else if (e.type === "fuseball") {
+            this.stepFuseball(e, isAttract);
+          } else if (e.type === "pulsar") {
+            this.stepPulsar(e, isAttract);
+          }
+
+          if (this.mode === "PLAYER_DYING") return;
+        }
+
+        // Check Wave Clear -> Begin Iconic 3D Warp Tunnel!
+        if (!isAttract && this.mode === "PLAYING" && this.spawnQueue.length === 0 && this.enemies.length === 0) {
+          this.waveClearedTimer++;
+          if (this.waveClearedTimer >= 32) {
+            this.beginWarpTunnel();
+          }
+        } else if (isAttract && this.spawnQueue.length === 0 && this.enemies.length === 0) {
+          this.setupAttractDemoWeb((this.level % 16) + 1);
+        }
+      }
+
+      doesShotHitEnemy(shot, e) {
+        if (Math.abs(shot.depth - e.depth) > 0.075) return false;
+
+        if (e.type === "fuseball") {
+          // Fuseballs ride rail index `e.rail` between lane (e.rail - 1) and lane (e.rail).
+          // Vulnerable when crossing shot.lane OR when aligned right on either edge of shot.lane
+          // while pulsing open (authentic fair Tempest hitbox).
+          if (e.fuseCrossing) {
+            const crossedLane = e.fuseCrossDir > 0
+              ? (e.rail % NUM_LANES)
+              : this.stepLane(e.rail % NUM_LANES, -1);
+            return shot.lane === crossedLane;
+          }
+          const leftRail = shot.lane;
+          const rightRail = this.web.closed ? (shot.lane + 1) % NUM_LANES : shot.lane + 1;
+          return e.rail === leftRail || e.rail === rightRail;
+        }
+
+        if (e.flipping) {
+          // Can shoot a flipping enemy during its flip arc in either source or target lane!
+          const activeLane = e.flipProgress < 0.5 ? e.flipFromLane : e.flipToLane;
+          return shot.lane === activeLane;
+        }
+
+        return shot.lane === e.lane;
+      }
+
+      killEnemy(idx, isAttract) {
+        const e = this.enemies[idx];
+        const pos = this.getEnemyScreenPos(e);
+        const color = this.getEnemyColor(e);
+        this.enemies.splice(idx, 1);
+
+        let pts = SCORE_TABLE.FLIPPER;
+        let showFloat = false;
+        if (e.type === "tanker") {
+          pts = SCORE_TABLE.TANKER;
+          this.splitTanker(e);
+        } else if (e.type === "spiker") {
+          pts = SCORE_TABLE.SPIKER;
+        } else if (e.type === "pulsar") {
+          pts = SCORE_TABLE.PULSAR;
+        } else if (e.type === "fuseball") {
+          // Authentic depth-based Fuseball scoring: 250 near, 500 mid, 750 deep!
+          pts = e.depth < 0.34 ? SCORE_TABLE.FUSEBALL_NEAR :
+                e.depth < 0.68 ? SCORE_TABLE.FUSEBALL_MID : SCORE_TABLE.FUSEBALL_DEEP;
+          showFloat = true;
+        }
+
+        this.spawnExplosion(pos.x, pos.y, color, e.type === "tanker" ? 18 : 13);
+        if (!isAttract) {
+          this.addScore(pts, pos.x, pos.y, showFloat);
+          this.audio.playEnemyKill(e.type);
+        }
+      }
+
+      splitTanker(tanker) {
+        const preset = this.getPreset();
+        const lvlBoost = 1 + Math.min(1.65, (this.level - 1) * 0.032);
+        const speedMult = preset.enemySpeedScale * lvlBoost;
+        const leftLane = this.stepLane(tanker.lane, -1);
+        const rightLane = this.stepLane(tanker.lane, 1);
+        const spawnLanes = [leftLane, rightLane];
+
+        spawnLanes.forEach((lane, k) => {
+          const childType = tanker.payload || "flipper";
+          this.enemies.push({
+            id: Math.random(),
+            type: childType,
+            payload: "flipper",
+            lane,
+            rail: lane + (k === 1 ? 1 : 0),
+            depth: Math.max(0.06, tanker.depth),
+            speed: (childType === "pulsar" ? 0.0042 : 0.0052) * speedMult,
+            dir: k === 0 ? -1 : 1,
+            flipping: false,
+            flipFromLane: lane,
+            flipToLane: lane,
+            flipProgress: 0,
+            flipCooldown: Math.round(32 * preset.flipCooldownScale),
+            fireCooldown: 45 + Math.floor(Math.random() * 55),
+            fuseShiftTimer: 22,
+            fuseCrossing: false,
+            fuseCrossProgress: 0,
+            fuseCrossDir: k === 0 ? -1 : 1,
+            fuseRetreat: false,
+            pulsarState: "idle",
+            pulsarTimer: 70 + Math.floor(Math.random() * 50),
+            phase: Math.random() * Math.PI * 2,
+            rimContactTimer: 0
+          });
+        });
+      }
+
+      fireEnemyShot(lane, depth, isAttract) {
+        if (depth < 0.08 || depth > 0.94) return;
+        if (this.enemyShots.length >= 10) return;
+        const preset = this.getPreset();
+        this.enemyShots.push({
+          lane,
+          depth,
+          speed: (0.0115 + Math.min(0.008, this.level * 0.00025)) * preset.enemyShotSpeedScale,
+          phase: 0
+        });
+        if (!isAttract) {
+          this.audio.playEnemyFire();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Individual Enemy AI Steppers
+      // -----------------------------------------------------------------------
+      stepFlipper(e, isAttract) {
+        const preset = this.getPreset();
+
+        // Advance ongoing lane flip animation
+        if (e.flipping) {
+          e.flipProgress += 0.09 * preset.enemySpeedScale;
+          if (e.flipProgress >= 1) {
+            e.flipping = false;
+            e.flipProgress = 0;
+            e.lane = e.flipToLane;
+            e.flipCooldown = Math.round(
+              (e.depth <= 0.01 ? 18 : 42 + Math.random() * 48) * preset.flipCooldownScale
+            );
+          }
+          return;
+        }
+
+        // Climb toward rim
+        if (e.depth > 0) {
+          e.depth = Math.max(0, e.depth - e.speed);
+
+          // Mid-tunnel flipping (authentic: begins at Level 2 on Normal!)
+          if (this.level >= preset.midFlipStartLevel && e.depth > 0.14 && e.depth < 0.85) {
+            e.flipCooldown--;
+            if (e.flipCooldown <= 0) {
+              const target = this.chooseFlipTarget(e, false);
+              if (target !== e.lane) {
+                e.flipping = true;
+                e.flipFromLane = e.lane;
+                e.flipToLane = target;
+                e.flipProgress = 0;
+              } else {
+                e.flipCooldown = 30;
+              }
+            }
+          }
+
+          // Occasional enemy plasma shot
+          e.fireCooldown--;
+          if (e.fireCooldown <= 0) {
+            this.fireEnemyShot(e.lane, e.depth, isAttract);
+            e.fireCooldown = Math.round((78 + Math.random() * 88) / preset.enemyShotRateScale);
+          }
+        } else {
+          // At the rim! Chase the Blaster by flipping lane-by-lane around the rim
+          if (e.lane === this.blaster.lane && this.blaster.alive && !isAttract && this.blaster.invulnTimer <= 0) {
+            e.rimContactTimer++;
+            if (e.rimContactTimer >= preset.captureGraceFrames) {
+              this.killBlaster("capture", e);
+              return;
+            }
+          } else {
+            e.rimContactTimer = 0;
+            e.flipCooldown--;
+            if (e.flipCooldown <= 0) {
+              const target = this.chooseFlipTarget(e, true);
+              if (target !== e.lane) {
+                e.flipping = true;
+                e.flipFromLane = e.lane;
+                e.flipToLane = target;
+                e.flipProgress = 0;
+              }
+            }
+          }
+        }
+      }
+
+      chooseFlipTarget(e, chaseBlaster) {
+        let step = e.dir;
+        if (chaseBlaster) {
+          const d = this.shortestLaneDelta(e.lane, this.blaster.lane);
+          if (d !== 0) step = d > 0 ? 1 : -1;
+        }
+        let next = this.stepLane(e.lane, step);
+        if (!this.web.closed && next === e.lane) {
+          // Bounce off open web ends
+          e.dir = -step;
+          next = this.stepLane(e.lane, e.dir);
+        } else {
+          e.dir = step;
+        }
+        return next;
+      }
+
+      stepTanker(e, idx, isAttract) {
+        e.depth -= e.speed;
+        if (e.depth <= 0.02) {
+          // Reaching the rim splits Tanker into 2 children!
+          this.enemies.splice(idx, 1);
+          const pos = this.getEnemyScreenPos(e);
+          this.spawnExplosion(pos.x, pos.y, this.palette.tanker, 12);
+          this.splitTanker(e);
+        }
+      }
+
+      stepSpiker(e, idx, isAttract) {
+        const preset = this.getPreset();
+        if (!e.spikerRetreating) {
+          e.depth -= e.speed;
+          // Lay glowing green spike behind as it climbs
+          const newLen = Math.min(0.88, Math.max(this.spikes[e.lane], 1.0 - e.depth));
+          this.spikes[e.lane] = newLen;
+          if (!isAttract) {
+            this.players[this.activePlayerIdx].spikes[e.lane] = newLen;
+          }
+
+          // Occasionally shoot while climbing
+          e.fireCooldown--;
+          if (e.fireCooldown <= 0) {
+            this.fireEnemyShot(e.lane, e.depth, isAttract);
+            e.fireCooldown = Math.round((85 + Math.random() * 75) / preset.enemyShotRateScale);
+          }
+
+          if (e.depth <= e.spikerPeakDepth) {
+            e.spikerRetreating = true;
+          }
+        } else {
+          // Retreat back down its own spike into the pit
+          e.depth += e.speed * 1.1;
+          if (e.depth >= 1.02) {
+            this.enemies.splice(idx, 1);
+          }
+        }
+      }
+
+      stepFuseball(e, isAttract) {
+        const preset = this.getPreset();
+        const maxRail = this.web.closed ? NUM_LANES - 1 : NUM_LANES;
+
+        if (e.fuseCrossing) {
+          e.fuseCrossProgress += 0.085 * preset.enemySpeedScale;
+          if (e.fuseCrossProgress >= 1) {
+            e.fuseCrossing = false;
+            e.fuseCrossProgress = 0;
+            if (this.web.closed) {
+              e.rail = (e.rail + e.fuseCrossDir + NUM_LANES) % NUM_LANES;
+            } else {
+              e.rail = Math.max(0, Math.min(maxRail, e.rail + e.fuseCrossDir));
+            }
+            e.lane = e.rail % NUM_LANES;
+            e.fuseShiftTimer = Math.round((20 + Math.random() * 34) * preset.flipCooldownScale);
+          }
+          return;
+        }
+
+        // Fuseballs crawl up and down rails unpredictably, gravitating toward the rim
+        if (e.depth <= 0.01) {
+          e.depth = 0;
+          // Check contact with Blaster edges at rim!
+          const leftRail = this.blaster.lane;
+          const rightRail = this.web.closed ? (this.blaster.lane + 1) % NUM_LANES : this.blaster.lane + 1;
+          if (
+            (e.rail === leftRail || e.rail === rightRail) &&
+            this.blaster.alive &&
+            !isAttract &&
+            this.blaster.invulnTimer <= 0
+          ) {
+            e.rimContactTimer++;
+            if (e.rimContactTimer >= preset.captureGraceFrames + 4) {
+              this.killBlaster("fuseball");
+              return;
+            }
+          } else {
+            e.rimContactTimer = 0;
+            // Hunt Blaster along the rim
+            e.fuseShiftTimer--;
+            if (e.fuseShiftTimer <= 0) {
+              const targetRail = this.blaster.lane;
+              const d = this.shortestLaneDelta(e.rail % NUM_LANES, targetRail);
+              let dir = d >= 0 ? 1 : -1;
+              if (!this.web.closed && ((e.rail === 0 && dir < 0) || (e.rail === maxRail && dir > 0))) {
+                dir = -dir;
+              }
+              e.fuseCrossing = true;
+              e.fuseCrossDir = dir;
+              e.fuseCrossProgress = 0;
+            }
+          }
+        } else {
+          // Climb toward rim (occasional brief dip like original Tempest)
+          if (e.fuseRetreat) {
+            e.depth = Math.min(0.95, e.depth + e.speed * 0.7);
+            if (Math.random() < 0.03 || e.depth >= 0.92) e.fuseRetreat = false;
+          } else {
+            e.depth = Math.max(0, e.depth - e.speed);
+            if (e.depth < 0.75 && e.depth > 0.18 && Math.random() < 0.008) {
+              e.fuseRetreat = true;
+            }
+          }
+
+          // Periodically jump across a lane to an adjacent rail (also creates shot window!)
+          e.fuseShiftTimer--;
+          if (e.fuseShiftTimer <= 0) {
+            let dir = Math.random() < 0.5 ? -1 : 1;
+            if (!this.web.closed) {
+              if (e.rail <= 0) dir = 1;
+              else if (e.rail >= maxRail) dir = -1;
+            }
+            e.fuseCrossing = true;
+            e.fuseCrossDir = dir;
+            e.fuseCrossProgress = 0;
+          }
+        }
+      }
+
+      stepPulsar(e, isAttract) {
+        const preset = this.getPreset();
+
+        if (e.flipping) {
+          e.flipProgress += 0.08 * preset.enemySpeedScale;
+          if (e.flipProgress >= 1) {
+            e.flipping = false;
+            e.flipProgress = 0;
+            e.lane = e.flipToLane;
+            e.flipCooldown = Math.round((48 + Math.random() * 54) * preset.flipCooldownScale);
+          }
+          return;
+        }
+
+        // Pulsar electric lane-shock state machine
+        e.pulsarTimer--;
+        if (e.pulsarState === "idle") {
+          // Climb lane & occasionally flip
+          if (e.depth > 0) {
+            e.depth = Math.max(0, e.depth - e.speed);
+          }
+          e.flipCooldown--;
+          if (e.flipCooldown <= 0 && e.depth < 0.85) {
+            const target = this.chooseFlipTarget(e, e.depth <= 0.02);
+            if (target !== e.lane) {
+              e.flipping = true;
+              e.flipFromLane = e.lane;
+              e.flipToLane = target;
+              e.flipProgress = 0;
+              return;
+            }
+          }
+          if (e.pulsarTimer <= 0 && e.depth < 0.90) {
+            e.pulsarState = "charging";
+            e.pulsarTimer = preset.pulsarChargeFrames;
+          }
+        } else if (e.pulsarState === "charging") {
+          // Tremble visibly in lane to warn player before electrifying!
+          if (e.pulsarTimer <= 0) {
+            e.pulsarState = "shocking";
+            e.pulsarTimer = preset.pulsarShockFrames;
+            if (!isAttract) this.audio.playPulsarShock();
+          }
+        } else if (e.pulsarState === "shocking") {
+          // ENTIRE LANE IS ELECTRIFIED!
+          if (
+            e.lane === this.blaster.lane &&
+            this.blaster.alive &&
+            !isAttract &&
+            this.blaster.invulnTimer <= 0
+          ) {
+            this.killBlaster("pulsar");
+            return;
+          }
+          if (e.pulsarTimer <= 0) {
+            e.pulsarState = "idle";
+            e.pulsarTimer = Math.round((85 + Math.random() * 70) * preset.flipCooldownScale);
+          }
+        }
+
+        // Direct rim contact with Pulsar
+        if (
+          e.depth <= 0.01 &&
+          e.lane === this.blaster.lane &&
+          this.blaster.alive &&
+          !isAttract &&
+          this.blaster.invulnTimer <= 0
+        ) {
+          this.killBlaster("pulsar");
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Blaster Death & Capture Sequence
+      // -----------------------------------------------------------------------
+      killBlaster(reason, captor = null) {
+        if (!this.blaster.alive) return;
+        this.blaster.alive = false;
+        this.mode = "PLAYER_DYING";
+        this.screenShake = 12;
+
+        if (reason === "capture" && captor) {
+          // Iconic Tempest death: Flipper grabs Blaster and pulls it down the lane!
+          this.blaster.capturedBy = captor;
+          this.blaster.captureDepth = 0;
+          this.modeTimer = 92;
+          this.audio.playCaptureWail();
+        } else {
+          this.blaster.capturedBy = null;
+          this.modeTimer = 78;
+          const f = this.getLaneFrame(this.blaster.lane, 0);
+          this.spawnExplosion(f.mx, f.my, this.palette.blaster, 28);
+          this.spawnExplosion(f.mx, f.my, "#ff3848", 16);
+          this.audio.playPlayerDeath();
+        }
+      }
+
+      stepPlayerDying() {
+        this.modeTimer--;
+
+        if (this.blaster.capturedBy) {
+          // Drag Blaster down the lane into the pit, then explode!
+          this.blaster.captureDepth = Math.min(0.95, this.blaster.captureDepth + 0.017);
+          if (this.modeTimer === 34) {
+            const f = this.getLaneFrame(this.blaster.lane, this.blaster.captureDepth);
+            this.spawnExplosion(f.mx, f.my, this.palette.blaster, 28);
+            this.spawnExplosion(f.mx, f.my, this.palette.flipper, 18);
+            this.blaster.capturedBy = null;
+            this.audio.playPlayerDeath();
+          }
+        }
+
+        if (this.modeTimer <= 0) {
+          const p = this.players[this.activePlayerIdx];
+          p.lives--;
+          p.blasterLane = this.blaster.lane;
+          p.spikes = this.spikes.slice();
+
+          if (p.lives <= 0) {
+            p.alive = false;
+          }
+
+          // Determine next active player (1P or 2P alternating)
+          const otherIdx = 1 - this.activePlayerIdx;
+          if (this.numPlayers === 2 && this.players[otherIdx].alive) {
+            this.beginPlayerTurn(otherIdx, false);
+          } else if (p.alive) {
+            this.beginPlayerTurn(this.activePlayerIdx, false);
+          } else {
+            this.mode = "GAME_OVER";
+            this.modeTimer = 150;
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // End-of-Wave 3D Warp Tunnel (With Live Spike Shooting & Dodging!)
+      // -----------------------------------------------------------------------
+      beginWarpTunnel() {
+        const p = this.players[this.activePlayerIdx];
+        // Award Level Skip Completion Bonus if this was the player's chosen skip wave!
+        if (p.skipBonusPending > 0) {
+          const bonus = p.skipBonusPending;
+          p.skipBonusPending = 0;
+          this.addScore(bonus, SCREEN_W * 0.5, 280, false);
+          this.floatingScores.push({
+            text: "BONUS " + bonus,
+            x: SCREEN_W * 0.5,
+            y: 260,
+            color: "#ffee22",
+            life: 110,
+            maxLife: 110
+          });
+        }
+
+        this.mode = "WARP";
+        this.warpOffset = 0;
+        this.enemyShots = [];
+        this.audio.playWarpTunnel();
+      }
+
+      stepWarpTunnel(leftEdge, rightEdge, fireEdge) {
+        const preset = this.getPreset();
+        if (this.blaster.fireCooldown > 0) this.blaster.fireCooldown--;
+
+        // Player CAN still spin & fire at remaining spikes during warp!
+        this.stepBlasterControls(false, leftEdge, rightEdge, fireEdge, false);
+        const laneDiff = this.shortestLaneDelta(this.blaster.visualLane, this.blaster.lane);
+        this.blaster.visualLane += laneDiff * 0.48;
+        if (this.web.closed) {
+          this.blaster.visualLane = ((this.blaster.visualLane % NUM_LANES) + NUM_LANES) % NUM_LANES;
+        }
+
+        // Advance camera straight down the 3D tube!
+        const warpSpeed = 0.056 * preset.warpSpeedScale;
+        this.warpOffset += warpSpeed;
+
+        // Current depth plane passing the Blaster rim
+        const cameraDepth = this.warpOffset / this.web.depth;
+
+        // Step shots during warp so player can blast away spikes right in front of them!
+        for (let i = this.playerShots.length - 1; i >= 0; i--) {
+          const s = this.playerShots[i];
+          s.depth += 0.055;
+          if (s.depth >= 1.04) {
+            this.playerShots.splice(i, 1);
+            continue;
+          }
+          const spLen = this.spikes[s.lane];
+          if (spLen > 0.01) {
+            const tipDepth = 1.0 - spLen;
+            if (s.depth >= tipDepth - 0.03) {
+              this.playerShots.splice(i, 1);
+              this.spikes[s.lane] = Math.max(0, spLen - 0.16);
+              const f = this.getLaneFrame(s.lane, tipDepth);
+              this.spawnExplosion(f.mx, f.my, this.palette.spike, 4);
+              this.addScore(SCORE_TABLE.SPIKE_CHIP);
+              this.audio.playSpikeHit();
+            }
+          }
+        }
+
+        // Check deadly collision with any Spike in the Blaster's lane as we zoom past it!
+        const laneSpikeLen = this.spikes[this.blaster.lane];
+        if (laneSpikeLen > 0.03) {
+          const spikeTipDepth = 1.0 - laneSpikeLen;
+          if (cameraDepth >= spikeTipDepth - 0.02 && cameraDepth <= 1.02) {
+            // Hit a Spike during Warp!
+            this.spikes[this.blaster.lane] = Math.max(0, laneSpikeLen - 0.35);
+            this.warpOffset = 0;
+            this.killBlaster("spike");
+            return;
+          }
+        }
+
+        // Warp complete -> Advance to next level!
+        if (this.warpOffset >= this.web.depth + 1.05) {
+          const p = this.players[this.activePlayerIdx];
+          p.level = Math.min(99, p.level + 1);
+          if (p.level > this.highestLevelReached) {
+            this.highestLevelReached = p.level;
+            this.saveHighestLevel();
+          }
+          p.blasterLane = this.getWebForLevel(p.level).startLane;
+          this.beginPlayerTurn(this.activePlayerIdx, true);
+        }
+      }
+
+      stepParticles() {
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const pt = this.particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vx *= 0.96;
+          pt.vy *= 0.96;
+          pt.life--;
+          if (pt.life <= 0) this.particles.splice(i, 1);
+        }
+      }
+
+      stepFloatingScores() {
+        for (let i = this.floatingScores.length - 1; i >= 0; i--) {
+          const fs = this.floatingScores[i];
+          fs.y -= 0.7;
+          fs.life--;
+          if (fs.life <= 0) this.floatingScores.splice(i, 1);
+        }
+      }
+
+      stepZapArcs() {
+        for (let i = this.zapArcs.length - 1; i >= 0; i--) {
+          this.zapArcs[i].life--;
+          if (this.zapArcs[i].life <= 0) this.zapArcs.splice(i, 1);
+        }
+      }
+
+      // =======================================================================
+      // 6. COLOR QUADRASCAN X-Y VECTOR CRT RENDERER (PHOSPHOR BLOOM)
+      // =======================================================================
+      render() {
+        const ctx = this.ctx;
+        const useBloom = this.phosphorMode === "bloom";
+
+        ctx.save();
+        if (this.needsHardClear || !useBloom) {
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+          this.needsHardClear = false;
+        } else {
+          // Subtle Quadrascan color phosphor persistence decay
+          ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+          ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+        }
+
+        // Apply screen shake during Superzapper / explosions
+        if (this.screenShake > 0.2) {
+          const sx = (Math.random() - 0.5) * this.screenShake * 1.4;
+          const sy = (Math.random() - 0.5) * this.screenShake * 1.4;
+          ctx.translate(sx, sy);
+        }
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (this.mode === "ATTRACT") {
+          this.renderAttract(ctx, useBloom);
+        } else if (this.mode === "LEVEL_SELECT") {
+          this.renderLevelSelect(ctx, useBloom);
+        } else if (this.mode === "HIGH_SCORE_ENTRY") {
+          this.renderHighScoreEntry(ctx, useBloom);
+        } else {
+          // Render 3D Web, Spikes, Enemies, Shots, Blaster, Particles, HUD
+          this.drawWeb(ctx, useBloom);
+          this.drawSpikes(ctx, useBloom);
+          this.drawPulsarShocks(ctx, useBloom);
+          this.drawEnemies(ctx, useBloom);
+          this.drawShots(ctx, useBloom);
+          this.drawBlaster(ctx, useBloom);
+          this.drawZapArcs(ctx, useBloom);
+          this.drawParticles(ctx, useBloom);
+          this.drawFloatingScores(ctx, useBloom);
+          this.drawHUD(ctx, useBloom);
+
+          if (this.mode === "PLAYER_BANNER") {
+            const pNum = this.activePlayerIdx + 1;
+            this.drawVectorText(ctx, "PLAYER " + pNum, SCREEN_W * 0.5, 420, 6.0, "center", "#ffee22", useBloom);
+            this.drawVectorText(
+              ctx,
+              "LEVEL " + this.level + " - " + this.web.name,
+              SCREEN_W * 0.5,
+              488,
+              3.2,
+              "center",
+              "#38f0ff",
+              useBloom
+            );
+          } else if (this.mode === "GAME_OVER") {
+            this.drawVectorText(ctx, "GAME OVER", SCREEN_W * 0.5, 460, 7.2, "center", "#ff2638", useBloom);
+            this.drawVectorText(
+              ctx,
+              "FINAL SCORE " + this.players[this.activePlayerIdx].score,
+              SCREEN_W * 0.5,
+              532,
+              3.2,
+              "center",
+              "#ffee22",
+              useBloom
+            );
+          }
+        }
+
+        if (this.paused) {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+          ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+          this.drawVectorText(ctx, "PAUSED", SCREEN_W * 0.5, 465, 7.0, "center", "#ffee22", useBloom);
+          this.drawVectorText(ctx, "PRESS P TO RESUME", SCREEN_W * 0.5, 535, 3.0, "center", "#38f0ff", useBloom);
+        }
+
+        ctx.restore();
+      }
+
+      setVectorStyle(ctx, color, lineWidth, useBloom, glowScale = 1.0) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        if (useBloom) {
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 9 * glowScale;
+        } else {
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      // Draw a 3D line segment cleanly clipped against near camera plane z = 0.08
+      strokeClipped3DLine(ctx, vertA, depthA, vertB, depthB, webOverride, warpOverride) {
+        const web = webOverride || this.web;
+        const warp = warpOverride !== undefined ? warpOverride : this.warpOffset;
+        const zA = 1.0 + depthA * web.depth - warp;
+        const zB = 1.0 + depthB * web.depth - warp;
+        const zMin = 0.08;
+        if (zA <= zMin && zB <= zMin) return;
+
+        let pA, pB;
+        if (zA > zMin && zB > zMin) {
+          pA = this.projectVertex(vertA, depthA, web, warp);
+          pB = this.projectVertex(vertB, depthB, web, warp);
+        } else {
+          // Clip segment smoothly to near plane zMin
+          const t = (zMin - zA) / (zB - zA);
+          const dClip = depthA + (depthB - depthA) * t;
+          const vA = web.verts[vertA % web.verts.length];
+          const vB = web.verts[vertB % web.verts.length];
+          const vxClip = vA[0] + (vB[0] - vA[0]) * t;
+          const vyClip = vA[1] + (vB[1] - vA[1]) * t;
+
+          const sClip = 1.0 / zMin;
+          const cx = SCREEN_W * 0.5;
+          const rimX = cx + vxClip * web.scaleX;
+          const rimY = web.centerY + vyClip * web.scaleY;
+          const pClip = {
+            x: cx + (rimX - cx) * sClip,
+            y: web.vanishY + (rimY - web.vanishY) * sClip
+          };
+
+          if (zA <= zMin) {
+            pA = pClip;
+            pB = this.projectVertex(vertB, depthB, web, warp);
+          } else {
+            pA = this.projectVertex(vertA, depthA, web, warp);
+            pB = pClip;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.stroke();
+      }
+
+      drawWeb(ctx, useBloom, webOverride = null, paletteOverride = null, warpOverride = undefined, highlightLane = null) {
+        const web = webOverride || this.web;
+        const pal = paletteOverride || this.palette;
+        const warp = warpOverride !== undefined ? warpOverride : this.warpOffset;
+        const activeLane = highlightLane !== null ? highlightLane : this.blaster.lane;
+
+        const isFlashing = !webOverride && this.webFlashTimer > 0;
+        const flashColor = isFlashing
+          ? (this.tick % 2 === 0 ? this.webFlashColor : FUSEBALL_COLORS[this.tick % FUSEBALL_COLORS.length])
+          : null;
+
+        const webColor = flashColor || pal.web;
+        const farColor = flashColor || pal.webFar;
+        const numVerts = web.verts.length;
+
+        // Invisible levels (65-80): hide web rails unless flashing or on the active lane
+        const drawMainWeb = !pal.invisible || isFlashing || this.mode === "WARP";
+
+        if (drawMainWeb) {
+          // 1. Far pit ring (depth = 1.0)
+          this.setVectorStyle(ctx, farColor, 1.8, useBloom, 0.7);
+          for (let i = 0; i < NUM_LANES; i++) {
+            this.strokeClipped3DLine(ctx, i, 1.0, (i + 1) % numVerts, 1.0, web, warp);
+          }
+
+          // 2. Longitudinal depth rails (depth 0.0 -> 1.0)
+          this.setVectorStyle(ctx, webColor, 2.0, useBloom, 0.85);
+          const railCount = web.closed ? NUM_LANES : NUM_LANES + 1;
+          for (let i = 0; i < railCount; i++) {
+            this.strokeClipped3DLine(ctx, i, 0.0, i, 1.0, web, warp);
+          }
+
+          // 3. Near rim ring (depth = 0.0) — crisp bright Quadrascan foreground rim
+          this.setVectorStyle(ctx, webColor, 2.8, useBloom, 1.1);
+          for (let i = 0; i < NUM_LANES; i++) {
+            this.strokeClipped3DLine(ctx, i, 0.0, (i + 1) % numVerts, 0.0, web, warp);
+          }
+        } else {
+          // Invisible Bank: ultra-faint pit corners so player can sense geometry subtly
+          this.setVectorStyle(ctx, "#182038", 1.2, false, 0);
+          for (let i = 0; i < NUM_LANES; i++) {
+            this.strokeClipped3DLine(ctx, i, 1.0, (i + 1) % numVerts, 1.0, web, warp);
+          }
+        }
+
+        // 4. Highlighted Active Lane (bright contrast rails + rim + pit bar)
+        if (activeLane >= 0 && this.blaster.alive) {
+          const l0 = activeLane % numVerts;
+          const l1 = (activeLane + 1) % numVerts;
+          this.setVectorStyle(ctx, pal.activeLane, 2.6, useBloom, 1.25);
+          this.strokeClipped3DLine(ctx, l0, 0.0, l0, 1.0, web, warp);
+          this.strokeClipped3DLine(ctx, l1, 0.0, l1, 1.0, web, warp);
+          this.strokeClipped3DLine(ctx, l0, 0.0, l1, 0.0, web, warp);
+          this.strokeClipped3DLine(ctx, l0, 1.0, l1, 1.0, web, warp);
+        }
+
+        // 5. During Warp, draw rushing speed-stars emerging from the center pit!
+        if (!webOverride && this.mode === "WARP") {
+          this.setVectorStyle(ctx, "#ffffff", 2.0, useBloom, 0.9);
+          for (let k = 0; k < 20; k++) {
+            const ang = (k / 20) * Math.PI * 2 + this.tick * 0.01;
+            const prog = ((this.tick * 0.045 + k * 0.19) % 1.0);
+            const r0 = 18 + prog * prog * 420;
+            const r1 = r0 + 18 + prog * 34;
+            const cx = SCREEN_W * 0.5;
+            const cy = web.vanishY;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+            ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+            ctx.stroke();
+          }
+        }
+      }
+
+      drawSpikes(ctx, useBloom) {
+        const pal = this.palette;
+        const zMin = 0.08;
+        for (let l = 0; l < NUM_LANES; l++) {
+          const len = this.spikes[l];
+          if (len <= 0.01) continue;
+          const tipDepth = Math.max(0.03, 1.0 - len);
+          const zPit = 1.0 + 1.0 * this.web.depth - this.warpOffset;
+          const zTip = 1.0 + tipDepth * this.web.depth - this.warpOffset;
+          if (zPit <= zMin && zTip <= zMin) continue;
+
+          const clampedTipDepth = zTip <= zMin
+            ? Math.min(1.0, (zMin + this.warpOffset - 1.0) / this.web.depth)
+            : tipDepth;
+
+          const fPit = this.getLaneFrame(l, 1.0);
+          const fTip = this.getLaneFrame(l, clampedTipDepth);
+          if (fPit.behind || fTip.behind) continue;
+
+          // Green glowing spike shaft
+          this.setVectorStyle(ctx, pal.spike, 2.4, useBloom, 1.0);
+          ctx.beginPath();
+          ctx.moveTo(fPit.mx, fPit.my);
+          ctx.lineTo(fTip.mx, fTip.my);
+          ctx.stroke();
+
+          // Bright white-hot diamond tip (iconic Tempest spike dot!)
+          if (zTip > zMin) {
+            const r = Math.max(2.5, 4.5 * fTip.s);
+            this.setVectorStyle(ctx, "#ffffff", 2.4, useBloom, 1.3);
+            ctx.beginPath();
+            ctx.moveTo(fTip.mx - r, fTip.my);
+            ctx.lineTo(fTip.mx, fTip.my - r);
+            ctx.lineTo(fTip.mx + r, fTip.my);
+            ctx.lineTo(fTip.mx, fTip.my + r);
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      }
+
+      drawPulsarShocks(ctx, useBloom) {
+        for (const e of this.enemies) {
+          if (e.type !== "pulsar" || e.pulsarState !== "shocking") continue;
+          // Draw jagged high-voltage lightning bolts down BOTH rails and center of the shocked lane!
+          const l0 = e.lane;
+          const l1 = (e.lane + 1) % this.web.verts.length;
+          const shockCol = this.tick % 2 === 0 ? this.palette.pulsarShock : "#ffffff";
+          this.setVectorStyle(ctx, shockCol, 3.0, useBloom, 1.5);
+
+          const steps = 10;
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const d = s / steps;
+            const f = this.getLaneFrame(e.lane, d);
+            const jitter = (s % 2 === 0 ? -1 : 1) * f.width * (0.28 + Math.random() * 0.14);
+            const x = f.mx + f.tx * jitter;
+            const y = f.my + f.ty * jitter;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          this.strokeClipped3DLine(ctx, l0, 0.0, l0, 1.0);
+          this.strokeClipped3DLine(ctx, l1, 0.0, l1, 1.0);
+        }
+      }
+
+      drawEnemies(ctx, useBloom) {
+        // Depth-sort far-to-near so closer enemies paint over deeper ones cleanly
+        const sorted = this.enemies.slice().sort((a, b) => b.depth - a.depth);
+        for (const e of sorted) {
+          if (e.type === "flipper") this.drawFlipper(ctx, e, useBloom);
+          else if (e.type === "tanker") this.drawTanker(ctx, e, useBloom);
+          else if (e.type === "spiker") this.drawSpiker(ctx, e, useBloom);
+          else if (e.type === "fuseball") this.drawFuseball(ctx, e, useBloom);
+          else if (e.type === "pulsar") this.drawPulsar(ctx, e, useBloom);
+        }
+      }
+
+      // Iconic Atari Tempest red Bowtie / Hourglass Flipper
+      drawFlipper(ctx, e, useBloom) {
+        let f;
+        let flipAngle = 0;
+        if (e.flipping) {
+          const fA = this.getLaneFrame(e.flipFromLane, e.depth);
+          const fB = this.getLaneFrame(e.flipToLane, e.depth);
+          const t = e.flipProgress;
+          const arcLift = Math.sin(t * Math.PI) * fA.width * 0.42;
+          f = {
+            mx: fA.mx + (fB.mx - fA.mx) * t - fA.nx * arcLift,
+            my: fA.my + (fB.my - fA.my) * t - fA.ny * arcLift,
+            tx: fA.tx + (fB.tx - fA.tx) * t,
+            ty: fA.ty + (fB.ty - fA.ty) * t,
+            nx: fA.nx + (fB.nx - fA.nx) * t,
+            ny: fA.ny + (fB.ny - fA.ny) * t,
+            width: (fA.width + fB.width) * 0.5,
+            s: (fA.s + fB.s) * 0.5
+          };
+          flipAngle = t * Math.PI;
+        } else {
+          f = this.getLaneFrame(e.lane, e.depth);
+        }
+
+        const hw = Math.max(5, f.width * 0.44);
+        const hh = Math.max(4, hw * 0.62);
+        const cos = Math.cos(flipAngle);
+        const sin = Math.sin(flipAngle);
+
+        const toScreen = (lx, ly) => {
+          const rx = lx * cos - ly * sin;
+          const ry = lx * sin + ly * cos;
+          return [
+            f.mx + f.tx * rx + f.nx * ry,
+            f.my + f.ty * rx + f.ny * ry
+          ];
+        };
+
+        // Authentic pinched bow-tie / X-wing Flipper silhouette
+        const pts = [
+          toScreen(-hw, -hh),
+          toScreen(-hw * 0.35, 0),
+          toScreen(-hw,  hh),
+          toScreen( hw, -hh),
+          toScreen( hw * 0.35, 0),
+          toScreen( hw,  hh)
+        ];
+
+        this.setVectorStyle(ctx, this.palette.flipper, Math.max(1.6, 2.5 * f.s), useBloom, 1.0);
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Authentic Purple/Magenta Diamond Tanker with payload indicator core
+      drawTanker(ctx, e, useBloom) {
+        const f = this.getLaneFrame(e.lane, e.depth);
+        const hw = Math.max(6, f.width * 0.44);
+        const hh = Math.max(5, hw * 0.85);
+
+        const pt = (lx, ly) => [
+          f.mx + f.tx * lx + f.nx * ly,
+          f.my + f.ty * lx + f.ny * ly
+        ];
+
+        // Outer diamond hull
+        const outer = [pt(0, -hh), pt(hw, 0), pt(0, hh), pt(-hw, 0)];
+        this.setVectorStyle(ctx, this.palette.tanker, Math.max(1.8, 2.6 * f.s), useBloom, 1.0);
+        ctx.beginPath();
+        ctx.moveTo(outer[0][0], outer[0][1]);
+        for (let k = 1; k < 4; k++) ctx.lineTo(outer[k][0], outer[k][1]);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Inner diamond / core showing payload type (Flipper / Fuseball / Pulsar)
+        const coreColor =
+          e.payload === "fuseball"
+            ? FUSEBALL_COLORS[Math.floor(this.tick / 3) % FUSEBALL_COLORS.length]
+            : e.payload === "pulsar"
+              ? this.palette.pulsar
+              : this.palette.tankerCore;
+
+        this.setVectorStyle(ctx, coreColor, Math.max(1.5, 2.2 * f.s), useBloom, 1.1);
+        const inner = [pt(0, -hh * 0.52), pt(hw * 0.52, 0), pt(0, hh * 0.52), pt(-hw * 0.52, 0)];
+        ctx.beginPath();
+        ctx.moveTo(inner[0][0], inner[0][1]);
+        for (let k = 1; k < 4; k++) ctx.lineTo(inner[k][0], inner[k][1]);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Cross ribs
+        ctx.beginPath();
+        ctx.moveTo(outer[0][0], outer[0][1]);
+        ctx.lineTo(outer[2][0], outer[2][1]);
+        ctx.moveTo(outer[1][0], outer[1][1]);
+        ctx.lineTo(outer[3][0], outer[3][1]);
+        ctx.stroke();
+      }
+
+      // Authentic Green Spiral Whirlpool Spiker
+      drawSpiker(ctx, e, useBloom) {
+        const f = this.getLaneFrame(e.lane, e.depth);
+        const maxR = Math.max(6, f.width * 0.42);
+        this.setVectorStyle(ctx, this.palette.spiker, Math.max(1.6, 2.4 * f.s), useBloom, 1.0);
+
+        ctx.beginPath();
+        const turns = 12;
+        for (let k = 0; k <= turns; k++) {
+          const t = k / turns;
+          const a = e.phase * 1.4 + t * Math.PI * 3.5;
+          const r = maxR * t;
+          const x = f.mx + Math.cos(a) * r;
+          const y = f.my + Math.sin(a) * r;
+          if (k === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Authentic Multi-Colored Crackling Starburst Fuseball (rides lane divider rails!)
+      drawFuseball(ctx, e, useBloom) {
+        const pos = this.getEnemyScreenPos(e);
+        const r = Math.max(7, 22 * pos.s);
+
+        // 6 jagged rainbow electric tendrils radiating from center
+        for (let k = 0; k < 6; k++) {
+          const col = FUSEBALL_COLORS[(k + Math.floor(this.tick / 2)) % FUSEBALL_COLORS.length];
+          const a = e.phase * 1.3 + (k / 6) * Math.PI * 2;
+          const midA = a + Math.sin(this.tick * 0.5 + k) * 0.45;
+          const rMid = r * 0.55;
+          const rTip = r * (0.85 + 0.35 * Math.sin(this.tick * 0.7 + k * 2));
+
+          this.setVectorStyle(ctx, col, Math.max(1.6, 2.4 * pos.s), useBloom, 1.2);
+          ctx.beginPath();
+          ctx.moveTo(pos.x, pos.y);
+          ctx.lineTo(pos.x + Math.cos(midA) * rMid, pos.y + Math.sin(midA) * rMid);
+          ctx.lineTo(pos.x + Math.cos(a) * rTip, pos.y + Math.sin(a) * rTip);
+          ctx.stroke();
+        }
+      }
+
+      // Authentic Zig-Zag Lightning-Bolt Pulsar
+      drawPulsar(ctx, e, useBloom) {
+        const f = this.getLaneFrame(e.lane, e.depth);
+        const hw = Math.max(6, f.width * 0.46);
+        const hh = Math.max(5, hw * 0.72);
+        const isCharging = e.pulsarState === "charging";
+        const isShocking = e.pulsarState === "shocking";
+
+        const jitter = isCharging ? (Math.random() - 0.5) * 6 * f.s : 0;
+        const col = isShocking
+          ? (this.tick % 2 === 0 ? "#ffffff" : this.palette.pulsarShock)
+          : isCharging
+            ? (this.tick % 4 < 2 ? "#ffffff" : this.palette.pulsar)
+            : this.palette.pulsar;
+
+        const amp = isShocking ? hh * 1.35 : isCharging ? hh * 1.15 : hh * 0.82;
+        const pts = [
+          [-hw, 0],
+          [-hw * 0.55, -amp],
+          [-hw * 0.15,  amp],
+          [ hw * 0.25, -amp],
+          [ hw * 0.65,  amp],
+          [ hw, 0]
+        ];
+
+        this.setVectorStyle(ctx, col, Math.max(1.8, 2.7 * f.s), useBloom, isShocking ? 1.5 : 1.1);
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const sx = f.mx + f.tx * p[0] + f.nx * (p[1] + jitter);
+          const sy = f.my + f.ty * p[0] + f.ny * (p[1] + jitter);
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+      }
+
+      drawShots(ctx, useBloom) {
+        // Player Shots: crisp bright yellow/white double-diamond bolts
+        for (const s of this.playerShots) {
+          const f = this.getLaneFrame(s.lane, s.depth);
+          if (f.behind) continue;
+          const r = Math.max(2.6, 8.5 * f.s);
+
+          this.setVectorStyle(ctx, this.palette.shot, Math.max(1.8, 2.5 * f.s), useBloom, 1.2);
+          ctx.beginPath();
+          ctx.moveTo(f.mx, f.my - r);
+          ctx.lineTo(f.mx + r, f.my);
+          ctx.lineTo(f.mx, f.my + r);
+          ctx.lineTo(f.mx - r, f.my);
+          ctx.closePath();
+          ctx.stroke();
+
+          this.setVectorStyle(ctx, "#ffffff", Math.max(1.4, 2.0 * f.s), useBloom, 1.4);
+          const ri = r * 0.45;
+          ctx.beginPath();
+          ctx.moveTo(f.mx - ri, f.my);
+          ctx.lineTo(f.mx + ri, f.my);
+          ctx.moveTo(f.mx, f.my - ri);
+          ctx.lineTo(f.mx, f.my + ri);
+          ctx.stroke();
+        }
+
+        // Enemy Shots: rotating 4-point cross/star sparks
+        for (const es of this.enemyShots) {
+          const f = this.getLaneFrame(es.lane, es.depth);
+          if (f.behind) continue;
+          const r = Math.max(3.5, 9.5 * f.s);
+          const a = es.phase;
+          const c = Math.cos(a) * r;
+          const sn = Math.sin(a) * r;
+
+          this.setVectorStyle(ctx, this.palette.enemyShot, Math.max(1.8, 2.5 * f.s), useBloom, 1.2);
+          ctx.beginPath();
+          ctx.moveTo(f.mx - c, f.my - sn);
+          ctx.lineTo(f.mx + c, f.my + sn);
+          ctx.moveTo(f.mx - sn, f.my + c);
+          ctx.lineTo(f.mx + sn, f.my - c);
+          ctx.stroke();
+        }
+      }
+
+      // Iconic Atari Tempest C-Claw Blaster riding flush on the rim!
+      drawBlaster(ctx, useBloom) {
+        const isCaptured = !this.blaster.alive && this.blaster.capturedBy;
+        if (!this.blaster.alive && !isCaptured) return;
+        if (this.blaster.invulnTimer > 0 && Math.floor(this.tick / 3) % 2 === 1) return;
+
+        const depth = isCaptured ? this.blaster.captureDepth : 0.0;
+        const lane = isCaptured ? this.blaster.lane : this.blaster.lane;
+        const f = this.getLaneFrame(lane, depth, null, this.mode === "WARP" ? 0 : this.warpOffset);
+        if (f.behind) return;
+
+        const hw = Math.max(12, Math.min(48, f.width * 0.56));
+        const depthOut = hw * 0.72; // Extends outward behind the rim
+        const depthIn = hw * 0.42;  // Claw pincers hug inside the rim
+
+        const pt = (lx, ly) => [
+          f.mx + f.tx * lx + f.nx * ly,
+          f.my + f.ty * lx + f.ny * ly
+        ];
+
+        // Classic Tempest Claw vector polygon (two curved pincers + central firing beak)
+        const outerHull = [
+          pt(-hw, depthIn * 0.15),         // Left wingtip on rim
+          pt(-hw * 0.56, -depthOut * 0.85),// Left outer shoulder
+          pt(0, -depthOut),                // Rear tail peak
+          pt( hw * 0.56, -depthOut * 0.85),// Right outer shoulder
+          pt( hw, depthIn * 0.15),         // Right wingtip on rim
+          pt( hw * 0.54, depthIn * 0.78),  // Right inner pincer tip
+          pt( hw * 0.36, -depthOut * 0.12),// Right inner notch
+          pt(0, depthIn * 0.58),           // Central gun nose
+          pt(-hw * 0.36, -depthOut * 0.12),// Left inner notch
+          pt(-hw * 0.54, depthIn * 0.78)   // Left inner pincer tip
+        ];
+
+        const mainCol = isCaptured && this.tick % 4 < 2 ? "#ff2638" : this.palette.blaster;
+        this.setVectorStyle(ctx, mainCol, Math.max(2.0, 3.0 * f.s), useBloom, 1.3);
+        ctx.beginPath();
+        ctx.moveTo(outerHull[0][0], outerHull[0][1]);
+        for (let k = 1; k < outerHull.length; k++) {
+          ctx.lineTo(outerHull[k][0], outerHull[k][1]);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Inner cockpit chevron highlight
+        this.setVectorStyle(ctx, this.palette.blasterCore, Math.max(1.4, 2.0 * f.s), useBloom, 1.0);
+        const cL = pt(-hw * 0.42, -depthOut * 0.42);
+        const cM = pt(0, -depthOut * 0.65);
+        const cR = pt( hw * 0.42, -depthOut * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(cL[0], cL[1]);
+        ctx.lineTo(cM[0], cM[1]);
+        ctx.lineTo(cR[0], cR[1]);
+        ctx.stroke();
+      }
+
+      drawZapArcs(ctx, useBloom) {
+        if (this.zapArcs.length === 0) return;
+        const f = this.getLaneFrame(this.blaster.lane, 0);
+        for (const arc of this.zapArcs) {
+          const col = this.tick % 2 === 0 ? "#40f0ff" : "#ffffff";
+          this.setVectorStyle(ctx, col, 2.6, useBloom, 1.5);
+          ctx.beginPath();
+          ctx.moveTo(f.mx, f.my);
+          const segs = 5;
+          for (let k = 1; k < segs; k++) {
+            const t = k / segs;
+            const jx = (Math.random() - 0.5) * 32;
+            const jy = (Math.random() - 0.5) * 32;
+            ctx.lineTo(f.mx + (arc.x - f.mx) * t + jx, f.my + (arc.y - f.my) * t + jy);
+          }
+          ctx.lineTo(arc.x, arc.y);
+          ctx.stroke();
+        }
+      }
+
+      drawParticles(ctx, useBloom) {
+        for (const pt of this.particles) {
+          const alpha = Math.max(0.1, pt.life / pt.maxLife);
+          this.setVectorStyle(ctx, pt.color, 2.2 * alpha, useBloom, 0.9);
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          ctx.lineTo(pt.x - pt.vx * 1.9, pt.y - pt.vy * 1.9);
+          ctx.stroke();
+        }
+      }
+
+      drawFloatingScores(ctx, useBloom) {
+        for (const fs of this.floatingScores) {
+          this.drawVectorText(ctx, fs.text, fs.x, fs.y, 2.8, "center", fs.color, useBloom);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Top HUD (Authentic Tempest Scores, Reserve Claws, Level, Superzapper, Diff)
+      // -----------------------------------------------------------------------
+      drawHUD(ctx, useBloom) {
+        const p1 = this.players[0];
+        const p2 = this.players[1];
+
+        // Player 1 Score (Top-Left, iconic cyan/blue vector digits)
+        const p1Blink = this.mode === "PLAYING" && this.activePlayerIdx === 0 && Math.floor(this.tick / 18) % 2 === 0;
+        this.drawVectorText(
+          ctx,
+          String(p1.score).padStart(2, "0"),
+          44,
+          36,
+          4.4,
+          "left",
+          p1Blink ? "#ffffff" : "#38d8ff",
+          useBloom
+        );
+
+        // High Score (Top-Center, bright yellow)
+        this.drawVectorText(ctx, "HIGH", SCREEN_W * 0.5, 22, 2.2, "center", "#ffee22", useBloom);
+        this.drawVectorText(
+          ctx,
+          String(this.hiScore),
+          SCREEN_W * 0.5,
+          46,
+          4.0,
+          "center",
+          "#ffee22",
+          useBloom
+        );
+
+        // Player 2 Score (Top-Right when 2P) or Level & Bank label
+        if (this.numPlayers === 2) {
+          const p2Blink = this.mode === "PLAYING" && this.activePlayerIdx === 1 && Math.floor(this.tick / 18) % 2 === 0;
+          this.drawVectorText(
+            ctx,
+            String(p2.score).padStart(2, "0"),
+            SCREEN_W - 44,
+            36,
+            4.4,
+            "right",
+            p2Blink ? "#ffffff" : "#32ff52",
+            useBloom
+          );
+        } else {
+          this.drawVectorText(
+            ctx,
+            "LEVEL " + this.level,
+            SCREEN_W - 44,
+            36,
+            3.4,
+            "right",
+            this.palette.hud,
+            useBloom
+          );
+        }
+
+        // Reserve Blaster Claw Icons (under active player score)
+        const activeP = this.players[this.activePlayerIdx];
+        const reserves = Math.max(0, activeP.lives - 1);
+        for (let i = 0; i < Math.min(5, reserves); i++) {
+          this.drawMiniBlasterIcon(ctx, 56 + i * 32, 92, 11, this.palette.blaster, useBloom);
+        }
+
+        // Superzapper Status Indicator (Top-Right under Level)
+        const zapText =
+          this.superzapperCharges === 2 ? "ZAP FULL" :
+          this.superzapperCharges === 1 ? "ZAP 1" : "ZAP --";
+        const zapCol =
+          this.superzapperCharges === 2 ? "#40f0ff" :
+          this.superzapperCharges === 1 ? "#ffee22" : "#555e70";
+        this.drawVectorText(ctx, zapText, SCREEN_W - 44, 86, 2.2, "right", zapCol, useBloom);
+
+        // Difficulty badge at bottom-left & Level/Web name at bottom-right
+        this.drawVectorText(
+          ctx,
+          "DIFF: " + this.getPreset().shortLabel,
+          36,
+          SCREEN_H - 36,
+          2.0,
+          "left",
+          "#7c8aa2",
+          false
+        );
+        this.drawVectorText(
+          ctx,
+          "WEB " + this.level + " " + this.palette.name,
+          SCREEN_W - 36,
+          SCREEN_H - 36,
+          2.0,
+          "right",
+          this.palette.hud,
+          false
+        );
+      }
+
+      drawMiniBlasterIcon(ctx, cx, cy, r, color, useBloom) {
+        this.setVectorStyle(ctx, color, 2.0, useBloom, 0.85);
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy + r * 0.4);
+        ctx.lineTo(cx - r * 0.55, cy - r * 0.7);
+        ctx.lineTo(cx, cy - r * 0.9);
+        ctx.lineTo(cx + r * 0.55, cy - r * 0.7);
+        ctx.lineTo(cx + r, cy + r * 0.4);
+        ctx.lineTo(cx + r * 0.45, cy + r * 0.75);
+        ctx.lineTo(cx, cy + r * 0.15);
+        ctx.lineTo(cx - r * 0.45, cy + r * 0.75);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // -----------------------------------------------------------------------
+      // Attract Mode Screens (3D Zooming TEMPEST Logo / Live AI Demo / High Scores)
+      // -----------------------------------------------------------------------
+      renderAttract(ctx, useBloom) {
+        if (this.attractPage === 0) {
+          // Page 0: Iconic 3D Zooming Multi-Color "TEMPEST" Vector Logo!
+          const t = Math.min(1, this.attractTimer / 85);
+          const ease = 1 - Math.pow(1 - t, 3);
+
+          // Spinning wireframe tunnel backdrop behind logo
+          const demoWeb = WEB_GEOMETRIES[Math.floor(this.tick / 180) % 4];
+          this.drawWeb(ctx, useBloom, demoWeb, COLOR_BANKS[0], -2.2 + Math.sin(this.tick * 0.015) * 0.6, -1);
+
+          // Layered 3D zooming TEMPEST vector title (classic Atari red/orange/yellow extrusion!)
+          const layers = [
+            { scale: 3.6 + ease * 8.2, dy: 24, col: "#2472ff" },
+            { scale: 4.0 + ease * 8.7, dy: 12, col: "#ff2638" },
+            { scale: 4.4 + ease * 9.2, dy: 0,  col: "#ffee22" }
+          ];
+          for (const lay of layers) {
+            this.drawVectorText(
+              ctx,
+              "TEMPEST",
+              SCREEN_W * 0.5,
+              280 + lay.dy,
+              lay.scale,
+              "center",
+              lay.col,
+              useBloom
+            );
+          }
+
+          if (this.attractTimer > 45) {
+            const blink = Math.floor(this.tick / 24) % 2 === 0;
+            if (blink) {
+              this.drawVectorText(ctx, "PUSH 1 OR 2 PLAYER START", SCREEN_W * 0.5, 585, 3.0, "center", "#32ff52", useBloom);
+            }
+            this.drawVectorText(
+              ctx,
+              "DIFFICULTY: " + this.getPreset().label,
+              SCREEN_W * 0.5,
+              648,
+              2.6,
+              "center",
+              "#38f0ff",
+              useBloom
+            );
+            this.drawVectorText(ctx, "1 COIN 1 PLAY", SCREEN_W * 0.5, 706, 2.6, "center", "#ffee22", useBloom);
+            this.drawVectorText(
+              ctx,
+              "CREDITS " + this.credits,
+              SCREEN_W * 0.5,
+              754,
+              2.6,
+              "center",
+              "#ffffff",
+              useBloom
+            );
+
+            // Authentic Scoring Legend
+            this.drawVectorText(ctx, "FLIPPER 150   TANKER 100", SCREEN_W * 0.5, 824, 2.0, "center", "#ff4858", useBloom);
+            this.drawVectorText(ctx, "SPIKER 50   PULSAR 200   FUSEBALL 250-750", SCREEN_W * 0.5, 858, 2.0, "center", "#dd60ff", useBloom);
+            this.drawVectorText(ctx, "© 1980 ATARI", SCREEN_W * 0.5, 938, 2.4, "center", "#3888ff", useBloom);
+          }
+        } else if (this.attractPage === 1) {
+          // Page 1: Live Autonomous AI Gameplay Demo!
+          this.drawWeb(ctx, useBloom);
+          this.drawSpikes(ctx, useBloom);
+          this.drawPulsarShocks(ctx, useBloom);
+          this.drawEnemies(ctx, useBloom);
+          this.drawShots(ctx, useBloom);
+          this.drawBlaster(ctx, useBloom);
+          this.drawZapArcs(ctx, useBloom);
+          this.drawParticles(ctx, useBloom);
+
+          this.drawVectorText(ctx, "HIGH " + this.hiScore, SCREEN_W * 0.5, 42, 3.6, "center", "#ffee22", useBloom);
+          if (Math.floor(this.tick / 28) % 2 === 0) {
+            this.drawVectorText(ctx, "GAME OVER", SCREEN_W * 0.5, 118, 3.6, "center", "#ff2638", useBloom);
+          }
+          this.drawVectorText(
+            ctx,
+            "PRESS 1P / 2P START  -  CREDITS " + this.credits,
+            SCREEN_W * 0.5,
+            SCREEN_H - 44,
+            2.3,
+            "center",
+            "#32ff52",
+            useBloom
+          );
+        } else {
+          // Page 2: Authentic Top-8 High Scores Table
+          this.drawVectorText(ctx, "TEMPEST", SCREEN_W * 0.5, 92, 5.8, "center", "#ffee22", useBloom);
+          this.drawVectorText(ctx, "HIGH SCORES", SCREEN_W * 0.5, 178, 4.2, "center", "#38f0ff", useBloom);
+
+          const startY = 266;
+          for (let i = 0; i < this.highTable.length; i++) {
+            const row = this.highTable[i];
+            const y = startY + i * 62;
+            const col = i === 0 ? "#ffee22" : i < 3 ? "#32ff52" : "#3898ff";
+            this.drawVectorText(ctx, String(i + 1) + ".", 168, y, 3.4, "right", col, useBloom);
+            this.drawVectorText(ctx, String(row.score).padStart(7, " "), 440, y, 3.4, "right", col, useBloom);
+            this.drawVectorText(ctx, row.initials, 550, y, 3.4, "left", col, useBloom);
+          }
+
+          if (Math.floor(this.tick / 24) % 2 === 0) {
+            this.drawVectorText(ctx, "PUSH START TO PLAY", SCREEN_W * 0.5, 845, 3.0, "center", "#ffee22", useBloom);
+          }
+          this.drawVectorText(ctx, "DIFFICULTY: " + this.getPreset().label, SCREEN_W * 0.5, 902, 2.3, "center", "#38f0ff", useBloom);
+          this.drawVectorText(ctx, "© 1980 ATARI", SCREEN_W * 0.5, 956, 2.2, "center", "#3888ff", useBloom);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Authentic Tempest "RATE YOURSELF" Starting Level Selector Screen
+      // -----------------------------------------------------------------------
+      renderLevelSelect(ctx, useBloom) {
+        const chosenLvl = this.selectableLevels[this.selectedLevelIdx] || 1;
+        const skipBonus = LEVEL_SKIP_BONUS[chosenLvl] || Math.max(0, (chosenLvl - 1) * 4000);
+        const pal = this.getPaletteForLevel(chosenLvl);
+        const web = this.getWebForLevel(chosenLvl);
+
+        this.drawVectorText(ctx, "RATE YOURSELF", SCREEN_W * 0.5, 72, 5.0, "center", "#ffee22", useBloom);
+        this.drawVectorText(ctx, "SELECT STARTING LEVEL", SCREEN_W * 0.5, 132, 3.0, "center", "#38f0ff", useBloom);
+
+        // Live 3D Wireframe Preview of Selected Web in Center!
+        ctx.save();
+        ctx.translate(0, -10);
+        this.drawWeb(ctx, useBloom, web, pal, 0.35 + Math.sin(this.tick * 0.04) * 0.25, web.startLane);
+        ctx.restore();
+
+        // Level carousel strip at bottom
+        const stripY = 815;
+        const maxShow = 5;
+        const half = Math.floor(maxShow / 2);
+        const total = this.selectableLevels.length;
+
+        for (let off = -half; off <= half; off++) {
+          const idx = (this.selectedLevelIdx + off + total) % total;
+          const lvl = this.selectableLevels[idx];
+          const x = SCREEN_W * 0.5 + off * 124;
+          const isSel = off === 0;
+          const lPal = this.getPaletteForLevel(lvl);
+
+          if (isSel) {
+            this.setVectorStyle(ctx, "#ffee22", 2.6, useBloom, 1.2);
+            ctx.strokeRect(x - 46, stripY - 26, 92, 52);
+          }
+          this.drawVectorText(
+            ctx,
+            String(lvl),
+            x,
+            stripY - 12,
+            isSel ? 4.4 : 3.2,
+            "center",
+            isSel ? "#ffee22" : lPal.hud,
+            useBloom
+          );
+        }
+
+        this.drawVectorText(
+          ctx,
+          "WEB: " + web.name + " (" + pal.name + ")",
+          SCREEN_W * 0.5,
+          184,
+          2.6,
+          "center",
+          pal.hud,
+          useBloom
+        );
+
+        this.drawVectorText(
+          ctx,
+          "BONUS " + skipBonus,
+          SCREEN_W * 0.5,
+          882,
+          3.2,
+          "center",
+          "#32ff52",
+          useBloom
+        );
+
+        const secsLeft = Math.max(1, Math.ceil(this.levelSelectTimer / 60));
+        this.drawVectorText(
+          ctx,
+          "SPIN TO SELECT  -  FIRE TO START (" + secsLeft + ")",
+          SCREEN_W * 0.5,
+          946,
+          2.1,
+          "center",
+          "#ffffff",
+          useBloom
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // Authentic 3-Initial High Score Entry Screen
+      // -----------------------------------------------------------------------
+      renderHighScoreEntry(ctx, useBloom) {
+        this.drawVectorText(ctx, "GREAT SCORE", SCREEN_W * 0.5, 140, 5.2, "center", "#ffee22", useBloom);
+        this.drawVectorText(
+          ctx,
+          "PLAYER " + (this.hsEntry.playerIdx + 1) + "  -  " + this.hsEntry.score,
+          SCREEN_W * 0.5,
+          225,
+          3.6,
+          "center",
+          "#38f0ff",
+          useBloom
+        );
+        this.drawVectorText(ctx, "ENTER YOUR INITIALS", SCREEN_W * 0.5, 320, 3.2, "center", "#32ff52", useBloom);
+
+        // 3 large editable vector letter slots
+        for (let i = 0; i < 3; i++) {
+          const x = SCREEN_W * 0.5 + (i - 1) * 116;
+          const y = 445;
+          const active = i === this.hsEntry.cursor;
+          const col = active ? "#ffee22" : "#38f0ff";
+
+          this.drawVectorText(ctx, this.hsEntry.chars[i], x, y, 9.5, "center", col, useBloom);
+
+          // Underline bar
+          this.setVectorStyle(ctx, active && Math.floor(this.tick / 12) % 2 === 0 ? "#ffffff" : col, 3.0, useBloom, 1.0);
+          ctx.beginPath();
+          ctx.moveTo(x - 32, y + 72);
+          ctx.lineTo(x + 32, y + 72);
+          ctx.stroke();
+        }
+
+        this.drawVectorText(
+          ctx,
+          "SPIN / ARROWS / TYPE A-Z",
+          SCREEN_W * 0.5,
+          620,
+          2.5,
+          "center",
+          "#8fa4c4",
+          useBloom
+        );
+        this.drawVectorText(
+          ctx,
+          "PRESS FIRE OR ENTER TO CONFIRM",
+          SCREEN_W * 0.5,
+          668,
+          2.5,
+          "center",
+          "#ffee22",
+          useBloom
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // Vector Stroke Font Renderer
+      // -----------------------------------------------------------------------
+      drawVectorText(ctx, text, x, y, scale, align, color, useBloom) {
+        const str = String(text).toUpperCase();
+        const charW = 5.4 * scale;
+        const totalW = str.length > 0 ? (str.length * charW - 1.4 * scale) : 0;
+
+        let startX = x;
+        if (align === "center") startX = x - totalW * 0.5;
+        else if (align === "right") startX = x - totalW;
+
+        this.setVectorStyle(ctx, color, Math.max(1.5, scale * 0.56), useBloom, 0.9);
+
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          const strokes = AVG_FONT[ch];
+          if (strokes && strokes.length > 0) {
+            const gx = startX + i * charW;
+            for (const poly of strokes) {
+              ctx.beginPath();
+              ctx.moveTo(gx + poly[0][0] * scale, y + poly[0][1] * scale);
+              for (let k = 1; k < poly.length; k++) {
+                ctx.lineTo(gx + poly[k][0] * scale, y + poly[k][1] * scale);
+              }
+              ctx.stroke();
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. CABINET SHELL, INPUT WIRING & BOOTSTRAP
+    // =========================================================================
+    const cabinetEl = document.getElementById("cabinet");
+    const screenEl = document.getElementById("screen");
+    const crtGlassEl = document.getElementById("crt-glass");
+
+    const btnCoin = document.getElementById("btn-coin");
+    const btn1P = document.getElementById("btn-1p");
+    const btn2P = document.getElementById("btn-2p");
+    const btnDifficulty = document.getElementById("btn-difficulty");
+    const btnPause = document.getElementById("btn-pause");
+    const btnMute = document.getElementById("btn-mute");
+    const btnDip = document.getElementById("btn-dip");
+    const btnDipClose = document.getElementById("btn-dip-close");
+    const btnFullscreen = document.getElementById("btn-fullscreen");
+    const btnFsExit = document.getElementById("btn-fs-exit");
+    const btnResetCabinet = document.getElementById("btn-reset-cabinet");
+    const btnResetHi = document.getElementById("btn-reset-hi");
+
+    const dipPanel = document.getElementById("dip-panel");
+    const dipDifficulty = document.getElementById("dip-difficulty");
+    const dipLives = document.getElementById("dip-lives");
+    const dipBonus = document.getElementById("dip-bonus");
+    const dipSpinner = document.getElementById("dip-spinner");
+    const dipPhosphor = document.getElementById("dip-phosphor");
+    const dipStartLevels = document.getElementById("dip-start-levels");
+
+    const audio = new TempestAudio();
+    const engine = new TempestEngine(screenEl, audio);
+
+    function isNativeFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function isFullscreenActive() {
+      return isNativeFullscreen() || document.body.classList.contains("is-theater");
+    }
+
+    function enterFullscreen() {
+      if (cabinetEl && cabinetEl.requestFullscreen) {
+        cabinetEl.requestFullscreen().catch(() => {
+          document.body.classList.add("is-theater");
+          syncUI();
+        });
+      } else if (cabinetEl && cabinetEl.webkitRequestFullscreen) {
+        try {
+          cabinetEl.webkitRequestFullscreen();
+        } catch {
+          document.body.classList.add("is-theater");
+        }
+      } else {
+        document.body.classList.add("is-theater");
+      }
+      syncUI();
+    }
+
+    function exitFullscreen() {
+      document.body.classList.remove("is-theater");
+      if (isNativeFullscreen()) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+      syncUI();
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreenActive()) exitFullscreen();
+      else enterFullscreen();
+    }
+
+    function toggleDip(force) {
+      const open = force !== undefined ? force : !dipPanel.classList.contains("is-open");
+      dipPanel.classList.toggle("is-open", open);
+      btnDip.setAttribute("aria-expanded", String(open));
+      btnDip.classList.toggle("is-active", open);
+    }
+
+    function syncUI() {
+      const preset = engine.getPreset();
+      btnDifficulty.textContent = "DIFF: " + preset.shortLabel;
+      btnDifficulty.classList.remove("is-diff-easy", "is-diff-hard", "is-diff-very-hard");
+      if (preset.id === "easy") btnDifficulty.classList.add("is-diff-easy");
+      else if (preset.id === "hard") btnDifficulty.classList.add("is-diff-hard");
+      else if (preset.id === "very_hard") btnDifficulty.classList.add("is-diff-very-hard");
+
+      dipDifficulty.value = engine.difficulty;
+      dipLives.value = String(engine.dipLives);
+      dipBonus.value = String(engine.dipBonus);
+      dipSpinner.value = engine.spinnerEnabled ? "on" : "off";
+      dipPhosphor.value = engine.phosphorMode;
+      dipStartLevels.value = engine.dipStartLevelsMode;
+
+      btnPause.textContent = engine.paused ? "RESUME" : "PAUSE";
+      btnPause.classList.toggle("is-active", engine.paused);
+      btnMute.textContent = audio.muted ? "SOUND: OFF" : "SOUND: ON";
+      btnMute.classList.toggle("is-active", audio.muted);
+
+      const fs = isFullscreenActive();
+      btnFullscreen.setAttribute("aria-pressed", String(fs));
+      btnFullscreen.classList.toggle("is-active", fs);
+
+      crtGlassEl.classList.toggle("is-off", engine.phosphorMode === "crisp");
+    }
+
+    // Control Deck Buttons
+    btnCoin.addEventListener("click", () => {
+      audio.ensure();
+      engine.insertCoin();
+      btnCoin.blur();
+      syncUI();
+    });
+
+    btn1P.addEventListener("click", () => {
+      audio.ensure();
+      engine.startGame(1);
+      btn1P.blur();
+      syncUI();
+    });
+
+    btn2P.addEventListener("click", () => {
+      audio.ensure();
+      engine.startGame(2);
+      btn2P.blur();
+      syncUI();
+    });
+
+    btnDifficulty.addEventListener("click", () => {
+      audio.ensure();
+      engine.cycleDifficulty();
+      audio.playUiTick(720);
+      btnDifficulty.blur();
+      syncUI();
+    });
+
+    btnPause.addEventListener("click", () => {
+      engine.togglePause();
+      btnPause.blur();
+      syncUI();
+    });
+
+    btnMute.addEventListener("click", () => {
+      audio.setMuted(!audio.muted);
+      btnMute.blur();
+      syncUI();
+    });
+
+    btnDip.addEventListener("click", () => {
+      toggleDip();
+      btnDip.blur();
+    });
+
+    btnDipClose.addEventListener("click", () => {
+      toggleDip(false);
+      btnDipClose.blur();
+    });
+
+    btnFullscreen.addEventListener("click", () => {
+      toggleFullscreen();
+      btnFullscreen.blur();
+    });
+
+    btnFsExit.addEventListener("click", () => {
+      exitFullscreen();
+      btnFsExit.blur();
+    });
+
+    btnResetCabinet.addEventListener("click", () => {
+      engine.resetCabinet();
+      toggleDip(false);
+      btnResetCabinet.blur();
+      syncUI();
+    });
+
+    btnResetHi.addEventListener("click", () => {
+      engine.resetHighScores();
+      btnResetHi.blur();
+    });
+
+    // DIP Switch Controls
+    dipDifficulty.addEventListener("change", () => {
+      engine.setDifficulty(dipDifficulty.value);
+      dipDifficulty.blur();
+      syncUI();
+    });
+
+    dipLives.addEventListener("change", () => {
+      const v = parseInt(dipLives.value, 10);
+      if ([3, 4, 5].includes(v)) engine.dipLives = v;
+      dipLives.blur();
+    });
+
+    dipBonus.addEventListener("change", () => {
+      const v = parseInt(dipBonus.value, 10);
+      if ([0, 10000, 20000, 30000].includes(v)) engine.dipBonus = v;
+      dipBonus.blur();
+    });
+
+    dipSpinner.addEventListener("change", () => {
+      engine.spinnerEnabled = dipSpinner.value === "on";
+      dipSpinner.blur();
+    });
+
+    dipPhosphor.addEventListener("change", () => {
+      engine.phosphorMode = dipPhosphor.value === "crisp" ? "crisp" : "bloom";
+      engine.needsHardClear = true;
+      dipPhosphor.blur();
+      syncUI();
+    });
+
+    dipStartLevels.addEventListener("change", () => {
+      engine.dipStartLevelsMode = dipStartLevels.value === "all" ? "all" : "authentic";
+      if (engine.mode === "LEVEL_SELECT") {
+        engine.selectableLevels = engine.buildSelectableLevels();
+        engine.selectedLevelIdx = Math.min(engine.selectedLevelIdx, engine.selectableLevels.length - 1);
+        engine.previewSelectedWeb();
+      }
+      dipStartLevels.blur();
+    });
+
+    document.addEventListener("fullscreenchange", syncUI);
+    document.addEventListener("webkitfullscreenchange", syncUI);
+
+    // Hybrid Rotary Spinner Controls (Mouse Drag/Move + Scroll Wheel + Click Fire / Right-Click Superzapper)
+    let lastMouseX = null;
+    let activeTouchId = null;
+    let lastTouchX = null;
+
+    screenEl.addEventListener("pointermove", (e) => {
+      if (!engine.spinnerEnabled) return;
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+
+      if (e.pointerType === "touch") {
+        if (activeTouchId === e.pointerId && lastTouchX !== null) {
+          const dx = e.clientX - lastTouchX;
+          lastTouchX = e.clientX;
+          engine.applySpinnerDelta(dx / 24);
+        }
+        return;
+      }
+
+      if (lastMouseX !== null) {
+        const dx = e.clientX - lastMouseX;
+        if (Math.abs(dx) < 180) {
+          engine.applySpinnerDelta(dx / 26);
+        }
+      }
+      lastMouseX = e.clientX;
+    });
+
+    screenEl.addEventListener("pointerleave", () => {
+      lastMouseX = null;
+    });
+
+    screenEl.addEventListener("wheel", (e) => {
+      if (!engine.spinnerEnabled) return;
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      if (engine.mode === "PLAYING" || engine.mode === "WARP" || engine.mode === "LEVEL_SELECT") {
+        e.preventDefault();
+        const dir = e.deltaY > 0 ? 1 : -1;
+        engine.applySpinnerDelta(dir);
+      }
+    }, { passive: false });
+
+    screenEl.addEventListener("pointerdown", (e) => {
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      audio.ensure();
+      if (e.pointerType === "touch") {
+        activeTouchId = e.pointerId;
+        lastTouchX = e.clientX;
+        engine.inputs.fire = true;
+        engine.fireEdge = true;
+      } else if (e.button === 0) {
+        engine.inputs.fire = true;
+        engine.fireEdge = true;
+      } else if (e.button === 2) {
+        engine.zapEdge = true;
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "touch" && e.pointerId === activeTouchId) {
+        activeTouchId = null;
+        lastTouchX = null;
+      }
+      if (e.button === 0 || e.pointerType === "touch") {
+        engine.inputs.fire = false;
+      }
+    });
+
+    screenEl.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+    });
+
+    // Touch Deck Buttons
+    function bindTouchHold(id, inputName, onEdge) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const down = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        audio.ensure();
+        el.classList.add("is-pressed");
+        engine.inputs[inputName] = true;
+        if (onEdge) onEdge();
+      };
+      const up = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        el.classList.remove("is-pressed");
+        engine.inputs[inputName] = false;
+      };
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("pointerleave", up);
+    }
+
+    bindTouchHold("touch-left", "left");
+    bindTouchHold("touch-right", "right");
+    bindTouchHold("touch-fire", "fire", () => { engine.fireEdge = true; });
+    bindTouchHold("touch-zap", "zap", () => { engine.zapEdge = true; });
+
+    // Keyboard Controls
+    window.addEventListener("keydown", (e) => {
+      if (window.ARCADE_GATE && !window.ARCADE_GATE.isUnlocked()) return;
+      const code = e.code;
+
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(code)) {
+        if (e.preventDefault) e.preventDefault();
+      }
+      audio.ensure();
+
+      // Dedicated High-Score 3-initial entry
+      if (engine.mode === "HIGH_SCORE_ENTRY") {
+        if (code === "ArrowLeft" && !e.repeat) {
+          engine.stepHighScoreLetter(-1);
+        } else if (code === "ArrowRight" && !e.repeat) {
+          engine.stepHighScoreLetter(1);
+        } else if (code === "Backspace" && !e.repeat) {
+          engine.backspaceHighScoreChar();
+        } else if ((code === "Enter" || code === "Space") && !e.repeat) {
+          engine.confirmHighScoreChar();
+        } else if (e.key && e.key.length === 1 && /^[a-zA-Z]$/.test(e.key) && !e.repeat) {
+          engine.typeHighScoreChar(e.key);
+        } else if (code === "Escape") {
+          toggleDip(false);
+          if (isFullscreenActive()) exitFullscreen();
+        }
+        return;
+      }
+
+      if (code === "ArrowLeft" || code === "KeyA") {
+        engine.inputs.left = true;
+      } else if (code === "ArrowRight" || code === "KeyD") {
+        engine.inputs.right = true;
+      } else if (code === "Space" || code === "KeyZ" || code === "ArrowUp" || code === "KeyW") {
+        if (!e.repeat) engine.fireEdge = true;
+        engine.inputs.fire = true;
+      } else if (
+        code === "KeyX" ||
+        code === "KeyB" ||
+        code === "ShiftLeft" ||
+        code === "ShiftRight" ||
+        code === "ArrowDown" ||
+        code === "KeyS"
+      ) {
+        if (!e.repeat) engine.zapEdge = true;
+        engine.inputs.zap = true;
+      } else if ((code === "Digit5" || code === "KeyC") && !e.repeat) {
+        engine.insertCoin();
+        syncUI();
+      } else if ((code === "Digit1" || code === "Enter") && !e.repeat) {
+        if (engine.mode === "ATTRACT" || engine.mode === "GAME_OVER") {
+          engine.startGame(1);
+          syncUI();
+        } else if (engine.mode === "LEVEL_SELECT") {
+          engine.confirmLevelSelect();
+          syncUI();
+        }
+      } else if (code === "Digit2" && !e.repeat) {
+        if (engine.mode === "ATTRACT" || engine.mode === "GAME_OVER") {
+          engine.startGame(2);
+          syncUI();
+        }
+      } else if (code === "KeyP" && !e.repeat) {
+        engine.togglePause();
+        syncUI();
+      } else if (code === "KeyM" && !e.repeat) {
+        audio.setMuted(!audio.muted);
+        syncUI();
+      } else if (code === "KeyF" && !e.repeat) {
+        toggleFullscreen();
+      } else if (code === "Escape") {
+        toggleDip(false);
+        if (isFullscreenActive()) exitFullscreen();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const code = e.code;
+      if (code === "ArrowLeft" || code === "KeyA") engine.inputs.left = false;
+      else if (code === "ArrowRight" || code === "KeyD") engine.inputs.right = false;
+      else if (code === "Space" || code === "KeyZ" || code === "ArrowUp" || code === "KeyW") engine.inputs.fire = false;
+      else if (
+        code === "KeyX" ||
+        code === "KeyB" ||
+        code === "ShiftLeft" ||
+        code === "ShiftRight" ||
+        code === "ArrowDown" ||
+        code === "KeyS"
+      ) {
+        engine.inputs.zap = false;
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      engine.inputs.left = false;
+      engine.inputs.right = false;
+      engine.inputs.fire = false;
+      engine.inputs.zap = false;
+      lastMouseX = null;
+    });
+
+    // Expose cabinet internals for automated inspection / verification
+    window.__TEMPEST__ = {
+      engine,
+      audio,
+      CONSTANTS: {
+        SCREEN_W,
+        SCREEN_H,
+        NUM_LANES,
+        SCORE_TABLE,
+        COLOR_BANKS,
+        WEB_GEOMETRIES,
+        LEVEL_SKIP_BONUS,
+        STORAGE_KEY,
+        HIGH_TABLE_STORAGE_KEY,
+        DIFFICULTY_STORAGE_KEY,
+        DIFFICULTY_ORDER,
+        DIFFICULTY_PRESETS
+      },
+      AVG_FONT,
+      toggleFullscreen,
+      exitFullscreen,
+      isFullscreenActive
+    };
+
+    syncUI();
+    engine.render();
+
+    if (!window.__TEMPEST_NO_RAF__ && typeof requestAnimationFrame === "function") {
+      const STEP_MS = 1000 / 60;
+      let lastTime = typeof performance !== "undefined" ? performance.now() : Date.now();
+      let accumulator = 0;
+
+      const loop = (now) => {
+        const dt = Math.min(100, Math.max(0, now - lastTime));
+        lastTime = now;
+        accumulator += dt;
+        while (accumulator >= STEP_MS) {
+          engine.stepFrame();
+          accumulator -= STEP_MS;
+        }
+        engine.render();
+        requestAnimationFrame(loop);
+      };
+
+      requestAnimationFrame(loop);
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Jase's Arcade — Classic Cabinet Selector</title>
-  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Galaga (1981), Asteroids (1979), Pac-Man (1980), Defender (1981), Frogger (1981), Centipede (1981), Donkey Kong (1981), Out Run (1986), and upcoming classic arcade replicas." />
+  <meta name="description" content="Private retro arcade cabinet selector featuring Space Invaders (1978), Galaxian (1979), Galaga (1981), Asteroids (1979), Pac-Man (1980), Defender (1981), Frogger (1981), Centipede (1981), Donkey Kong (1981), Tempest (1981), Out Run (1986), and upcoming classic arcade replicas." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23050608'/%3E%3Cpath fill='%2338ff5b' d='M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h2v1H0zM3 3h2v1H3zM6 3h2v1H6zM0 4h8v1H0zM2 5h1v1H2zM5 5h1v1H5zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6zM0 7h1v1H0zM2 7h1v1H2zM5 7h1v1H5zM7 7h1v1H7z'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./arcade-config.js"></script>
@@ -1521,8 +1521,207 @@
       ctx.fillRect(mx + 4, my + 8, 2, 1);
     }
 
+    function drawTempestPreview(canvas, frame) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const W = 112;
+      const H = 128;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
+
+      // Top HUD bars (cyan 1UP, yellow HIGH, blue LEVEL)
+      ctx.fillStyle = "#38d8ff";
+      ctx.fillRect(7, 4, 20, 2);
+      ctx.fillStyle = "#ffee22";
+      ctx.fillRect(42, 4, 28, 2);
+      ctx.fillStyle = "#38a8ff";
+      ctx.fillRect(86, 4, 18, 2);
+
+      // Authentic 16-lane circular blue Quadrascan 3D vector web
+      const cx = W * 0.5;
+      const cy = 69;
+      const vx = cx;
+      const vy = 63;
+      const rOuter = 44;
+      const rInner = 11;
+      const lanes = 16;
+
+      const rimPts = [];
+      const pitPts = [];
+      for (let i = 0; i < lanes; i++) {
+        const a = Math.PI * 0.5 + Math.PI / 16 - (i / lanes) * Math.PI * 2;
+        rimPts.push([cx + Math.cos(a) * rOuter, cy + Math.sin(a) * rOuter]);
+        pitPts.push([vx + Math.cos(a) * rInner, vy + Math.sin(a) * rInner]);
+      }
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Far pit ring
+      ctx.strokeStyle = "#1646b8";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i < lanes; i++) {
+        const p = pitPts[i];
+        if (i === 0) ctx.moveTo(p[0], p[1]);
+        else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      // Radial depth rails
+      ctx.strokeStyle = "#2472ff";
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < lanes; i++) {
+        ctx.beginPath();
+        ctx.moveTo(rimPts[i][0], rimPts[i][1]);
+        ctx.lineTo(pitPts[i][0], pitPts[i][1]);
+        ctx.stroke();
+      }
+
+      // Near rim ring
+      ctx.strokeStyle = "#3688ff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < lanes; i++) {
+        const p = rimPts[i];
+        if (i === 0) ctx.moveTo(p[0], p[1]);
+        else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      // Active highlighted yellow lane (shifts slightly between frames)
+      const activeLane = frame === 0 ? 0 : 1;
+      const a0 = activeLane;
+      const a1 = (activeLane + 1) % lanes;
+      ctx.strokeStyle = "#ffee22";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(rimPts[a0][0], rimPts[a0][1]);
+      ctx.lineTo(pitPts[a0][0], pitPts[a0][1]);
+      ctx.moveTo(rimPts[a1][0], rimPts[a1][1]);
+      ctx.lineTo(pitPts[a1][0], pitPts[a1][1]);
+      ctx.moveTo(rimPts[a0][0], rimPts[a0][1]);
+      ctx.lineTo(rimPts[a1][0], rimPts[a1][1]);
+      ctx.stroke();
+
+      // Helper to get lane center at depth t (0=rim, 1=pit)
+      const lanePos = (l, t) => {
+        const p0 = rimPts[l];
+        const p1 = rimPts[(l + 1) % lanes];
+        const q0 = pitPts[l];
+        const q1 = pitPts[(l + 1) % lanes];
+        const rx = (p0[0] + p1[0]) * 0.5;
+        const ry = (p0[1] + p1[1]) * 0.5;
+        const px = (q0[0] + q1[0]) * 0.5;
+        const py = (q0[1] + q1[1]) * 0.5;
+        return [rx + (px - rx) * t, ry + (py - ry) * t];
+      };
+
+      // Green Spikes in lanes 4 and 11
+      [4, 11].forEach((sl) => {
+        const pPit = lanePos(sl, 1.0);
+        const pTip = lanePos(sl, 0.36);
+        ctx.strokeStyle = "#32ff52";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(pPit[0], pPit[1]);
+        ctx.lineTo(pTip[0], pTip[1]);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(pTip[0] - 1, pTip[1] - 1, 2, 2);
+      });
+
+      // Red Bowtie Flippers climbing lanes 2 and 14
+      [[2, frame === 0 ? 0.38 : 0.28], [14, frame === 0 ? 0.54 : 0.42]].forEach(([fl, d]) => {
+        const [fx, fy] = lanePos(fl, d);
+        const sz = 4.6 * (1 - d * 0.55);
+        ctx.strokeStyle = "#ff2638";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(fx - sz, fy - sz * 0.6);
+        ctx.lineTo(fx + sz, fy + sz * 0.6);
+        ctx.lineTo(fx + sz, fy - sz * 0.6);
+        ctx.lineTo(fx - sz, fy + sz * 0.6);
+        ctx.closePath();
+        ctx.stroke();
+      });
+
+      // Purple Diamond Tanker in lane 8
+      {
+        const [tx, ty] = lanePos(8, frame === 0 ? 0.48 : 0.38);
+        const sz = 4.4;
+        ctx.strokeStyle = "#dd40ff";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty - sz);
+        ctx.lineTo(tx + sz, ty);
+        ctx.lineTo(tx, ty + sz);
+        ctx.lineTo(tx - sz, ty);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Rainbow crackling Fuseball riding a lane rail
+      {
+        const rv = 6;
+        const t = frame === 0 ? 0.34 : 0.24;
+        const fx = rimPts[rv][0] + (pitPts[rv][0] - rimPts[rv][0]) * t;
+        const fy = rimPts[rv][1] + (pitPts[rv][1] - rimPts[rv][1]) * t;
+        const fCols = ["#ff2638", "#ffee22", "#32ff52", "#28e8ff"];
+        for (let k = 0; k < 4; k++) {
+          const ang = (k / 4) * Math.PI * 2 + (frame === 0 ? 0.2 : 0.7);
+          ctx.strokeStyle = fCols[(k + frame) % fCols.length];
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx + Math.cos(ang) * 4.5, fy + Math.sin(ang) * 4.5);
+          ctx.stroke();
+        }
+      }
+
+      // Player shots flying down active lane
+      [frame === 0 ? 0.22 : 0.36, frame === 0 ? 0.55 : 0.68].forEach((sd) => {
+        const [sx, sy] = lanePos(activeLane, sd);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+        ctx.strokeStyle = "#ffee22";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx - 2, sy - 2, 4, 4);
+      });
+
+      // Iconic Yellow C-Claw Blaster riding on the active lane rim!
+      {
+        const p0 = rimPts[a0];
+        const p1 = rimPts[a1];
+        const bx = (p0[0] + p1[0]) * 0.5;
+        const by = (p0[1] + p1[1]) * 0.5;
+        ctx.strokeStyle = "#ffee22";
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(bx - 8, by - 1);
+        ctx.lineTo(bx - 4, by + 6);
+        ctx.lineTo(bx, by + 8);
+        ctx.lineTo(bx + 4, by + 6);
+        ctx.lineTo(bx + 8, by - 1);
+        ctx.lineTo(bx + 4, by - 4);
+        ctx.lineTo(bx, by - 1);
+        ctx.lineTo(bx - 4, by - 4);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
     function drawGamePreview(id, canvas, frame) {
-      if (id === "donkey-kong") {
+      if (id === "tempest") {
+        drawTempestPreview(canvas, frame);
+      } else if (id === "donkey-kong") {
         drawDonkeyKongPreview(canvas, frame);
       } else if (id === "centipede") {
         drawCentipedePreview(canvas, frame);

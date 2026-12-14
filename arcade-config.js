@@ -145,6 +145,19 @@ window.ARCADE_CONFIG = {
       badge: "CABINET #10",
       description: "Hardware-faithful 1981 vertical RGB CRT replica with all 4 stages (25m Barrels, 50m Pie Factory, 75m Elevators, 100m Rivets), hammers, bonus items, authentic cutscenes, 3-initial high-score table, synthesized Web Audio, and Easy/Normal/Hard/Very Hard difficulty.",
       controls: "Arrows / WASD Move & Climb · Space Jump · F Fullscreen"
+    },
+    {
+      id: "tempest",
+      title: "TEMPEST",
+      year: "1981",
+      maker: "ATARI",
+      players: "1-2P",
+      path: "./games/tempest/index.html",
+      hiScoreKey: "tempest_1981_hi_score_v1",
+      scoreWrap: 10000000,
+      badge: "CABINET #11",
+      description: "Hardware-faithful 1981 vertical Color Quadrascan vector CRT replica with all 16 authentic 3D tube webs, 6 color banks (including Invisible & Green), Flippers, Tankers, Spikers, Fuseballs, Pulsars, Superzapper, warp tunnels, Rate Yourself level select, Dual-POKEY synth, and Easy/Normal/Hard/Very Hard difficulty.",
+      controls: "Arrows / A-D / Mouse Spin · Space Fire · X / Shift Superzapper · F Fullscreen"
     }
   ]
 };
